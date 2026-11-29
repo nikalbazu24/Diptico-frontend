@@ -321,4 +321,66 @@ class TourInteractivoTest {
         assertEquals(1, Diptico.estado.value.paginaInicio)
         assertEquals(consola, Diptico.estado.value.consolaSel)
     }
+
+    @Test fun startMasAEnPasoPerfilNoAbreEditorAlSoltar() {
+        val k = RecorridoVivo.indiceDe("perfil")
+        Diptico.fijarParaPrueba(Diptico.estado.value.copy(inicio = "widgets", novedades = k, recorrido = true))
+        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_START, 0))
+        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_A, 0))
+        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_A, 0))
+        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_START, 0))
+        assertTrue("Debe abrir el perfil", Diptico.estado.value.extra.perfilEn >= 0)
+        assertEquals("Al soltar A no debe disparar el editor de perfil", null, Diptico.estado.value.extra.edicionPerfil)
+    }
+
+    @Test fun pasos11A15EjecutanSusAccionesReales() {
+        Diptico.fijarParaPrueba(Diptico.estado.value.copy(inicio = "widgets", novedades = RecorridoVivo.indiceDe("galeria"), recorrido = true))
+        pulsar(KeyEvent.KEYCODE_BUTTON_Y)
+        assertTrue(Diptico.estado.value.extra.galeria)
+
+        Diptico.fijarParaPrueba(Diptico.estado.value.copy(inicio = "widgets", novedades = RecorridoVivo.indiceDe("buscar"), recorrido = true))
+        pulsar(KeyEvent.KEYCODE_BUTTON_THUMBL)
+        assertEquals(Panel.BUSCAR, Diptico.estado.value.panel)
+
+        Diptico.fijarParaPrueba(Diptico.estado.value.copy(inicio = "widgets", novedades = RecorridoVivo.indiceDe("ajustes"), recorrido = true))
+        pulsar(KeyEvent.KEYCODE_BUTTON_START)
+        assertEquals(Panel.MENU, Diptico.estado.value.panel)
+    }
+
+    @Test fun biomeriaEsVinculacionYNoEmulador() {
+        val c = cl.nikalbazu.diptico.data.Consolas.porId("biomeria")
+        assertTrue("Biomeria debe marcarse sinEmulador", c?.sinEmulador == true)
+        assertTrue(
+            "Biomeria no debe listarse en Emuladores al día",
+            EmuladoresAlDia.FUENTES.none { "Biomeria" in it.nombre },
+        )
+    }
+
+    @Test fun portsEnCarpetaSwitch2SeEnrutanABananaYPeanuts() {
+        val portSwitch1 = Juego(
+            clave = "switch2/peanuts/Hollow Knight [0100633007D48000]",
+            consolaId = "switch2",
+            titulo = "Hollow Knight",
+            archivo = "Hollow Knight [0100633007D48000]",
+            uri = Uri.parse("content://com.android.externalstorage.documents/tree/primary%3ARoms/document/primary%3ARoms%2Fswitch%202%2Fpeanuts%2FHollow"),
+            docId = "primary:Roms/switch 2/peanuts/Hollow",
+            esCarpeta = true,
+            codigo = "0100633007D48000",
+        )
+        val portSwitch2 = Juego(
+            clave = "switch2/Mario Kart World",
+            consolaId = "switch2",
+            titulo = "Mario Kart World",
+            archivo = "Mario Kart World",
+            uri = Uri.parse("content://com.android.externalstorage.documents/tree/primary%3ARoms/document/primary%3ARoms%2Fswitch%202%2FMKW"),
+            docId = "primary:Roms/switch 2/MKW",
+            esCarpeta = true,
+            codigo = "0400C3F00006E000",
+        )
+        assertTrue("Port Switch 1 en switch 2 debe ir a Peanuts Native", Integraciones.paraPeanuts(portSwitch1))
+        assertEquals("0100633007D48000", Integraciones.codigoEfectivo(portSwitch1))
+        assertEquals("0400C3F00006E000", Integraciones.codigoEfectivo(portSwitch2))
+        assertEquals("Port Switch 2 no debe ir a Peanuts Native", false, Integraciones.paraPeanuts(portSwitch2))
+        assertEquals("Port en carpeta con código no requiere aviso de ruta", null, cl.nikalbazu.diptico.emu.Lanzador.avisoPorRuta(portSwitch2, "Banana Native"))
+    }
 }

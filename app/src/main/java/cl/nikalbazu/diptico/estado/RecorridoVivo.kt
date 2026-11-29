@@ -55,6 +55,8 @@ object RecorridoVivo {
         if (retoDe(k) == null || hecho == k) return true
         val e = Diptico.estado.value
         return when (idDe(k)) {
+            "consola" -> e.juegos.isNotEmpty() && e.pestanas.size <= 1
+            "personalizar" -> consolaActual(e) == null
             "abrirConsola", "vistaJuegos", "opcionesJuego" -> e.juegos.isEmpty()
             "volver" -> e.enSistemas
             else -> false
@@ -86,7 +88,10 @@ object RecorridoVivo {
             "volver" -> { if (e.panel != Panel.NINGUNO) Diptico.cerrarPanel(); Diptico.volverASistemas() }
             "aWidgets" -> Diptico.fijarInicio("widgets")
             "galeria" -> Diptico.abrirGaleriaWidgets()
-            "editar" -> { if (e.extra.galeria) Diptico.cerrarGaleriaWidgets(); Diptico.editarEspacio() }
+            "editar" -> {
+                if (e.extra.galeria) Diptico.cerrarGaleriaWidgets()
+                if (e.unaPantalla) Diptico.editarWidgets() else Diptico.editarEspacio()
+            }
             "apps" -> Diptico.abrirApps()
             "buscar" -> Diptico.abrirBuscar()
             "ajustes" -> Diptico.abrirMenu()
@@ -102,7 +107,10 @@ object RecorridoVivo {
             "personalizar", "opcionesJuego", "apps", "buscar", "ajustes" -> if (e.panel != Panel.NINGUNO) Diptico.cerrarPanel()
             "galeria" -> if (e.extra.galeria) Diptico.cerrarGaleriaWidgets()
             "editar" -> if (e.editandoWidgets) Diptico.terminarEspacio()
-            "perfil" -> if (e.extra.perfilEn >= 0) Diptico.cerrarPerfil()
+            "perfil" -> {
+                if (e.extra.anioEn >= 0) Diptico.cerrarTuAno()
+                if (e.extra.perfilEn >= 0) Diptico.cerrarPerfil()
+            }
         }
         val ahora = Diptico.estado.value
         when (idDe(hacia)) {

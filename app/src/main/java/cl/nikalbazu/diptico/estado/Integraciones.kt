@@ -184,15 +184,35 @@ object Integraciones {
     }
 
     /**
-     * ¿Este juego es para Peanuts Native? Los .nup de la carpeta de Switch, y los .nup de la carpeta de Switch 2 que en el
-     * nombre traen el código de un juego de Switch 1 (empieza con 01; los de Switch 2 empiezan con 04 y siguen con
-     * NovaS o Banana Native).
+     * ¿Este juego es para Peanuts Native (ports nativos de Switch 1)?
+     * Acepta tanto archivos .nup como carpetas de port (sin .nup) dentro de Switch o Switch 2:
+     * los códigos de Switch 1 empiezan con «01» (los de Switch 2 empiezan con «04» y van con Banana Native).
      */
-    fun paraPeanuts(juego: Juego): Boolean = juego.tipo == "nup" && when (juego.consolaId) {
-        "switch" -> true
-        "switch2" -> codigoDe(juego.archivo)?.startsWith("01") == true
-        else -> false
+    fun paraPeanuts(juego: Juego): Boolean {
+        if (juego.tipo != "nup" && !juego.esCarpeta) return false
+        val cod = codigoEfectivo(juego)
+        return when (juego.consolaId) {
+            "switch" -> true
+            "switch2" -> when {
+                cod?.startsWith("01") == true -> true
+                cod?.startsWith("04") == true -> false
+                enSubcarpetaPeanuts(juego) -> true
+                juego.esCarpeta -> !enSubcarpetaBanana(juego) && Nativos.juegoBanana(juego.titulo) == null
+                else -> false
+            }
+            else -> false
+        }
     }
+
+    /** ¿La carpeta donde vive [juego] se llama «peanuts» (o similar)? */
+    fun enSubcarpetaPeanuts(juego: Juego): Boolean = "peanuts" in juego.clave.substringBeforeLast('/', "").lowercase()
+
+    /** ¿La carpeta donde vive [juego] se llama «banana» (o similar)? */
+    fun enSubcarpetaBanana(juego: Juego): Boolean = "banana" in juego.clave.substringBeforeLast('/', "").lowercase()
+
+    /** El código (Title ID) conocido de [juego]: guardado al escanear, en su nombre/ruta o del catálogo de Banana Native. */
+    fun codigoEfectivo(juego: Juego): String? =
+        juego.codigo ?: codigoDe(juego.archivo) ?: codigoDe(juego.clave) ?: Nativos.codigoDeTitulo(juego.titulo)
 
     /** El código del juego (16 cifras hexadecimales, «0100…» o «0400…») si el nombre del archivo lo trae, en mayúsculas. */
     fun codigoDe(nombre: String): String? =
@@ -221,4 +241,88 @@ fun Diptico.refrescarBiomeria() {
         }
         publicarJuegos()
     }
+}
+
+/** Opciones de Biomeria en Ajustes › Cuentas y conexiones (vinculación con Díptico, no un emulador). */
+internal fun Diptico.opcionesBiomeria(): List<Opcion> {
+    val paquete = Integraciones.paqueteBiomeria(app)
+    val n = Integraciones.instancias.size
+    val motivo = Integraciones.motivoBiomeria
+    val g = "Biomeria"
+    if (paquete == null) {
+        return listOf(
+            Opcion(
+                "Instalar Biomeria Launcher", "GitHub", Icono.DESCARGA,
+                "Biomeria vincula tus instancias de Minecraft (Java, Bedrock y Rust) con Díptico y comparte tus horas jugadas.",
+                grupo = g,
+            ) { abrirWeb("https://github.com/Nikalbazu24/Biomeria-Launcher/releases") },
+        )
+    }
+    return buildList {
+        if (motivo != null) {
+            add(
+                Opcion(
+                    "Estado de la vinculación", "Falta permiso", Icono.INFO,
+                    "$motivo. Abre Biomeria y habilita compartir instancias con lanzadores para verlas directo en Díptico.",
+                    grupo = g,
+                ) {
+                    refrescarBiomeria()
+                    avisar("Volviendo a revisar Biomeria…")
+                },
+            )
+        }
+        add(
+            Opcion(
+                "Sincronizar instancias de Minecraft",
+                if (n > 0) "$n instancias" else "Sin instancias",
+                Icono.INTERCAMBIAR,
+                "Lee tus instancias de Minecraft desde Biomeria para mostrarlas como juegos en Díptico y sincronizar sus horas.",
+                grupo = g,
+            ) {
+                refrescarBiomeria()
+                avisar("Sincronizando instancias de Biomeria…")
+            },
+        )
+        add(
+            Opcion(
+                "Abrir Biomeria Launcher", "Abrir", Icono.APPS,
+                "Abre Biomeria Launcher para crear instancias nuevas o ajustar el permiso de vinculación con Díptico.",
+                grupo = g,
+            ) {
+                Lanzador.lanzarApp(app, paquete, "Biomeria Launcher", null)?.let { avisar(it) }
+            },
+        )
+    }
+}
+
+/** Vinculación de Banana Native (Switch 2) y Peanuts Native (Switch 1) en Ajustes › Cuentas y conexiones. */
+internal fun Diptico.opcionesNativosVinculacion(): List<Opcion> = buildList {
+    val bananaOk = Lanzador.instalado(app, Nativos.BANANA)
+    val peanutsOk = Lanzador.instalado(app, Integraciones.PEANUTS)
+    val puertosSwitch2 = estado.value.juegos.count { it.consolaId == "switch2" && (it.esCarpeta || it.tipo == "nup") }
+
+    add(
+        Opcion(
+            "Banana Native (Switch 2)",
+            if (bananaOk) "Vinculado ✓" else "Sin instalar",
+            Icono.MANDO,
+            "Abre tus ports nativos de Switch 2 (carpetas dentro de switch 2) directo al juego, saltándose el menú de Banana Native. Detectados en switch 2: $puertosSwitch2.",
+            grupo = "Banana Native",
+        ) {
+            if (bananaOk) Lanzador.lanzarApp(app, Nativos.BANANA, "Banana Native", null)?.let { avisar(it) }
+            else abrirNativos(pestana = 0)
+        },
+    )
+    add(
+        Opcion(
+            "Peanuts Native (Switch 1)",
+            if (peanutsOk) "Vinculado ✓" else "Sin instalar",
+            Icono.MANDO,
+            "Abre tus ports nativos de Switch 1 (carpetas o .nup dentro de switch 2 o switch) directo al juego, saltándose el menú de Peanuts Native.",
+            grupo = "Peanuts Native",
+        ) {
+            if (peanutsOk) Lanzador.lanzarApp(app, Integraciones.PEANUTS, "Peanuts Native", null)?.let { avisar(it) }
+            else abrirWeb(Integraciones.WEB_PEANUTS)
+        },
+    )
 }

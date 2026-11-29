@@ -93,7 +93,15 @@ object Nativos {
     private fun normal(s: String) = Busqueda.normalizar(s).replace(Regex("[^a-z0-9]"), "")
 
     /** El juego de Banana Native que es [titulo], si lo es (por nombre: los archivos .nup no traen su código a la vista). */
-    fun juegoBanana(titulo: String): String? {
+    fun juegoBanana(titulo: String): String? = entradaBanana(titulo)?.second
+
+    /** El código (Title ID «0400…») de un juego conocido de Banana Native a partir de su nombre. */
+    fun codigoDeTitulo(titulo: String): String? = entradaBanana(titulo)?.first
+
+    /** El nombre bonito de un código conocido de Banana Native («0400C3F00006E000» → «Mario Kart World»). */
+    fun nombreDeCodigo(codigo: String?): String? = codigo?.let { c -> JUEGOS_BANANA.firstOrNull { it.first.equals(c, true) }?.second }
+
+    private fun entradaBanana(titulo: String): Pair<String, String>? {
         val t = normal(titulo)
         if (t.isEmpty()) return null
         return JUEGOS_BANANA.firstOrNull { (id, nombre) ->
@@ -101,17 +109,24 @@ object Nativos {
             t.contains(n) || n.contains(t) && t.length >= 8 || t.contains(id.lowercase()) ||
                 // «Pokopia» y «Bananza» se reconocen solos aunque el archivo tenga otro nombre largo.
                 (nombre.contains("Pokopia") && "pokopia" in t) || (nombre.contains("Bananza") && "bananza" in t)
-        }?.second
+        }
     }
 
     /**
-     * El emulador que conviene para [juego] si nadie eligió uno a mano: los juegos de Switch 2 que Banana Native convierte
-     * van con Banana Native (corren nativos, mucho más fluidos) si está instalada.
+     * El emulador que conviene para [juego] si nadie eligió uno a mano: los ports nativos de Switch 2 (en carpeta o .nup)
+     * van con Banana Native si está instalada.
      */
     fun recomendado(ctx: Context, juego: Juego): String? {
         if (juego.consolaId != "switch2") return null
-        if (juegoBanana(juego.titulo) == null || !Lanzador.instalado(ctx, BANANA)) return null
-        return ORDEN_BANANA
+        if (!Lanzador.instalado(ctx, BANANA)) return null
+        val cod = Integraciones.codigoEfectivo(juego)
+        val esSwitch2Port = when {
+            juego.esCarpeta -> cod?.startsWith("04") == true ||
+                (cod == null && !Integraciones.enSubcarpetaPeanuts(juego) && (juegoBanana(juego.titulo) != null || Integraciones.enSubcarpetaBanana(juego)))
+            juego.tipo == "nup" -> cod?.startsWith("04") == true || (cod == null && juegoBanana(juego.titulo) != null)
+            else -> juegoBanana(juego.titulo) != null
+        }
+        return if (esSwitch2Port) ORDEN_BANANA else null
     }
 
     /** Lo que importa del equipo para Switch 2. */

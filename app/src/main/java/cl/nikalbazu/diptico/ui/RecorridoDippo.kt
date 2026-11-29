@@ -99,8 +99,11 @@ private fun destinosDe(id: String, enWidgets: Boolean): List<String> = when (id)
     else -> emptyList()
 }
 
-/** Con dos pantallas: en cuál está lo que se explica (abajo = la biblioteca, DIPPO y las carpetas). */
-private fun abajoDe(id: String) = id in setOf("personalizar", "vistaCarpetas", "dippo", "abrirConsola", "vistaJuegos")
+/** Con dos pantallas: en cuál está lo que se explica (abajo = la biblioteca, DIPPO, galería, editor, apps y buscar). */
+private fun abajoDe(id: String) = id in setOf(
+    "personalizar", "vistaCarpetas", "dippo", "abrirConsola", "vistaJuegos",
+    "opcionesJuego", "volver", "galeria", "editar", "apps", "buscar",
+)
 
 /** Conversión ventana -> lienzo, con recorte para no pintar fuera de los bordes físicos. */
 private fun marcoDeAncla(ancla: Rect, ventana: Rect, unidad: Float, ancho: Float, alto: Float): MarcoTour? {
@@ -142,8 +145,10 @@ private fun pistaReto(id: String) = when (id) {
     "personalizar", "editar" -> "Pulsa X"
     "vistaCarpetas", "vistaJuegos" -> "Pulsa Select"
     "dippo" -> "Toca a DIPPO o pulsa A"
-    "abrirConsola", "apps" -> "Pulsa A"
-    "opcionesJuego", "galeria", "buscar" -> "Pulsa Y"
+    "abrirConsola" -> "Pulsa A"
+    "apps" -> "Start + R3"
+    "buscar" -> "Pulsa L3"
+    "opcionesJuego", "galeria" -> "Pulsa Y"
     "volver" -> "Pulsa B"
     "ajustes" -> "Pulsa Start"
     "perfil" -> "Start + A"
@@ -353,6 +358,17 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
             // Mantener este botón disponible permite completar el tour también sin mando físico.
             Row(horizontalArrangement = Arrangement.spacedBy(esc.d(10)), verticalAlignment = Alignment.CenterVertically) {
                 val falta = reto != null && !RecorridoVivo.puedeSeguir(k)
+                if (k > 0) {
+                    Box(Modifier.clip(RoundedCornerShape(esc.d(16)))
+                        .background(Color(0xFFE3E0F2))
+                        .clickable { Diptico.moverNovedades(-1) }
+                        .testTag("tour-anterior")
+                        .padding(horizontal = esc.d(16), vertical = esc.d(12)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        TB("Anterior", 20f, color = Color(0xFF1B1630), peso = FontWeight.ExtraBold)
+                    }
+                }
                 Box(Modifier.clip(RoundedCornerShape(esc.d(16)))
                     .background(Color(0xFF6B4EFF))
                     .clickable {
@@ -365,7 +381,18 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                 ) {
                     TB(if (falta) "Probar ahora" else if (k == paginas.lastIndex) "Finalizar" else "Siguiente", 21f, color = Color.White, peso = FontWeight.ExtraBold)
                 }
-
+                if (k < paginas.lastIndex) {
+                    Spacer(Modifier.weight(1f))
+                    Box(Modifier.clip(RoundedCornerShape(esc.d(16)))
+                        .background(Color(0xFFEAE7F5))
+                        .clickable { Diptico.cerrarNovedades() }
+                        .testTag("tour-saltar")
+                        .padding(horizontal = esc.d(16), vertical = esc.d(12)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        TB("Saltar", 20f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold)
+                    }
+                }
             }
         }
     }

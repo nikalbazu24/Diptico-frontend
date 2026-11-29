@@ -111,8 +111,12 @@ data class InfoReverso(
  * necesitan, en segundo plano. Quedan guardadas en memoria: girar la caja después no cuesta nada.
  */
 internal object FabricaCaras {
-    private val cache = object : LruCache<String, Bitmap>(48 * 1024 * 1024) {
+    private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+
+    fun limpiar(suave: Boolean = false) {
+        if (suave) cache.trimToSize(cache.maxSize() / 3) else cache.evictAll()
     }
 
     private fun claveDe(tipo: String, i: InfoReverso) = "$tipo|${i.hashCode()}"

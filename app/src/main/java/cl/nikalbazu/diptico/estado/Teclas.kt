@@ -331,7 +331,7 @@ object Teclas {
             }
             return true
         }
-        if (e.extra.perfilEn >= 0 && ed == null && !e.conTeclado) {
+        if (e.extra.perfilEn >= 0 && ed == null && !e.conTeclado && !(e.novedades >= 0 && e.recorrido)) {
             if (arriba && (esB(code) || code == KeyEvent.KEYCODE_BACK)) Diptico.cerrarPerfil()
             else if (arriba && esA(code)) Diptico.editarPerfil()
             else if (arriba && esY(code)) Diptico.abrirTuAno(e.extra.perfilEn)
@@ -408,8 +408,10 @@ object Teclas {
                     "consola" -> code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_R1
                     "personalizar", "editar" -> code == KeyEvent.KEYCODE_BUTTON_X
                     "vistaCarpetas", "vistaJuegos" -> code == KeyEvent.KEYCODE_BUTTON_SELECT
-                    "abrirConsola", "apps", "dippo" -> esA(code)
-                    "opcionesJuego", "galeria", "buscar" -> code == KeyEvent.KEYCODE_BUTTON_Y
+                    "abrirConsola", "dippo" -> esA(code)
+                    "apps" -> (code == KeyEvent.KEYCODE_BUTTON_THUMBR && KeyEvent.KEYCODE_BUTTON_START in presionadas) || esA(code)
+                    "buscar" -> code == KeyEvent.KEYCODE_BUTTON_THUMBL || code == KeyEvent.KEYCODE_BUTTON_Y
+                    "opcionesJuego", "galeria" -> code == KeyEvent.KEYCODE_BUTTON_Y
                     "volver" -> esB(code) || code == KeyEvent.KEYCODE_BACK
                     "ajustes" -> code == KeyEvent.KEYCODE_BUTTON_START
                     "perfil" -> esA(code) && KeyEvent.KEYCODE_BUTTON_START in presionadas
@@ -417,6 +419,11 @@ object Teclas {
                 }
                 val cumplible = !RecorridoVivo.puedeSeguir(k)
                 if (abajo && ev.repeatCount == 0 && pide && cumplible) {
+                    if (id == "perfil" || (id == "apps" && code == KeyEvent.KEYCODE_BUTTON_THUMBR)) {
+                        cancelarToque(KeyEvent.KEYCODE_BUTTON_START)
+                        consumidas += KeyEvent.KEYCODE_BUTTON_START
+                        consumidas += code
+                    }
                     RecorridoVivo.probar(k, if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_L2) -1 else 1)
                 } else if (arriba && !pide && esA(code)) {
                     // A sigue solo cuando el paso ya está hecho; si no, DIPPO recuerda qué falta.

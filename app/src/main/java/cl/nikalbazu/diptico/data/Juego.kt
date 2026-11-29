@@ -16,9 +16,11 @@ data class Juego(
     val arte: Uri? = null,
     /** Logo del juego (descargado), para la pantalla atenuada y el inicio. */
     val logo: Uri? = null,
-    /** El juego es una carpeta (PS3), no un archivo. */
+    /** El juego es una carpeta (PS3, Wii U o port nativo de Switch/Switch 2), no un archivo. */
     val esCarpeta: Boolean = false,
     val variantes: List<VarianteJuego> = emptyList(),
+    /** Código interno del juego (por ejemplo Title ID de 16 cifras en Switch / Switch 2) para abrir ports nativos directo. */
+    val codigo: String? = null,
 ) {
     /** Tipo para elegir emulador: la extensión del archivo o "carpeta". */
     val tipo: String

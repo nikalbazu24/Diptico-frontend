@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import cl.nikalbazu.diptico.estado.Integraciones
+import cl.nikalbazu.diptico.estado.Nativos
 import java.io.IOException
 
 /**
@@ -218,16 +220,35 @@ object Biblioteca {
                         arte = artes[n],
                         esCarpeta = true,
                     )
-                } else if (profundo && prefijo.isEmpty()) {
+                } else if (profundo && consola.id in CONSOLAS_PORT_NX && n in CARPETAS_ORGANIZADORAS_NX && prefijo.isEmpty()) {
+                    // Subcarpeta organizadora dentro de switch 2 / switch (por ejemplo «switch 2/peanuts/» o «switch 2/banana/»).
+                    val dentro = try { listar(ctx, arbol, f.id) } catch (_: Exception) { emptyList() }
+                    val propios = HashMap(portadas).apply { juntarImagenes(arbol, dentro, this) }
+                    val hallados = juegosDe(ctx, arbol, dentro, consola, propios, artes, informe, profundo = true, prefijo = f.nombre + "/")
+                    if (hallados.isEmpty()) informe?.omitir(f.nombre + "/", "carpeta sin archivos de ${consola.bonito}")
+                    informe?.let { it.enSubcarpetas += hallados.size }
+                    juegos += hallados
+                } else if (profundo) {
                     val dentro = try { listar(ctx, arbol, f.id) } catch (_: Exception) { emptyList() }
                     val propios = HashMap(portadas).apply { juntarImagenes(arbol, dentro, this) }
                     // La portada de la carpeta («ps2/covers/God of War (USA).png») también sirve para el juego de adentro.
                     portadas[n]?.let { p -> dentro.filterNot { it.esCarpeta }.forEach { propios.putIfAbsent(it.nombre.substringBeforeLast('.').lowercase(), p) } }
-                    val hallados = juegosDe(ctx, arbol, dentro, consola, propios, artes, informe, profundo = false, prefijo = f.nombre + "/")
-                    if (hallados.isEmpty()) informe?.omitir(f.nombre + "/", "carpeta sin archivos de ${consola.bonito}")
-                    informe?.let { it.enSubcarpetas += hallados.size }
-                    juegos += hallados
-                } else informe?.omitir(f.nombre + "/", "subcarpeta: en ${consola.bonito} los juegos van sueltos en la carpeta de la consola")
+                    val hallados = juegosDe(ctx, arbol, dentro, consola, propios, artes, informe, profundo = false, prefijo = prefijo + f.nombre + "/")
+                    if (hallados.isNotEmpty()) {
+                        informe?.let { it.enSubcarpetas += hallados.size }
+                        juegos += hallados
+                    } else if (consola.id in CONSOLAS_PORT_NX) {
+                        val port = portNativoNx(ctx, arbol, f, dentro, consola, prefijo, portadas, artes)
+                        if (port != null) {
+                            informe?.let { it.enSubcarpetas += 1 }
+                            juegos += port
+                        } else {
+                            informe?.omitir(prefijo + f.nombre + "/", "carpeta sin archivos de ${consola.bonito}")
+                        }
+                    } else {
+                        informe?.omitir(prefijo + f.nombre + "/", "carpeta sin archivos de ${consola.bonito}")
+                    }
+                } else informe?.omitir(prefijo + f.nombre + "/", "subcarpeta: en ${consola.bonito} los juegos van sueltos en la carpeta de la consola")
                 continue
             }
             val ext = f.nombre.substringAfterLast('.', "").lowercase()
@@ -309,6 +330,73 @@ object Biblioteca {
             for ((k, v) in m) o.put(k, org.json.JSONArray().put(v.first ?: "").put(v.second ?: ""))
             java.io.File(ctx.filesDir, "rpgmaker.json").writeText(o.toString())
         } catch (_: Exception) {}
+    }
+
+    private val CONSOLAS_PORT_NX = setOf("switch2", "switch")
+    private val CARPETAS_ORGANIZADORAS_NX = setOf("peanuts", "peanuts native", "peanuts-native", "banana", "banana native", "banana-native", "ports", "nativos")
+    private val MARCADORES_PORT_NX = setOf("base", "exefs", "romfs", "android-pack", "pack.tsv", "manifest.json", "main.npdm", "control.nacp", "nxnative")
+
+    /**
+     * Detecta una carpeta de port nativo (Banana Native para Switch 2 o Peanuts Native para Switch 1) sin archivo .nup.
+     * Busca el Title ID (0100… / 0400…) en el nombre de la carpeta, subcarpetas (*-work), pack.tsv o catálogo conocido.
+     */
+    private fun portNativoNx(
+        ctx: Context, arbol: Uri, dir: Doc, dentro: List<Doc>, consola: Consola, prefijo: String,
+        portadas: Map<String, Uri>, artes: Map<String, Uri>,
+    ): Juego? {
+        if (dentro.isEmpty()) return null
+        val n = dir.nombre.lowercase()
+        val tieneMarcador = dentro.any { d ->
+            val dn = d.nombre.lowercase()
+            dn in MARCADORES_PORT_NX || dn.endsWith("-work")
+        }
+        val codigoEnNombre = Integraciones.codigoDe(dir.nombre)
+        val esOrganizada = prefijo.isNotEmpty()
+        if (!tieneMarcador && codigoEnNombre == null && Nativos.juegoBanana(dir.nombre) == null && !esOrganizada) return null
+
+        val codigo = codigoEnNombre
+            ?: dentro.firstNotNullOfOrNull { Integraciones.codigoDe(it.nombre) }
+            ?: leerCodigoPack(ctx, arbol, dentro)
+            ?: Nativos.codigoDeTitulo(dir.nombre)
+        val soloCodigo = codigoEnNombre != null && dir.nombre.trim().equals(codigoEnNombre, ignoreCase = true)
+        val titulo = if (soloCodigo) (Nativos.nombreDeCodigo(codigo) ?: dir.nombre) else limpiarTitulo(dir.nombre)
+        val portada = portadas[n] ?: dentro.firstOrNull { !it.esCarpeta && it.nombre.substringAfterLast('.', "").lowercase() in IMAGENES }
+            ?.let { DocumentsContract.buildDocumentUriUsingTree(arbol, it.id) }
+        return Juego(
+            clave = consola.id + "/" + prefijo + dir.nombre,
+            consolaId = consola.id,
+            titulo = titulo,
+            archivo = dir.nombre,
+            uri = DocumentsContract.buildDocumentUriUsingTree(arbol, dir.id),
+            docId = dir.id,
+            portada = portada,
+            arte = artes[n],
+            esCarpeta = true,
+            codigo = codigo,
+        )
+    }
+
+    /** Busca un Title ID (0100… / 0400…) dentro de pack.tsv (en la raíz de la carpeta o en android-pack/). */
+    private fun leerCodigoPack(ctx: Context, arbol: Uri, dentro: List<Doc>): String? {
+        val pack = dentro.firstOrNull { !it.esCarpeta && it.nombre.equals("pack.tsv", true) }
+            ?: dentro.firstOrNull { it.esCarpeta && (it.nombre.equals("android-pack", true) || it.nombre.lowercase().endsWith("-work")) }
+                ?.let { sub ->
+                    val hijos = runCatching { listar(ctx, arbol, sub.id) }.getOrNull().orEmpty()
+                    hijos.firstOrNull { !it.esCarpeta && it.nombre.equals("pack.tsv", true) }
+                        ?: hijos.firstOrNull { it.esCarpeta && it.nombre.equals("android-pack", true) }
+                            ?.let { ap -> runCatching { listar(ctx, arbol, ap.id) }.getOrNull()?.firstOrNull { !it.esCarpeta && it.nombre.equals("pack.tsv", true) } }
+                }
+            ?: return null
+        return try {
+            val uri = DocumentsContract.buildDocumentUriUsingTree(arbol, pack.id)
+            ctx.contentResolver.openInputStream(uri)?.use { s ->
+                val buf = ByteArray(4096)
+                val n = s.read(buf)
+                if (n <= 0) null else Integraciones.codigoDe(String(buf, 0, n, Charsets.UTF_8))
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /**

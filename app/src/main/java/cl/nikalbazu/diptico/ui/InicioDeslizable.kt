@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -63,25 +65,28 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
     val esc = LocalEscala.current
     val alcance = rememberCoroutineScope()
     var actual by remember { mutableIntStateOf(paginaDe(e.inicio)) }
-    // La página de al lado se arma la primera vez que se asoma y después queda lista.
-    var visitada by remember { mutableStateOf(setOf(actual)) }
     // Corrimiento de la cinta en píxeles: negativo = la siguiente entra por la derecha.
+    // Durante el arrastre se actualiza directo (sin lanzar corrutinas por píxel); al soltar anima con Animatable.
     val corrido = remember { Animatable(0f) }
+    var desplazamiento by remember { mutableFloatStateOf(0f) }
+    var arrastrando by remember { mutableStateOf(false) }
     var moviendo by remember { mutableStateOf(false) }
 
-    BoxWithConstraints(modifier.fillMaxSize().testTag("inicio-deslizable")) {
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds().testTag("inicio-deslizable")) {
         val ancho = with(LocalDensity.current) { maxWidth.toPx() }.coerceAtLeast(1f)
         // Con los efectos de movimiento apagados, el cambio es inmediato.
         val conMovimiento = LocalMovimiento.current
 
         // Termina un cambio: la otra página pasa a ser la actual y la cinta vuelve a cero sin saltos.
-        suspend fun cambiar(haciaIzquierda: Boolean) {
+        suspend fun cambiar(haciaIzquierda: Boolean, desde: Float = corrido.value) {
             if (moviendo) return
             moviendo = true
             try {
-                visitada = visitada + (1 - actual)
+                corrido.snapTo(desde)
+                desplazamiento = 0f
+                arrastrando = false
                 val destino = if (haciaIzquierda) -ancho else ancho
-                if (conMovimiento) corrido.animateTo(destino, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 420f))
+                if (conMovimiento) corrido.animateTo(destino, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
                 actual = 1 - actual
                 corrido.snapTo(0f)
                 Diptico.fijarInicio(nombreDe(actual))
@@ -93,11 +98,11 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
         LaunchedEffect(e.inicio) {
             // En el alcance de la pantalla (no en el de este efecto): si el inicio cambia de nuevo a mitad de camino,
             // la animación termina igual y la cinta nunca queda a medias.
-            if (paginaDe(e.inicio) != actual && !moviendo) alcance.launch { cambiar(haciaIzquierda = true) }
+            if (paginaDe(e.inicio) != actual && !moviendo) alcance.launch { cambiar(haciaIzquierda = true, desde = 0f) }
         }
 
         val arrastre = rememberDraggableState { d ->
-            if (!moviendo) alcance.launch { corrido.snapTo((corrido.value + d).coerceIn(-ancho, ancho)) }
+            if (!moviendo) desplazamiento = (desplazamiento + d).coerceIn(-ancho, ancho)
         }
         // Red de seguridad: si algo de la página se quedó con el arrastre sin usarlo, un deslizamiento largo igual cambia.
         val respaldo = Modifier.pointerInput(e.editandoWidgets, ancho) {
@@ -115,8 +120,8 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
                     if (usado) break
                     val dx = ultimo.x - inicio.position.x
                     val dy = abs(ultimo.y - inicio.position.y)
-                    if (!moviendo && corrido.value == 0f && abs(dx) > umbral && dy < abs(dx) / 2) {
-                        alcance.launch { cambiar(haciaIzquierda = dx < 0) }
+                    if (!moviendo && !arrastrando && corrido.value == 0f && abs(dx) > umbral && dy < abs(dx) / 2) {
+                        alcance.launch { cambiar(haciaIzquierda = dx < 0, desde = 0f) }
                     }
                     break
                 }
@@ -124,29 +129,38 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
         }
 
         Box(
-            Modifier.fillMaxSize().then(respaldo).draggable(
+            Modifier.fillMaxSize().clipToBounds().then(respaldo).draggable(
                 arrastre, Orientation.Horizontal, enabled = !e.editandoWidgets,
+                onDragStarted = { if (!moviendo) arrastrando = true },
                 onDragStopped = { velocidad ->
-                    val c = corrido.value
+                    val c = desplazamiento
                     // Basta con arrastrar un cuarto de la pantalla, o soltar con impulso, para pasar a la otra.
                     val pasa = abs(c) > ancho * 0.25f || (abs(velocidad) > 900f && c != 0f && velocidad * c > 0)
-                    if (pasa) cambiar(haciaIzquierda = c < 0)
-                    else corrido.animateTo(0f, spring(stiffness = 600f))
+                    if (pasa) {
+                        cambiar(haciaIzquierda = c < 0, desde = c)
+                    } else {
+                        moviendo = true
+                        try {
+                            corrido.snapTo(c)
+                            desplazamiento = 0f
+                            arrastrando = false
+                            if (conMovimiento) corrido.animateTo(0f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 600f))
+                            else corrido.snapTo(0f)
+                        } finally { moviendo = false }
+                    }
                 },
             ),
         ) {
+            val offsetActual = if (arrastrando) desplazamiento else corrido.value
+            val mostrandoOtra = arrastrando || moviendo || offsetActual != 0f
             for (pagina in listOf(WIDGETS, PORTADA)) {
-                if (pagina !in visitada && pagina != actual) continue
                 val esActual = pagina == actual
+                if (!esActual && !mostrandoOtra) continue
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
-                        val c = corrido.value
-                        // La otra página espera pegada al lado hacia donde vas; quieta, no se dibuja.
+                        val c = if (arrastrando) desplazamiento else corrido.value
+                        // Desplazamiento limpio 1:1 sin encoger ni cortar los bordes.
                         translationX = if (esActual) c else c + if (c <= 0f) ancho else -ancho
-                        val d = if (esActual) abs(c) / ancho else 1f - abs(c) / ancho
-                        val s = 1f - 0.06f * d
-                        scaleX = s; scaleY = s
-                        alpha = if (!esActual && c == 0f) 0f else 1f - 0.4f * d
                     },
                 ) { if (pagina == WIDGETS) widgets() else portada() }
             }

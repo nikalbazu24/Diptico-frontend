@@ -218,6 +218,8 @@ object Lanzador {
 
     /** Lo que impide que una app nxnative abra [juego] (o null si se puede intentar), dicho para la persona. */
     fun avisoPorRuta(juego: Juego, app: String): String? {
+        // Carpeta de port nativo con Title ID: Banana/Peanuts la abren directo por código sin depender de la ruta.
+        if (juego.esCarpeta && Integraciones.codigoEfectivo(juego) != null) return null
         val ext = juego.archivo.substringAfterLast('.', "")
         if (!juego.esCarpeta && ext.equals("nup", true) && ext != "nup")
             return "$app solo lee archivos que terminan en «.nup» con minúsculas. Cambia el nombre a «${juego.archivo.substringBeforeLast('.')}.nup», " +
@@ -291,8 +293,14 @@ object Lanzador {
             }
             if ("%GAMEDIRRAW%" in x) x = x.replace("%GAMEDIRRAW%", necesitaRuta().substringBeforeLast('/'))
             if ("%ROMRAW%" in x) x = x.replace("%ROMRAW%", necesitaRuta())
+            // En ports nativos de carpeta (Banana Native / Peanuts Native), mandar el Title ID abre directo el juego sin pasar por su menú.
+            val valorRom = if (op.comando.emulador in REGLAS_POR_RUTA && juego.esCarpeta) {
+                Integraciones.codigoEfectivo(juego) ?: ruta ?: rom.toString()
+            } else {
+                ruta ?: rom.toString()
+            }
             // Sin ruta real se manda el documento (content://): el emulador recibe el permiso de lectura y muchos lo abren igual.
-            if ("%ROM%" in x) x = x.replace("%ROM%", ruta ?: rom.toString())
+            if ("%ROM%" in x) x = x.replace("%ROM%", valorRom)
             x = x.replace("%ROMSAF%", rom.toString()).replace("%ROMPROVIDER%", rom.toString())
                 .replace("%BASENAME%", base)
                 .replace("%ANDROIDPACKAGE%", op.paquete ?: "")
