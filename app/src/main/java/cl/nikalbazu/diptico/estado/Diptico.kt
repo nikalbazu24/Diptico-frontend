@@ -1643,20 +1643,32 @@ object Diptico {
                     val media = almacen.media
                     val anterior = crudos
                     val informe = if (informar) Biblioteca.Informe() else null
-                    val (lista, fallas) = withContext(Dispatchers.IO) {
+                    val (lista, fallas, sinPermiso) = withContext(Dispatchers.IO) {
                         val anteriores = anterior.groupBy(::raizDe)
+                        val permisos = runCatching {
+                            app.contentResolver.persistedUriPermissions.filter { it.isReadPermission }.mapTo(HashSet()) { it.uri }
+                        }.getOrNull()
                         var fallas = 0
+                        var sinPermiso = 0
                         val juegos = carpetas.flatMap { carpeta ->
-                            try {
+                            if (permisos != null && carpeta.uri !in permisos) {
+                                fallas++
+                                sinPermiso++
+                                anteriores[carpeta.uri].orEmpty()
+                            } else try {
                                 Biblioteca.escanear(app, carpeta.uri, media, carpeta.consola, informe)
                             } catch (cancelado: CancellationException) {
                                 throw cancelado
+                            } catch (_: SecurityException) {
+                                fallas++
+                                sinPermiso++
+                                anteriores[carpeta.uri].orEmpty()
                             } catch (_: Exception) {
                                 fallas++
                                 anteriores[carpeta.uri].orEmpty()
                             }
                         }.distinctBy { it.clave }.sortedWith(compareBy({ Consolas.orden(it.consolaId) }, { it.titulo.lowercase() }))
-                        juegos to fallas
+                        Triple(juegos, fallas, sinPermiso)
                     }
                     val accesos = leerAccesosAndroid(lista)
                     // Si se cambió una carpeta durante el escaneo, vuelve a leer la configuración antes de mostrar resultados.
@@ -1667,8 +1679,12 @@ object Diptico {
                     accesosAndroid = accesos
                     publicarJuegos()
                     if (fallas > 0) avisar(
-                        if (fallas == carpetas.size) "No pude leer tus carpetas de juegos. Elígelas otra vez."
-                        else "No pude leer $fallas de tus carpetas",
+                        when {
+                            sinPermiso == carpetas.size -> "Android quitó el permiso de tus carpetas de juegos. Elígelas otra vez en Carpetas de juegos."
+                            fallas == carpetas.size -> "No pude leer tus carpetas de juegos. Elígelas otra vez."
+                            sinPermiso > 0 -> "Android quitó el permiso de $sinPermiso de tus carpetas. Elígelas otra vez."
+                            else -> "No pude leer $fallas de tus carpetas"
+                        },
                     )
                     if (fallas < carpetas.size) {
                         actualizar { it.copy(indice = if (it.configurado) it.indice else it.indice.coerceAtMost(1)) }
@@ -2385,12 +2401,18 @@ object Diptico {
     }
 
     /**
-     * Con qué se abre [juego]: lo elegido para ese juego, después lo elegido para su consola y recién ahí lo que Díptico
-     * recomienda (Banana Native, PokeDaisy, Peanuts Native). Una elección hecha a mano siempre gana a la recomendación.
+     * Con qué se abre [juego]: lo elegido para ese juego primero. Si es una carpeta de port nativo en Switch / Switch 2,
+     * Banana Native (Switch 2) o Peanuts Native (Switch 1) ganan al emulador general de la consola (como NovaS), porque
+     * esos emuladores no abren carpetas de port. En el resto, manda el emulador de la consola y luego la recomendación.
      */
-    internal fun emuladorPara(juego: Juego, consola: Consola, e: Estado): String? =
-        e.datos[juego.clave]?.emulador ?: e.emuladores[consola.id]
-            ?: Nativos.recomendado(app, juego) ?: Integraciones.recomendado(app, juego)
+    internal fun emuladorPara(juego: Juego, consola: Consola, e: Estado): String? {
+        val propio = e.datos[juego.clave]?.emulador
+        if (propio != null) return propio
+        if (juego.esCarpeta && consola.id in setOf("switch2", "switch")) {
+            return Nativos.recomendado(app, juego) ?: Integraciones.recomendado(app, juego) ?: e.emuladores[consola.id]
+        }
+        return e.emuladores[consola.id] ?: Nativos.recomendado(app, juego) ?: Integraciones.recomendado(app, juego)
+    }
 
     /** El último juego cuya sesión se cerró y cuándo: si se vuelve a abrir pronto, se intenta retomar la partida. */
     internal var ultimaPartida: Pair<String, Long>? = null

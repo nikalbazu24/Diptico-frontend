@@ -85,12 +85,12 @@ const val TITULO_EMU_JUEGOS = "Emulador de cada juego"
  */
 internal fun Diptico.opcionesEditorEmuladores(e: Estado): List<Opcion> {
     val conJuegos = e.juegos.map { it.consolaId }.toSet()
-    val consolas = Consolas.todas.filter { it.id in conJuegos || it.id in e.emuladores }
-        .ifEmpty { e.consolasEmu.ifEmpty { Consolas.todas.filter { !it.sinEmulador }.take(20) } }
+    val consolas = Consolas.todas.filter { !it.sinEmulador && (it.id in conJuegos || it.id in e.emuladores) }
+        .ifEmpty { e.consolasEmu.filter { !it.sinEmulador }.ifEmpty { Consolas.todas.filter { !it.sinEmulador }.take(20) } }
     val porConsola = consolas.map { opcionEmuladorConsola(it).copy(grupo = "Tus consolas") }
     val cache = HashMap<String, List<EleccionEmu>>()
     val porJuego = e.juegos.asSequence()
-        .mapNotNull { j -> Consolas.porId(j.consolaId)?.let { j to it } }
+        .mapNotNull { j -> Consolas.porId(j.consolaId)?.takeIf { !it.sinEmulador }?.let { j to it } }
         .sortedWith(compareBy({ it.second.nombre }, { it.first.titulo.lowercase() }))
         .take(400)
         .map { (j, c) -> opcionEmuladorJuego(j, c, j.titulo, cache).copy(grupo = c.nombre) }

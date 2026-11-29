@@ -63,6 +63,7 @@ internal object FondosCristal {
     private val cache = object : LruCache<ImageBitmap, ImageBitmap>(256 * 1024) {
         override fun sizeOf(key: ImageBitmap, value: ImageBitmap) = value.width * value.height * 4
     }
+    fun limpiar() { cache.evictAll() }
     fun disponible(imagen: ImageBitmap) = cache.get(imagen)
 
     @Synchronized

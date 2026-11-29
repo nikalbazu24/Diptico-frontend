@@ -87,6 +87,7 @@ import kotlin.math.abs
 internal object ImagenesConsola {
     private val cache = android.util.LruCache<String, ImageBitmap>(6)
     private val fondos = android.util.LruCache<String, ImageBitmap>(6)
+    fun limpiar() { cache.evictAll(); fondos.evictAll() }
     /** Qué consolas traen foto: se lee la carpeta de una vez (antes se leía en cada cambio de consola, en el hilo principal). */
     @Volatile private var conFoto: Set<String>? = null
     fun hay(ctx: android.content.Context, id: String): Boolean {

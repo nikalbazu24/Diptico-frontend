@@ -74,11 +74,13 @@ internal fun EncabezadoEspacioCV(e: Estado) {
         Texto("L2 · R2", 11.5f, color = p.tenue, lineas = 1, traducir = false, modifier = Modifier.padding(start = esc.d(4)))
         if (e.paginas > 1) Texto("${e.paginaInicio + 1}/${e.paginas}", 12f, color = p.tenue, lineas = 1, traducir = false)
         Spacer(Modifier.weight(1f))
-        if (!e.espacioVacio()) Pildora("Editar", false) { Diptico.editarWidgets() }
-        Pildora(if (e.extra.galeria) "Cerrar la Galería" else "Galería de widgets", e.extra.galeria) {
-            if (e.extra.galeria) Diptico.cerrarGaleriaWidgets() else Diptico.abrirGaleriaWidgets()
+        if (!e.espacioVacio()) Box(Modifier.anclaRecorrido("editar")) { Pildora("Editar", false) { Diptico.editarWidgets() } }
+        Box(Modifier.anclaRecorrido("galeria")) {
+            Pildora(if (e.extra.galeria) "Cerrar la Galería" else "Galería de widgets", e.extra.galeria) {
+                if (e.extra.galeria) Diptico.cerrarGaleriaWidgets() else Diptico.abrirGaleriaWidgets()
+            }
         }
-        PerfilArriba(50f, conReloj = true)
+        Box(Modifier.anclaRecorrido("perfil")) { PerfilArriba(50f, conReloj = true) }
     }
 }
 

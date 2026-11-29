@@ -142,11 +142,6 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                 val delEstante = rol == Rol.UNICA || rol == Rol.INFERIOR
                 if (delEstante && e.quedaste && e.marcandoMapa == null) TarjetaQuedaste(e)
                 if (delEstante && e.marcandoMapa != null) MarcarMapa(e)
-                // Tour de novedades (una vez por versión): en la pantalla principal; la otra acompaña.
-                AnimatedVisibility(
-                    visible = e.novedades >= 0 && !e.intro,
-                    enter = fadeIn(tween(300)) + scaleIn(tween(360), initialScale = 0.95f), exit = fadeOut(tween(260)),
-                ) { if (e.recorrido) RecorridoDippo(e, rol) else if (rol == Rol.INFERIOR) NovedadesCompania(e) else TourNovedades(e) }
                 val sc = e.sesion
                 AnimatedVisibility(
                     visible = e.continuacion > 0L && sc != null && !sc.dosPantallas && miPantalla != sc.displayId && e.datos[sc.clave]?.lupa != true,
@@ -171,6 +166,11 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
             EditorPerfilPantalla(e, rol, miPantalla)
             // Tu año: el resumen de lo que jugaste, encima del perfil.
             PanelTuAno(e, miPantalla)
+            // Tour de novedades y recorrido de DIPPO: siempre por encima de Perfil / Tu año para que nada tape el paso 16.
+            AnimatedVisibility(
+                visible = e.novedades >= 0 && !e.intro,
+                enter = fadeIn(tween(300)) + scaleIn(tween(360), initialScale = 0.95f), exit = fadeOut(tween(260)),
+            ) { if (e.recorrido) RecorridoDippo(e, rol) else if (rol == Rol.INFERIOR) NovedadesCompania(e) else TourNovedades(e) }
             // Centro de Switch 2 y ports nativos: abajo la lista, arriba el detalle.
             CentroNativos(e, rol)
             // La caja 3D de un juego: dónde se busca y cómo crearla con DIPPO.

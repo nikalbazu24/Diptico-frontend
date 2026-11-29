@@ -63,8 +63,11 @@ data class Consola(
     /** Juegos instalados en Android (Genshin, Minecraft...). */
     val esAndroid: Boolean get() = id == Consolas.ANDROID
 
-    /** Abre apps en vez de usar emuladores. */
-    val sinEmulador: Boolean get() = esPorts || esAndroid
+    /** Instancias vinculadas desde Biomeria Launcher (no usa emulador). */
+    val esBiomeria: Boolean get() = id == "biomeria"
+
+    /** Abre apps o integraciones directas en vez de usar emuladores. */
+    val sinEmulador: Boolean get() = esPorts || esAndroid || esBiomeria
 
     /** El emulador que recomendamos instalar si no hay ninguno. */
     val sugerido: String get() = comandos.firstOrNull { !it.abreApp }?.nombre ?: "un emulador"

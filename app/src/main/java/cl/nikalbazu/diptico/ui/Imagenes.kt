@@ -25,8 +25,13 @@ object Imagenes {
      * Caché medida en bytes (no en cantidad): una imagen grande pesa como 30 portadas chicas.
      * Usa una sexta parte de la memoria de la app, para que recorrer el estante no llene la memoria ni dé tirones.
      */
-    private val cache = object : LruCache<String, ImageBitmap>((Runtime.getRuntime().maxMemory() / 6).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) {
+    private val cache = object : LruCache<String, ImageBitmap>((Runtime.getRuntime().maxMemory() / 8).coerceAtMost(48L * 1024 * 1024).toInt()) {
         override fun sizeOf(key: String, value: ImageBitmap): Int = (value.width * value.height * 4).coerceAtLeast(1)
+    }
+
+    /** Libera memoria cuando Díptico pasa a segundo plano o Android pide espacio (por ejemplo al abrir un juego). */
+    fun limpiar(suave: Boolean = false) {
+        if (suave) cache.trimToSize(cache.maxSize() / 3) else cache.evictAll()
     }
 
     /** La imagen si ya está lista (sin esperar): así no parpadea al volver a dibujarse. */

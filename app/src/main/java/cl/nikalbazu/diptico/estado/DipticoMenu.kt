@@ -400,6 +400,8 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
         Seccion.LOGROS -> {
             lista += opcionesDiscord(e)
             lista += opcionesLogros(e).map { if (it.grupo.isNullOrBlank()) it.copy(grupo = "RetroAchievements") else it }
+            lista += opcionesBiomeria()
+            lista += opcionesNativosVinculacion()
             lista += (listOf(Opcion(
                 "Clave de SteamGridDB", if (e.claveSgdb.isNotBlank()) "Conectada ✓" else "Opcional", Icono.CLAVE,
                 "Gratis en steamgriddb.com: entra, ve a Preferencias › API y copia tu clave. Trae arte grande y logos.",
@@ -964,20 +966,26 @@ private fun servicioDe(titulo: String): String = when {
  */
 private fun Diptico.cuentasPorServicio(e: Estado, todas: List<Opcion>): List<Opcion> {
     val porServicio = todas.groupBy { it.grupo ?: "" }
-    val orden = listOf("Discord", "RetroAchievements", "ScreenScraper", "TheGamesDB", "SteamGridDB", "IGDB", "RAWG")
+    val orden = listOf("Discord", "RetroAchievements", "Biomeria", "Banana Native", "Peanuts Native", "ScreenScraper", "TheGamesDB", "SteamGridDB", "IGDB", "RAWG")
     val servicios = porServicio.keys.sortedBy { orden.indexOf(it).let { i -> if (i < 0) 99 else i } }
     return servicios.map { nombre ->
         val ops = porServicio.getValue(nombre)
         if (ops.size == 1) ops.first().copy(grupo = null)
         else {
-            val conectado = when (nombre) {
-                "Discord" -> e.extra.discordUsuario.isNotBlank()
-                "RetroAchievements" -> e.usuarioRA.isNotBlank() && e.claveRA.isNotBlank()
-                else -> false
+            val estadoTexto = when (nombre) {
+                "Discord" -> if (e.extra.discordUsuario.isNotBlank()) "Conectado ✓ ›" else "Sin conectar ›"
+                "RetroAchievements" -> if (e.usuarioRA.isNotBlank() && e.claveRA.isNotBlank()) "Conectado ✓ ›" else "Sin conectar ›"
+                "Biomeria" -> when {
+                    Integraciones.paqueteBiomeria(app) == null -> "Sin instalar ›"
+                    Integraciones.motivoBiomeria != null -> "Falta permiso ›"
+                    Integraciones.instancias.isNotEmpty() -> "Vinculado · ${Integraciones.instancias.size} ›"
+                    else -> "Vinculado ✓ ›"
+                }
+                else -> "Sin conectar ›"
             }
             val titulo = nombre.ifBlank { "Otras conexiones" }
             Opcion(
-                titulo, if (conectado) "Conectado ✓ ›" else "Sin conectar ›", Icono.MUNDO,
+                titulo, estadoTexto, Icono.MUNDO,
                 "Todo lo de $titulo, y nada de otros servicios: conectar, ver tu cuenta, lo que se comparte y desconectar.",
                 sub = ops.map { it.copy(grupo = titulo) },
             ) { abrirSubOpciones(titulo) }

@@ -270,6 +270,7 @@ class Almacen(ctx: Context) {
                             VarianteJuego(v.optString("archivo"), Uri.parse(ruta), v.optString("doc"), v.optBoolean("carpeta"))
                         }
                     }.orEmpty(),
+                    codigo = o.optString("codigo", "").takeIf { it.isNotEmpty() },
                 )
             } catch (_: JSONException) {
                 // La caché se vuelve a completar al escanear las carpetas.
@@ -295,6 +296,7 @@ class Almacen(ctx: Context) {
                 j.variantes.forEach { v -> put(JSONObject().put("archivo", v.archivo)
                     .put("uri", v.uri.toString()).put("doc", v.docId).put("carpeta", v.esCarpeta)) }
             })
+            if (!j.codigo.isNullOrBlank()) o.put("codigo", j.codigo)
             a.put(o)
         }
         p.edit().putString("biblioteca", a.toString()).apply()
