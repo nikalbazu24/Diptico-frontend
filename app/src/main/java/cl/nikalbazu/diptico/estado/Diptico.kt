@@ -1847,11 +1847,15 @@ object Diptico {
         almacen.configurado = true
         // Primera vez: recorrido por las opciones y funciones. Al cerrarlo se ofrece Díptico como inicio de Android.
         almacen.guardarTexto("novedadesVistas", Novedades.ID)
-        // Díptico (y su recorrido) parte en los widgets.
+        // Si elige recorrido guiado parte en widgets; si elige empezar a jugar con juegos ya encontrados, aterriza directo en ellos.
         RecorridoVivo.hecho = -1
-        fijarInicio("widgets")
+        val inicioInicial = if (recorrido || estado.value.juegos.isEmpty()) "widgets" else "heroe"
+        fijarInicio(inicioInicial)
         actualizar { it.copy(configurado = true, panel = Panel.NINGUNO, indice = 0, novedades = if (recorrido) 0 else -1, recorrido = recorrido) }
-        if (!recorrido) ofrecerInicio()
+        if (!recorrido) {
+            if (inicioInicial == "heroe") avisar("¡Listo! Desliza hacia el lado (o pulsa L2) para ver tus widgets.")
+            ofrecerInicio()
+        }
     }
 
     /** Para que Díptico sea siempre lo primero: se ofrece como app de inicio de Android. */
@@ -2260,21 +2264,21 @@ object Diptico {
         add(Opcion(
             "Publicar en un canal", if (conectado) "Conectado ✓" else "Opcional", Icono.CAMPANA,
             "Además puedes avisar a tus amigos en un canal de tu servidor: Editar canal › Integraciones › Webhooks › Nuevo webhook › Copiar URL, y pégala aquí (o mándala con el QR).",
-            grupo = "Discord · canal",
+            grupo = "Discord",
         ) { abrirTexto("discord_webhook", estado.value.extra.discordWebhook) })
         if (!conectado) return@buildList
         add(Opcion("Avisar cuando empiezo a jugar", if (x.discordEmpezar) "Sí" else "No", Icono.JUGAR,
-            "Publica en el canal qué juego abriste, con su portada y dónde vas.", grupo = "Discord · canal") {
+            "Publica en el canal qué juego abriste, con su portada y dónde vas.", grupo = "Discord") {
             val v = !estado.value.extra.discordEmpezar
             almacen.guardarBool("discordEmpezar", v); actualizar { it.copy(extra = it.extra.copy(discordEmpezar = v)) }
         })
         add(Opcion("Avisar cuando termino", if (x.discordTerminar) "Sí" else "No", Icono.RELOJ,
-            "Al salir del juego publica cuánto jugaste esta vez y en total (solo si fue más de un minuto).", grupo = "Discord · canal") {
+            "Al salir del juego publica cuánto jugaste esta vez y en total (solo si fue más de un minuto).", grupo = "Discord") {
             val v = !estado.value.extra.discordTerminar
             almacen.guardarBool("discordTerminar", v); actualizar { it.copy(extra = it.extra.copy(discordTerminar = v)) }
         })
-        add(Opcion("Mandar una prueba", "", Icono.CHISPA, "Publica una tarjeta de prueba en tu canal para ver que todo funciona.", grupo = "Discord · canal") { probarDiscord() })
-        add(Opcion("Quitar el canal", "", Icono.BORRAR, "Olvida el enlace: Díptico deja de publicar en tu canal.", grupo = "Discord · canal") {
+        add(Opcion("Mandar una prueba", "", Icono.CHISPA, "Publica una tarjeta de prueba en tu canal para ver que todo funciona.", grupo = "Discord") { probarDiscord() })
+        add(Opcion("Quitar el canal", "", Icono.BORRAR, "Olvida el enlace: Díptico deja de publicar en tu canal.", grupo = "Discord") {
             almacen.guardarTexto("discordWebhook", ""); actualizar { it.copy(extra = it.extra.copy(discordWebhook = "")) }
             avisar("Canal de Discord quitado")
         })
@@ -3672,7 +3676,7 @@ object Diptico {
 
     // ---------- RetroAchievements ----------
 
-    internal val idsRA = HashMap<String, Int?>()
+    internal val idsRA: MutableMap<String, Int?> = java.util.Collections.synchronizedMap(HashMap())
 
     /** Trae los logros del juego de la ficha (si tienes cuenta conectada). */
     fun cargarLogros(forzar: Boolean = false) {
@@ -3693,6 +3697,8 @@ object Diptico {
                         cl.nikalbazu.diptico.data.Logros.buscarJuego(app, j.consolaId, listOfNotNull(j.titulo, crudo?.titulo, crudo?.archivo?.substringBeforeLast('.')), e.claveRA)
                     } ?: return@withContext Result.failure<cl.nikalbazu.diptico.data.LogrosJuego>(IllegalStateException("No encontré \"${j.titulo}\" en RetroAchievements. Prueba cambiando el título en Personalizar."))
                     Result.success(cl.nikalbazu.diptico.data.Logros.deJuego(id, e.usuarioRA, e.claveRA))
+                } catch (c: CancellationException) {
+                    throw c
                 } catch (ex: Exception) {
                     Result.failure(ex)
                 }
@@ -4039,9 +4045,15 @@ object Diptico {
             var calorAvisado = false
             while (true) {
                 delay(60_000)
-                // Calor fuera de partida: si ya viene caliente (por cargar o por el último juego), un aviso hasta que se enfríe.
-                if (estado.value.extra.termica && estado.value.sesion == null) {
-                    val t = try { withContext(Dispatchers.IO) { Termica.leer(app) } } catch (_: Exception) { null }
+                // Calor fuera de partida: solo con Díptico a la vista (evita lecturas de sensores en segundo plano).
+                if (estado.value.extra.termica && estado.value.sesion == null && estado.value.aLaVista > 0) {
+                    val t = try {
+                        withContext(Dispatchers.IO) { Termica.leer(app) }
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (_: Exception) {
+                        null
+                    }
                     if (t != null) {
                         if (t.nivel <= Termica.Nivel.TIBIA) calorAvisado = false
                         else if (!calorAvisado && estado.value.aLaVista > 0) {

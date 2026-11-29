@@ -102,19 +102,25 @@ object Termica {
         return listOf(porBateria, porProcesador, porSistema, porMargen).maxByOrNull { it.ordinal } ?: Nivel.FRESCA
     }
 
+    /** Lista de sensores CPU/GPU/SoC descubiertos una sola vez por sesión (evita escanear /sys/class/thermal en cada lectura). */
+    @Volatile private var archivosProcesador: List<File>? = null
+
     /** Busca en los sensores del sistema el más caliente entre CPU, GPU y SoC. Si Android no deja leerlos, devuelve 0. */
     private fun leerProcesador(): Float {
-        var mayor = 0f
-        try {
-            val zonas = File("/sys/class/thermal").listFiles { f -> f.name.startsWith("thermal_zone") } ?: return 0f
-            for (z in zonas) {
-                val tipo = try { File(z, "type").readText().trim().lowercase() } catch (_: Exception) { continue }
-                if (!(tipo.contains("cpu") || tipo.contains("gpu") || tipo.contains("soc"))) continue
-                val bruto = try { File(z, "temp").readText().trim().toFloat() } catch (_: Exception) { continue }
-                val c = if (bruto > 1000f) bruto / 1000f else bruto
-                if (c in 15f..120f && c > mayor) mayor = c
+        val archivos = archivosProcesador ?: try {
+            val zonas = File("/sys/class/thermal").listFiles { f -> f.name.startsWith("thermal_zone") }.orEmpty()
+            zonas.mapNotNull { z ->
+                val tipo = try { File(z, "type").readText().trim().lowercase() } catch (_: Exception) { return@mapNotNull null }
+                if (tipo.contains("cpu") || tipo.contains("gpu") || tipo.contains("soc")) File(z, "temp") else null
             }
         } catch (_: Exception) {
+            emptyList()
+        }.also { archivosProcesador = it }
+        var mayor = 0f
+        for (f in archivos) {
+            val bruto = try { f.readText().trim().toFloat() } catch (_: Exception) { continue }
+            val c = if (bruto > 1000f) bruto / 1000f else bruto
+            if (c in 15f..120f && c > mayor) mayor = c
         }
         return mayor
     }

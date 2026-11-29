@@ -1,5 +1,7 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.foundation.layout.heightIn
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -101,7 +103,7 @@ internal fun EspacioVacioCV(e: Estado, modifier: Modifier = Modifier) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
                 sugeridos.forEach { (tipo, porque) ->
                     Column(
-                        Modifier.weight(1f).height(esc.d(160)).clip(RoundedCornerShape(esc.d(28))).background(col.texto.copy(alpha = .06f))
+                        Modifier.weight(1f).heightIn(min = esc.d(160)).clip(RoundedCornerShape(esc.d(28))).background(col.texto.copy(alpha = .06f))
                             .border(1.dp, col.borde, RoundedCornerShape(esc.d(28))).clickable { Diptico.ponerEnEspacio(tipo) }.padding(esc.d(18)),
                         verticalArrangement = Arrangement.spacedBy(esc.d(8)),
                     ) {
@@ -536,11 +538,12 @@ private fun PieEspacio(e: Estado) {
             Modifier.anclaRecorrido("apps").clip(RoundedCornerShape(esc.d(34))).background(col.texto.copy(alpha = .06f))
                 .border(esc.d(2), col.texto.copy(alpha = .11f), RoundedCornerShape(esc.d(34))).padding(horizontal = esc.d(18), vertical = esc.d(12)),
         ) { FilaDock(e, 92f) }
-        Spacer(Modifier.weight(1f))
-        Box(
-            Modifier.widthIn(max = esc.d(380)).clip(RoundedCornerShape(esc.d(26), esc.d(26), esc.d(6), esc.d(26))).background(col.elegido)
-                .padding(horizontal = esc.d(22), vertical = esc.d(16)),
-        ) { TB(ideaEspacio(e), 23f, peso = FontWeight.ExtraBold, color = col.enElegido, lineas = 3) }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            Box(
+                Modifier.widthIn(max = esc.d(380)).clip(RoundedCornerShape(esc.d(26), esc.d(26), esc.d(6), esc.d(26))).background(col.elegido)
+                    .padding(horizontal = esc.d(22), vertical = esc.d(16)),
+            ) { TB(ideaEspacio(e), 23f, peso = FontWeight.ExtraBold, color = col.enElegido, lineas = 3) }
+        }
         cl.nikalbazu.diptico.bisa.AvatarBisa(116f * esc.factor)
     }
 }

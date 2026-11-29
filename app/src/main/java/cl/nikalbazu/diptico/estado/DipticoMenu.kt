@@ -87,7 +87,7 @@ internal fun Diptico.opcionMenuSimple(e: Estado) = Opcion(
 
 /** «Más ajustes»: cada sección avanzada con lo que trae, para abrirla de un toque. */
 internal fun Diptico.opcionesMas(e: Estado): List<Opcion> {
-    val lista = mutableListOf(opcionMenuSimple(e))
+    val lista = mutableListOf<Opcion>()
     for (s in Seccion.values()) {
         if (s in SECCIONES_SIMPLES || s == Seccion.MAS || esGrupoAjustes(s)) continue
         lista += Opcion(s.titulo, "", s.icono, s.ayuda) { actualizar { it.copy(seccion = s, enOpciones = true, indice = 0) } }
@@ -243,7 +243,7 @@ fun Diptico.usarSubOpcion(i: Int = estado.value.extra.subSel, menos: Boolean = f
 
 /** Ajustes que más se usan, sacados de todas las secciones. O, si se buscó algo, lo que coincide. */
 internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
-    val todas = Seccion.values().filter { it != Seccion.ESENCIAL && it != Seccion.MAS && !esGrupoAjustes(it) }.flatMap { s -> armarOpciones(s).map { s to it } }
+    val todas = Seccion.values().filter { it != Seccion.ESENCIAL && it != Seccion.MAS && it != Seccion.PERFIL && !esGrupoAjustes(it) }.flatMap { s -> armarOpciones(s).map { s to it } }
     if (e.buscarAjuste.isNotBlank()) {
         val q = Busqueda.normalizar(e.buscarAjuste)
         val res = todas.filter { (s, o) ->
@@ -280,7 +280,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
         Seccion.CONTROLES -> lista += opcionesBotones(e)
         Seccion.RENDIMIENTO -> lista += opcionesTurbo(e)
         Seccion.CONSOLAS -> {
-            lista += opcionesIconos(e).first()
             for (c in e.consolasConJuegos) {
                 val n = e.juegosPorConsola[c.id].orEmpty().size
                 val propia = e.consolasPropias[c.id]?.vacia == false || e.iconosPropios.containsKey(c.id)
@@ -448,18 +447,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 actualizar { it.copy(extra = it.extra.copy(dippoAvisos = v)) }
                 if (!v) Avisos.lista.value.filter { it.esDippo }.forEach { Avisos.descartar(it) }
             }
-            lista += Opcion(
-                "Temperatura y consejos al jugar", if (e.extra.termica) "Sí" else "No", Icono.BATERIA,
-                "Mientras juegas, la pantalla compañera muestra qué tan caliente está la consola (verde a rojo) y DIPPO te aconseja si se calienta, si queda poca batería o si llevas mucho rato. Solo informa: Android no deja controlar el ventilador.",
-            ) {
-                val v = !estado.value.extra.termica
-                almacen.guardarBool("termica", v)
-                actualizar { it.copy(extra = it.extra.copy(termica = v)) }
-            }
-            if (e.extra.termica) lista += Opcion(
-                "Sensores de temperatura", try { Termica.resumenSensores(Termica.leer(app)) } catch (_: Exception) { "Sin datos" }, Icono.INFO,
-                "Qué temperaturas deja leer este equipo. La batería casi siempre se ve; el procesador, solo si Android lo permite. Con lo que haya, DIPPO te avisa.",
-            ) {}
             lista += Opcion(
                 "Responder con voz", if (e.extra.dippoVoz) "Sí" else "No", Icono.MICROFONO,
                 "Cuando le hablas a DIPPO (mantenlo apretado o toca Hablar), te responde en voz alta. Así no tienes que escribir ni leer.",
@@ -814,7 +801,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 "Acerca de Díptico", "Versión $VERSION.${Actualizador.numeroActual(app)}", Icono.INFO,
                 "Hecho para consolas de dos pantallas y de una. Abre los emuladores con las reglas de ES-DE.",
             ) { avisar("Díptico $VERSION · hecho con cariño para jugar") }
-            lista += Opcion("Cerrar el menú", icono = Icono.CERRAR, ayuda = "También con B o Start.") { cerrarPanel() }
         }
     }
     // Las opciones de un mismo grupo quedan juntas, bajo un solo subtítulo (en el orden en que aparece cada grupo).
@@ -850,6 +836,17 @@ internal fun Diptico.submenus(s: Seccion, partes: List<Seccion>): List<Opcion> {
     // Todas las opciones de la sección, cada una con el nombre de su grupo (para los títulos dentro de «Más»).
     val todas = mutableListOf<Opcion>()
     for (parte in partes) {
+        if (parte == Seccion.IDIOMA) {
+            val e = estado.value
+            val idiomas = armarOpciones(Seccion.IDIOMA).map { it.copy(grupo = "Idioma") }
+            val actual = Idioma.IDIOMAS.firstOrNull { it.first == e.idioma }?.second ?: e.idioma
+            todas += Opcion(
+                "Idioma", "$actual ›", Icono.IDIOMA,
+                "Elige el idioma de toda la interfaz de Díptico.",
+                grupo = "Idioma", sub = idiomas,
+            ) { abrirSubOpciones("Idioma") }
+            continue
+        }
         val entera = parte in PARTES_ENTERAS
         for (o in filtrarPorEquipo(armarOpciones(parte))) todas += o.copy(grupo = nombreSubmenu(parte, if (entera) "" else grupoOpcion(parte, o), entera))
     }
@@ -862,9 +859,12 @@ internal fun Diptico.submenus(s: Seccion, partes: List<Seccion>): List<Opcion> {
     }
     // Cuentas: una fila por servicio, con solo lo suyo adentro (conectar, probar, sincronizar, estado, desvincular).
     if (s == Seccion.G_CUENTAS) return cuentasPorServicio(estado.value, todas)
-    // Lo más usado de la sección va a la vista (en este orden); si faltan, se completa con la primera de cada grupo.
+    // Lo más usado de la sección va a la vista (en este orden, máximo MAX_PRINCIPALES); si faltan, se completa con la primera de cada grupo.
     val principales = mutableListOf<Opcion>()
-    for (t in PRINCIPALES[s].orEmpty()) todas.firstOrNull { it.titulo == t && it !in principales }?.let { principales += it }
+    for (t in PRINCIPALES[s].orEmpty()) {
+        if (principales.size >= MAX_PRINCIPALES) break
+        todas.firstOrNull { it.titulo == t && it !in principales }?.let { principales += it }
+    }
     for (o in todas) {
         if (principales.size >= MAX_PRINCIPALES) break
         if (o !in principales && principales.none { it.grupo == o.grupo }) principales += o
@@ -888,13 +888,13 @@ private const val MAX_PRINCIPALES = 6
 
 /** Lo más usado de cada sección de Ajustes, en el orden en que se muestra. */
 private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
-    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Escala de la interfaz", "Íconos de consola", "Íconos en las carpetas", "Portada de arriba", "Medidor de fluidez"),
-    Seccion.G_BIBLIOTECA to listOf("Vista de juegos", "Tamaño de los juegos", "Estilo de las carpetas", "Tono de las carpetas", "Ordenar carpetas", "Switch 2 y ports nativos"),
-    Seccion.G_WIDGETS to listOf("Acomodar el inicio", "Agregar widgets", "Elegir las apps del dock", "Barra de abajo", "Preguntar dónde quedaste", "Usar el inicio nuevo"),
+    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Portada de arriba", "Medidor de fluidez"),
+    Seccion.G_BIBLIOTECA to listOf("Estilo de las carpetas", "Tono de las carpetas", "Ordenar carpetas", "Carpetas de juegos", "Switch 2 y ports nativos", "Descargar portadas que faltan"),
+    Seccion.G_WIDGETS to listOf("Estudio de widgets", "Agregar widgets", "Elegir las apps del dock", "Barra de accesos", "Preguntar dónde quedaste", "Usar el inicio nuevo"),
     Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),
-    Seccion.G_DIPPO to listOf("Hablar con DIPPO", "Logros de DIPPO", "Premios de los logros", "DIPPO en el inicio", "Avisos de DIPPO en la campana", "Temperatura y consejos al jugar"),
-    Seccion.G_CONTROLES to listOf("Sticks", "Música de Díptico", "Volumen"),
-    Seccion.G_SISTEMA to listOf("Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Díptico", "Enviar informe de fluidez"),
+    Seccion.G_DIPPO to listOf("Hablar con DIPPO", "Logros de DIPPO", "Premios de los logros", "DIPPO en el inicio", "Avisos de DIPPO en la campana", "Responder con voz"),
+    Seccion.G_CONTROLES to listOf("Sticks", "Música de fondo", "Volumen", "Sonidos al moverte"),
+    Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Díptico"),
 )
 
 

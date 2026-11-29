@@ -381,7 +381,7 @@ private fun Carrusel(e: Estado, titulo: String) {
 
 /** La opción elegida, en grande, en la otra pantalla. */
 @Composable
-private fun VistaCandidato(e: Estado) {
+internal fun VistaCandidato(e: Estado) {
     val esc = LocalEscala.current
     val c = Diptico.candidatosVisibles(e).getOrNull(e.indice)?.takeIf { !it.url.startsWith("accion:") }
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
@@ -390,7 +390,7 @@ private fun VistaCandidato(e: Estado) {
             val mini = rememberImagen(Uri.parse(c.miniatura), 600)
             (img ?: mini)?.let {
                 Image(it, null, Modifier.fillMaxSize().blur(30.dp).alpha(0.4f), contentScale = ContentScale.Crop)
-                Image(it, null, Modifier.fillMaxSize().padding(esc.d(20)), contentScale = ContentScale.Fit)
+                Image(it, null, Modifier.fillMaxSize().padding(esc.d(20)), contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
             } ?: Girador(26f)
             Column(Modifier.align(Alignment.BottomStart).padding(esc.d(18))) {
                 Texto(c.fuente, 16f, color = Color.White)

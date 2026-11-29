@@ -104,10 +104,10 @@ class LupaServicio : Service() {
             ancho = (t.x * escala).toInt().coerceAtLeast(1)
             alto = (t.y * escala).toInt().coerceAtLeast(1)
             val dpi = resources.displayMetrics.densityDpi
+            proyeccion = p
             virtual = p.createVirtualDisplay(
                 "Diptico-lupa", ancho, alto, dpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, superficie, null, null,
             )
-            proyeccion = p
             activa = true
             Diptico.lupaCambio(true)
         } catch (e: Exception) {
@@ -122,6 +122,7 @@ class LupaServicio : Service() {
         try { proyeccion?.stop() } catch (_: Exception) {}
         virtual = null
         proyeccion = null
+        superficie = null
         activa = false
         Diptico.lupaCambio(false)
         super.onDestroy()

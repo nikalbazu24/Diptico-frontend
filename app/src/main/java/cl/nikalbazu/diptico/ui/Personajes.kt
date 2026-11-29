@@ -339,7 +339,7 @@ fun FotoPerfil(
                     drawRect(Brush.radialGradient(listOf(lerp(color, Color.White, 0.28f), color, lerp(color, Color.Black, 0.45f)), center = Offset(size.width * 0.3f, size.height * 0.25f), radius = size.maxDimension * 1.05f))
                 },
         ) {
-            if (img != null) Image(img, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (img != null) Image(img, null, contentScale = ContentScale.Crop, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize())
             else if (personaje == cl.nikalbazu.diptico.estado.INICIAL) {
                 // Tu inicial: la primera letra de tu nombre (o del que estás escribiendo en el editor).
                 val nombre by remember { Diptico.estado.map { (it.extra.edicionPerfil?.nombre ?: it.nombre).ifBlank { it.extra.perfil.apodo } }.distinctUntilChanged() }

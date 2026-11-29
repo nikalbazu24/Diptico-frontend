@@ -317,17 +317,20 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
         val cara = caraReaccion ?: when { k == 0 -> CaraDippo.FELIZ; k == paginas.size - 1 -> CaraDippo.CELEBRANDO; reto != null && !retoHecho -> CaraDippo.PENSANDO; else -> CaraDippo.NORMAL }
         val px = with(androidx.compose.ui.platform.LocalDensity.current) { esc.d(1f).toPx() }
         val flota = rememberInfiniteTransition(label = "flota").animateFloat(-6f, 6f, infiniteRepeatable(tween(1700), RepeatMode.Reverse), label = "y")
-        val dxAnim by animateFloatAsState(gx + anchoGlobo + 20f, resorte, label = "dippoX")
-        val dyAnim by animateFloatAsState(gy, resorte, label = "dippoY")
+        val dxAnim by animateFloatAsState((gx + anchoGlobo + 20f).coerceIn(16f, (w - 196f).coerceAtLeast(16f)), resorte, label = "dippoX")
+        val dyAnim by animateFloatAsState(gy.coerceIn(42f, (h - 196f).coerceAtLeast(16f)), resorte, label = "dippoY")
         Box(
             Modifier.offset(x = esc.d(dxAnim), y = esc.d(dyAnim)).size(esc.d(180))
                 .graphicsLayer { translationY = (salto.value + if (anima) flota.value else 0f) * px; rotationZ = if (k % 2 == 0) 6f else -6f }
                 .clickable(interactionSource = null, indication = null) { reaccionar("toque") }.testTag("dippo-recorrido"),
             contentAlignment = Alignment.Center,
         ) { AvatarBisa(160f * esc.factor, cara = cara) }
-        androidx.compose.animation.AnimatedVisibility(frase != null, Modifier.offset(x = esc.d(dxAnim - 40f), y = esc.d(dyAnim - 70f)),
+        val fraseMaxAncho = 300f
+        val fraseX = (dxAnim - 40f).coerceIn(16f, (w - fraseMaxAncho - 16f).coerceAtLeast(16f))
+        val fraseY = if (dyAnim >= 86f) dyAnim - 70f else (dyAnim + 188f).coerceAtMost((h - 96f).coerceAtLeast(16f))
+        androidx.compose.animation.AnimatedVisibility(frase != null, Modifier.offset(x = esc.d(fraseX), y = esc.d(fraseY)),
             enter = fadeIn(tween(140)) + scaleIn(spring(dampingRatio = 0.5f), initialScale = 0.6f), exit = fadeOut(tween(160))) {
-            Box(Modifier.clip(RoundedCornerShape(esc.d(20))).background(Color.White).padding(horizontal = esc.d(18), vertical = esc.d(10))) {
+            Box(Modifier.widthIn(max = esc.d(fraseMaxAncho)).clip(RoundedCornerShape(esc.d(20))).background(Color.White).padding(horizontal = esc.d(18), vertical = esc.d(10))) {
                 TB(frase ?: "", 22f, color = Color(0xFF1B1630), peso = FontWeight.ExtraBold, lineas = 3)
             }
         }

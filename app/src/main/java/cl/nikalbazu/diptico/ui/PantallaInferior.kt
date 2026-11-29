@@ -218,14 +218,18 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.PORTS -> PanelPorts(e)
             Panel.FICHA -> PanelFicha(e)
             Panel.ESTADISTICAS -> PanelEstadisticas(e)
-            Panel.IMAGENES -> PanelImagenes(e)
+            Panel.IMAGENES -> when {
+                !conAyuda && e.candidatoPara == "c_portada" && coleccionVivaActiva(e) -> PreviaIconoCarpetaCV(e)
+                !conAyuda && e.candidatoPara.startsWith("c_") -> VistaCandidato(e)
+                else -> PanelImagenes(e)
+            }
             Panel.ENCUADRE -> PanelEncuadre(e)
             // Con dos pantallas, el widget abierto se muestra arriba (donde están los widgets).
             Panel.WIDGET -> if (!conAyuda && !e.intercambiar) Box(Modifier.fillMaxSize()) else PanelWidget(e)
-            Panel.GALERIA -> PanelGaleria(e, conPrevia = conAyuda)
+            Panel.GALERIA -> if (!conAyuda && e.galeria == "cajas") VistaGaleria(e) else PanelGaleria(e, conPrevia = conAyuda)
             Panel.ESTUDIO -> PanelEstudio(e)
             Panel.EDITAR_CONSOLA -> when {
-                !coleccionVivaActiva(e) -> PanelEditarConsola(e)
+                !coleccionVivaActiva(e) -> if (conAyuda) PanelEditarConsola(e) else PreviaConsolaEditada(e)
                 e.unaPantalla -> Row(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1.05f).fillMaxHeight()) { ConsolaOpcionesCV(e, angosto = true) }
                     Box(Modifier.weight(0.95f).fillMaxHeight()) { ConsolaVivaCV(e) }
@@ -424,6 +428,25 @@ private fun EstanteDe(e: Estado, consola: String, alto: Float, escala: Float) {
     }
 }
 
+/** Cronómetro aislado de la sesión: recompone solo esta pastilla cada segundo, no toda la pantalla auxiliar. */
+@Composable
+private fun CronometroSesion(inicio: Long, color: Color) {
+    val esc = LocalEscala.current
+    var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(inicio) {
+        while (true) {
+            ahora = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val seg = ((ahora - inicio) / 1000).coerceAtLeast(0)
+    val reloj = if (seg >= 3600) "${seg / 3600}:${((seg % 3600) / 60).toString().padStart(2, '0')}:${(seg % 60).toString().padStart(2, '0')}"
+    else "${seg / 60}:${(seg % 60).toString().padStart(2, '0')}"
+    Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = esc.d(10), vertical = esc.d(4))) {
+        Texto("⏱ $reloj", 13f, color = color, traducir = false)
+    }
+}
+
 /**
  * Compañero de partida (rediseño 9 nov 2026): mientras juegas en la otra pantalla, aquí queda lo justo, agrupado.
  * Arriba una línea fina (juego, tiempo de sesión, hora); luego DIPPO con un consejo según lo que pasa, tu partida
@@ -442,42 +465,20 @@ private fun EnJuego(e: Estado) {
     }
     val juego = e.juegos.firstOrNull { it.clave == s.clave }
     val c = juego?.let { Consolas.porId(it.consolaId) }
-    var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    // Minutos de sesión (actualiza cada 30 s; el cronómetro 1 s vive en su propio composable para no recomponer toda la pantalla).
+    var ahoraMin by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(s.inicio) {
         while (true) {
-            ahora = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
-    // Temperatura: se mide cada 15 s fuera del hilo principal. Si sube a «caliente», despierta la pantalla una vez para que se vea el consejo.
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var termica by remember { mutableStateOf(cl.nikalbazu.diptico.estado.Termica.pruebaLectura) }
-    LaunchedEffect(s.inicio, e.extra.termica) {
-        if (!e.extra.termica) { termica = null; return@LaunchedEffect }
-        var avisado = false
-        while (true) {
-            val l = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                try { cl.nikalbazu.diptico.estado.Termica.leer(ctx) } catch (_: Exception) { null }
-            }
-            termica = l
-            if (l != null) {
-                cl.nikalbazu.diptico.estado.Termica.registrar(s.clave, l)
-                if (l.nivel >= cl.nikalbazu.diptico.estado.Termica.Nivel.CALIENTE) {
-                    if (!avisado) { avisado = true; Diptico.despertar() }
-                    Diptico.avisoCalor(l)
-                } else if (l.nivel <= cl.nikalbazu.diptico.estado.Termica.Nivel.TIBIA) { avisado = false; Diptico.quitarAvisoDippo("calor") }
-            }
-            delay(15_000)
+            ahoraMin = System.currentTimeMillis()
+            delay(30_000)
         }
     }
     // Un logro de DIPPO recién ganado: se celebra unos segundos y despierta la pantalla para que lo veas.
-    val logroNuevo = e.extra.dippoLogro.takeIf { e.extra.dippoCelebra > 0L && ahora - e.extra.dippoCelebra in 0..10_000L && it.isNotBlank() }
+    val logroNuevo = e.extra.dippoLogro.takeIf { e.extra.dippoCelebra > 0L && System.currentTimeMillis() - e.extra.dippoCelebra in 0..10_000L && it.isNotBlank() }
     LaunchedEffect(e.extra.dippoCelebra) {
         if (e.extra.dippoCelebra > 0L && System.currentTimeMillis() - e.extra.dippoCelebra < 10_000L) Diptico.despertar()
     }
-    val seg = (ahora - s.inicio) / 1000
-    val reloj = if (seg >= 3600) "${seg / 3600}:${((seg % 3600) / 60).toString().padStart(2, '0')}:${(seg % 60).toString().padStart(2, '0')}"
-    else "${seg / 60}:${(seg % 60).toString().padStart(2, '0')}"
+    val seg = ((ahoraMin - s.inicio) / 1000).coerceAtLeast(0)
     val color = if (e.experiencia.universo && e.colorUniverso != 0L) Color(e.colorUniverso) else juego?.let { colorDe(it.clave) } ?: Uva
     val tenue = Color(0xFFB9B5D6)
     var mas by remember(s.inicio) { mutableStateOf(false) }
@@ -493,25 +494,11 @@ private fun EnJuego(e: Estado) {
                 .background(Brush.radialGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent))),
         )
         Column(Modifier.fillMaxSize().padding(horizontal = esc.d(16), vertical = esc.d(12))) {
-            // 1 · Una línea fina: qué juegas, cuánto llevas y la hora.
+            // 1 · Una línea fina: qué juegas, cuánto llevas y la hora (sin temperatura).
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (c != null) { IconoConsola(c, 18f, Color(0xFF07060C)); Spacer(Modifier.width(esc.d(8))) }
                 Texto(juego?.titulo ?: "En partida", 14f, color = Color.White, lineas = 1, traducir = false, modifier = Modifier.weight(1f))
-                termica?.takeIf { it.grados > 0f }?.let { t ->
-                    val tono = when (t.nivel) {
-                        cl.nikalbazu.diptico.estado.Termica.Nivel.FRESCA -> Color(0xFF2EC4A6)
-                        cl.nikalbazu.diptico.estado.Termica.Nivel.TIBIA -> Color(0xFFFFC93C)
-                        cl.nikalbazu.diptico.estado.Termica.Nivel.CALIENTE -> Color(0xFFFF7A59)
-                        else -> Color(0xFFFF4D4D)
-                    }
-                    Box(Modifier.clip(RoundedCornerShape(50)).background(tono.copy(alpha = 0.18f)).padding(horizontal = esc.d(10), vertical = esc.d(4))) {
-                        Texto(cl.nikalbazu.diptico.estado.Termica.texto(t.grados), 13f, color = tono, traducir = false)
-                    }
-                    Spacer(Modifier.width(esc.d(6)))
-                }
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = esc.d(10), vertical = esc.d(4))) {
-                    Texto("⏱ $reloj", 13f, color = tenue, traducir = false)
-                }
+                CronometroSesion(s.inicio, tenue)
                 if (!LocalBarraSistema.current) {
                     Spacer(Modifier.width(esc.d(10)))
                     val bat = rememberBateria()
@@ -524,7 +511,7 @@ private fun EnJuego(e: Estado) {
                 // 2 · El logo del juego manda, como en Cocoon: grande y flotando suave en el espacio que queda.
                 LogoEnPartida(juego, color, e.despierta && e.experiencia.movimiento, Modifier.weight(1f).fillMaxWidth())
                 // 3 · DIPPO: un consejo según lo que pasa, y la pista a un toque.
-                ConsejoDippo(e, s, juego, (seg / 60).toInt(), termica, (seg / 40).toInt(), logroNuevo)
+                ConsejoDippo(e, s, juego, (seg / 60).toInt(), null, (seg / 40).toInt(), logroNuevo)
                 // 4 · Tu partida, compacta: el próximo paso en una línea y una barrita fina de cuánto te queda.
                 TuPartida(e, s.clave)
                 // 5 · La música, solo si suena algo.

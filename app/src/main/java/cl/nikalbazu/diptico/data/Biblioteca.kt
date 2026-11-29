@@ -16,6 +16,21 @@ import java.io.IOException
 object Biblioteca {
     private val IMAGENES = setOf("png", "jpg", "jpeg", "webp")
     private val CARPETAS_PORTADAS = setOf("covers", "boxart", "box", "images", "imagenes", "portadas")
+    private val CARPETAS_IGNORADAS = setOf(
+        "media", "manuals", "manual", "manuales", "art", "artwork", "screenshots", "fanart", "videos",
+        "wheels", "marquees", "logos", "miximages", "titlescreens", "3dboxes", "backcovers", "physicalmedia",
+        "downloaded_media", "metadata", "saves", "save", "bios", "shaders", "cheats", "work", "temp", "tmp", "cache",
+    )
+
+    /** Carpetas auxiliares (trabajo temporal WORK-, metadatos de Boxshelf, manuales, portadas) que nunca son juegos. */
+    internal fun esCarpetaIgnorada(nombre: String): Boolean {
+        val n = nombre.trim().lowercase()
+        if (n.isEmpty() || n.startsWith(".")) return true
+        if (n in CARPETAS_PORTADAS || n in CARPETAS_IGNORADAS) return true
+        if (n.startsWith("boxshelf")) return true
+        if (n.startsWith("work-") || n.startsWith("work_") || n.endsWith("-work") || n.endsWith("_work")) return true
+        return false
+    }
 
     private data class Doc(val id: String, val nombre: String, val esCarpeta: Boolean)
 
@@ -198,15 +213,14 @@ object Biblioteca {
         for (f in hijos) {
             // Fan games de RPG Maker: la carpeta es un juego solo si trae Game.ini (o Game.exe / mkxp.json).
             if (f.esCarpeta && consola.id == Consolas.RPGMAKER) {
-                val n = f.nombre.lowercase()
-                if (n in CARPETAS_PORTADAS || n == "media" || n.startsWith(".")) continue
+                if (esCarpetaIgnorada(f.nombre)) continue
                 rpgMaker(ctx, arbol, f, consola, portadas, artes)?.let { juegos += it }
                 continue
             }
             if (f.esCarpeta) {
                 // Juegos en carpeta: PS3/Wii U/Xbox 360, o una carpeta con extensión ("Juego.ps3"), como en ES-DE.
                 val n = f.nombre.lowercase()
-                if (n in CARPETAS_PORTADAS || n == "media" || n.startsWith(".")) continue
+                if (esCarpetaIgnorada(f.nombre)) continue
                 val conExtension = n.substringAfterLast('.', "").let { it.isNotEmpty() && it in consola.extensiones }
                 if (consola.carpetasSonJuegos || conExtension) {
                     juegos += Juego(
@@ -252,7 +266,7 @@ object Biblioteca {
                 continue
             }
             val ext = f.nombre.substringAfterLast('.', "").lowercase()
-            if (f.nombre.startsWith(".")) continue
+            if (f.nombre.startsWith(".") || f.nombre.trim().lowercase().startsWith("boxshelf")) continue
             if (ext !in consola.extensiones) {
                 // Imágenes, partidas y archivos de texto no son juegos: no hace falta explicarlos.
                 if (ext !in NO_SON_JUEGOS && informe != null) informe.omitir(prefijo + f.nombre,

@@ -83,6 +83,11 @@ fun PantallaSuperior(e: Estado) {
         VistaEncuadre(e)
         return
     }
+    if (e.panel == Panel.IMAGENES && e.candidatoPara.startsWith("c_")) {
+        // Personalizando consola/carpeta: todas las opciones y candidatos van arriba; abajo, la vista previa.
+        PanelImagenes(e)
+        return
+    }
     if (e.panel == Panel.FICHA || e.panel == Panel.IMAGENES) {
         LecturaFicha(e)
         return
@@ -92,12 +97,12 @@ fun PantallaSuperior(e: Estado) {
         return
     }
     if (e.panel == Panel.EDITAR_CONSOLA) {
-        // Colección viva: todas las opciones arriba; abajo, el panel vivo de la consola.
-        if (coleccionVivaActiva(e)) ConsolaOpcionesCV(e) else PreviaConsolaEditada(e)
+        // Personalizar consola: todas las opciones arriba; abajo, la vista previa.
+        if (coleccionVivaActiva(e)) ConsolaOpcionesCV(e) else PanelEditarConsola(e)
         return
     }
     if (e.panel == Panel.GALERIA) {
-        VistaGaleria(e)
+        if (e.galeria == "cajas") PanelGaleria(e, conPrevia = false) else VistaGaleria(e)
         return
     }
     if (e.panel == Panel.ASISTENTE) {

@@ -383,4 +383,37 @@ class TourInteractivoTest {
         assertEquals("Port Switch 2 no debe ir a Peanuts Native", false, Integraciones.paraPeanuts(portSwitch2))
         assertEquals("Port en carpeta con código no requiere aviso de ruta", null, cl.nikalbazu.diptico.emu.Lanzador.avisoPorRuta(portSwitch2, "Banana Native"))
     }
+
+    @Test fun ignoraCarpetasWorkYBoxshelfPeroNoJuegosReales() {
+        val ignoradas = listOf(
+            "WORK-0400C3F00006E000", "work-temp", "040074A01BF12000-work", "WORK",
+            "Boxshelf art", "Boxshelf manuals", "boxshelf_cache", "manuals", "artwork", ".oculto",
+        )
+        for (nombre in ignoradas) {
+            assertTrue("Debe ignorar $nombre", cl.nikalbazu.diptico.data.Biblioteca.esCarpetaIgnorada(nombre))
+        }
+        val validas = listOf("Mario Kart World", "0400C3F00006E000", "The Legend of Zelda", "peanuts", "banana")
+        for (nombre in validas) {
+            assertEquals("No debe ignorar $nombre", false, cl.nikalbazu.diptico.data.Biblioteca.esCarpetaIgnorada(nombre))
+        }
+    }
+
+    @Test fun onboardingEsDirectoYReconoceNombresAmigablesDeCarpetas() {
+        val pasos = Diptico.pasosTuto(Diptico.estado.value)
+        assertEquals("El onboarding inicial no debe pedir API keys en PasoTuto.CUENTAS", false, PasoTuto.CUENTAS in pasos)
+        assertEquals("Empezar a jugar", Diptico.textoSiguiente(Diptico.estado.value.copy(pasoTuto = PasoTuto.LISTO)))
+        assertEquals("ps2", cl.nikalbazu.diptico.data.Consolas.porCarpeta("PlayStation 2")?.id)
+        assertEquals("gba", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Game Boy Advance")?.id)
+        assertEquals("n64", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Nintendo 64")?.id)
+        assertEquals("wiiu", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Wii U")?.id)
+    }
+
+    @Test fun menuAjustesSimplificadoSinDuplicadosNiObsoletos() {
+        val sistema = Diptico.opcionesSeccion(Seccion.G_SISTEMA)
+        assertTrue("Sistema debe agrupar idiomas bajo una fila Idioma", sistema.any { it.titulo == "Idioma" && it.sub != null })
+        val dippo = Diptico.opcionesSeccion(Seccion.G_DIPPO)
+        assertEquals("No debe mostrar Temperatura y consejos al jugar", false, dippo.any { it.titulo == "Temperatura y consejos al jugar" })
+        val cuentas = Diptico.opcionesSeccion(Seccion.G_CUENTAS)
+        assertEquals("Discord · canal no debe quedar suelto fuera de Discord", false, cuentas.any { it.titulo == "Discord · canal" })
+    }
 }

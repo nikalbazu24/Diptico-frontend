@@ -1,5 +1,7 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.ui.draw.clipToBounds
+
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -107,7 +109,7 @@ private fun legibleSobre(claro: Color, preferido: Color): Color {
 fun LienzoBoceto(ancho: Float, alto: Float, modifier: Modifier = Modifier, fondo: Color? = null, zoom: Float = 1f, contenido: @Composable BoxScope.() -> Unit) {
     val base = LocalEscala.current
     val colores = coloresColeccion()
-    BoxWithConstraints(modifier.fillMaxSize().then(if (fondo != null) Modifier.background(fondo) else Modifier), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds().then(if (fondo != null) Modifier.background(fondo) else Modifier), contentAlignment = Alignment.Center) {
         // La escala la manda el ALTO: así, con las pantallas intercambiadas, el diseño ancho de arriba en la pantalla
         // más angosta de abajo no queda en miniatura. Solo si queda muy angosto (menos del 62 % del ancho del boceto)
         // se achica para que quepa.

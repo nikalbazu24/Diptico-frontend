@@ -610,7 +610,7 @@ private fun CarpetaGrande(e: Estado, c: Consola, elegida: Boolean, una: Boolean,
             when {
                 propia != null -> PortadaCarpetaRuta(propia, c.id, Modifier.fillMaxSize(), maxLado = 512, escala = androidx.compose.ui.layout.ContentScale.Fit)
                 pintura != null -> androidx.compose.foundation.Image(pintura, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
+                    filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                     modifier = Modifier.fillMaxSize(0.86f).align(Alignment.Center))
                 else -> Box(Modifier.align(Alignment.Center)) { IconoConsola(c, 70f, Color.Transparent) }
             }
@@ -722,16 +722,6 @@ private fun CarpetaClasica(e: Estado, c: Consola, elegida: Boolean, una: Boolean
 @Composable
 fun CarpetasUnicaCV(e: Estado) {
     CarpetasUnicaCompactaCV(e)
-}
-
-@Composable
-private fun ChipElegir(texto: String, on: Boolean, onClick: () -> Unit) {
-    val esc = LocalEscala.current
-    val col = LocalColeccion.current
-    Box(Modifier.height(esc.d(44)).clip(RoundedCornerShape(50)).background(if (on) col.elegido else col.vidrioFuerte).border(1.dp, col.borde, RoundedCornerShape(50))
-        .clickable(onClick = onClick).padding(horizontal = esc.d(16)), contentAlignment = Alignment.Center) {
-        TB(texto, 18f, color = if (on) col.enElegido else col.texto, peso = FontWeight.ExtraBold)
-    }
 }
 
 /** «1 juego», «3 juegos». */

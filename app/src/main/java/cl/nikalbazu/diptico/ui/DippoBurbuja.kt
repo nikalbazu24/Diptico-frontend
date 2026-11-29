@@ -1,5 +1,7 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.ui.draw.clipToBounds
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -73,7 +75,7 @@ fun BurbujaDippoCapa(miPantalla: Int, oculta: Boolean = false, tapado: Boolean =
     if (m != null) ultimo = m
     val colaX = remember { floatArrayOf(0f) }
     val mostrado = ultimo
-    Box(Modifier.fillMaxSize().testTag("burbuja-dippo")) {
+    Box(Modifier.fillMaxSize().clipToBounds().testTag("burbuja-dippo")) {
         // Si algo tapa a DIPPO (una carpeta abierta, por ejemplo), sale él mismo junto a su mensaje, en su lugar.
         if (mostrado != null && ahi && tapado && DippoBurbuja.cabeza.width > 0f) {
             val r = DippoBurbuja.cabeza
@@ -91,8 +93,9 @@ fun BurbujaDippoCapa(miPantalla: Int, oculta: Boolean = false, tapado: Boolean =
                 val margen = 8.dp.roundToPx()
                 val x = (r.center.x - pl.width / 2f).toInt().coerceIn(margen, (c.maxWidth - pl.width - margen).coerceAtLeast(margen))
                 val arriba = r.top - pl.height - 9.dp.roundToPx()
-                // Si arriba no hay lugar (DIPPO pegado al borde de arriba), el globito sale por debajo y sin colita.
-                val y = if (arriba >= margen) arriba.toInt() else (r.bottom + 6.dp.roundToPx()).toInt()
+                // Si arriba no hay lugar (DIPPO pegado al borde de arriba), el globito sale por debajo, siempre dentro de pantalla.
+                val y = (if (arriba >= margen) arriba.toInt() else (r.bottom + 6.dp.roundToPx()).toInt())
+                    .coerceIn(margen, (c.maxHeight - pl.height - margen).coerceAtLeast(margen))
                 colaX[0] = if (arriba >= margen) r.center.x - x else -1f
                 layout(c.maxWidth, c.maxHeight) { pl.place(x, y) }
             },

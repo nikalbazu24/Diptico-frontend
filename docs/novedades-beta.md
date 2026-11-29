@@ -1,3 +1,20 @@
+# Díptico 2.0.2 beta — más fluido y ordenado
+
+- **Corregido · Pantalla superior y memoria:** deslizar entre widgets y tu juego ya no se corta ni monta las dos páginas a la vez. Díptico ahora libera cachés con `onTrimMemory()` al abrir un juego o pasar a segundo plano.
+- **Corregido · Carpetas y reinicio limpio:** se desactivó el respaldo automático de Android para que borrar datos o reinstalar no devuelva carpetas sin permiso ni ajustes viejos, y el escáner avisa claro si Android revocó un permiso.
+- **Cambiado · Biomeria como vinculación:** Biomeria ya no aparece como emulador ni en Emuladores al día; vive en **Ajustes › Cuentas y conexiones** junto a Discord, RetroAchievements, Banana Native y Peanuts Native.
+- **Agregado · Ports nativos en carpetas de `switch 2`:** Díptico reconoce ports de Banana Native (Switch 2) y Peanuts Native (Switch 1) en carpetas sin `.nup` dentro de `switch 2`, permite personalizarlos y los abre directo por Title ID.
+- **Corregido · Biblioteca sin ruido:** se ignoran carpetas temporales `WORK-` / `*-work` en Switch y Switch 2, y carpetas/archivos de metadatos como `Boxshelf art` y `Boxshelf manuals` en Wii U y el resto de consolas.
+- **Corregido · Project Lemon:** se limpia la tarea al lanzar un juego para volver directo a Díptico al salir en vez de quedar en la pantalla del emulador.
+- **Pulido · Bordes, anti-aliasing y límites:** filtrado en alta calidad en carátulas, consolas y avatares para eliminar dientes de sierra; recorte (`clipToBounds`) en lienzos, temas y burbujas de DIPPO para que ningún texto ni burbuja se escape de la pantalla.
+- **Optimizado · Recursos y pantalla auxiliar:** se quitó la lectura y visualización de temperatura de la pantalla auxiliar mientras se juega, se aisló el cronómetro de sesión para no recomponer toda la pantalla cada segundo, se activó `isShrinkResources` en release y se corrigieron fugas de recursos (`MediaPlayer`, `MediaRecorder`, `MediaCodec`, `HttpURLConnection`, `LupaServicio`).
+- **Mejorado · Primera experiencia:** onboarding más corto (sin pedir claves técnicas al inicio), botón directo «Empezar a jugar» (aterrizando directo en tus juegos) junto a «Ver recorrido» opcional, descarga directa al tocar un emulador faltante, reconocimiento de carpetas con nombres amigables (`PlayStation 2`, `Game Boy Advance`, `Nintendo 64`, `Wii U`…), limpieza de la opción sin efecto «Menú simple» y acceso directo para activar la IA desde el chat de DIPPO.
+- **Simplificado · Menú de ajustes y editor de consolas:** se eliminaron opciones duplicadas y obsoletas en Ajustes (Íconos de consola, Discord duplicado en búsqueda, Discord · canal suelto, temperatura en partida, Cerrar el menú), se agrupó «Idioma» en su propio submenú y al personalizar una consola o elegir su ícono/portada en dos pantallas todas las opciones se ven arriba y la vista previa en grande abajo.
+- **Corregido · Recorrido de DIPPO (pasos 11–17):** DIPPO ahora queda encima de la tarjeta de perfil en el paso 16, `Start + A` no abre el editor de perfil por accidente, los pasos 8, 9 y 11–14 salen en la pantalla inferior con sus atajos reales y se agregaron botones **Anterior** y **Saltar**.
+- **Qué probar en la consola:** revisar `switch` y `switch 2` (sin carpetas `WORK-`) y `wiiu` (sin `Boxshelf art` ni `Boxshelf manuals`); deslizar la pantalla superior; entrar a Ajustes › Cuentas y conexiones › Biomeria; recorrer el tour del paso 11 al 17.
+
+---
+
 # Díptico 2.0.2 beta — widgets primero
 
 - **Agregado · Díptico abre en tus widgets:** al encender se ven primero los widgets. Deslizando se llega al inicio con tu juego y, siguiendo, de vuelta a los widgets, sin fin y para los dos lados. El botón, R2/L2 y DIPPO mueven la misma cinta. Quien tenía otro arranque elegido pasa una vez a widgets (se cambia en Ajustes › Inicio › Al abrir). El modo seguro sigue abriendo en la portada.
