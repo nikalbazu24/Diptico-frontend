@@ -2264,21 +2264,21 @@ object Diptico {
         add(Opcion(
             "Publicar en un canal", if (conectado) "Conectado ✓" else "Opcional", Icono.CAMPANA,
             "Además puedes avisar a tus amigos en un canal de tu servidor: Editar canal › Integraciones › Webhooks › Nuevo webhook › Copiar URL, y pégala aquí (o mándala con el QR).",
-            grupo = "Discord · canal",
+            grupo = "Discord",
         ) { abrirTexto("discord_webhook", estado.value.extra.discordWebhook) })
         if (!conectado) return@buildList
         add(Opcion("Avisar cuando empiezo a jugar", if (x.discordEmpezar) "Sí" else "No", Icono.JUGAR,
-            "Publica en el canal qué juego abriste, con su portada y dónde vas.", grupo = "Discord · canal") {
+            "Publica en el canal qué juego abriste, con su portada y dónde vas.", grupo = "Discord") {
             val v = !estado.value.extra.discordEmpezar
             almacen.guardarBool("discordEmpezar", v); actualizar { it.copy(extra = it.extra.copy(discordEmpezar = v)) }
         })
         add(Opcion("Avisar cuando termino", if (x.discordTerminar) "Sí" else "No", Icono.RELOJ,
-            "Al salir del juego publica cuánto jugaste esta vez y en total (solo si fue más de un minuto).", grupo = "Discord · canal") {
+            "Al salir del juego publica cuánto jugaste esta vez y en total (solo si fue más de un minuto).", grupo = "Discord") {
             val v = !estado.value.extra.discordTerminar
             almacen.guardarBool("discordTerminar", v); actualizar { it.copy(extra = it.extra.copy(discordTerminar = v)) }
         })
-        add(Opcion("Mandar una prueba", "", Icono.CHISPA, "Publica una tarjeta de prueba en tu canal para ver que todo funciona.", grupo = "Discord · canal") { probarDiscord() })
-        add(Opcion("Quitar el canal", "", Icono.BORRAR, "Olvida el enlace: Díptico deja de publicar en tu canal.", grupo = "Discord · canal") {
+        add(Opcion("Mandar una prueba", "", Icono.CHISPA, "Publica una tarjeta de prueba en tu canal para ver que todo funciona.", grupo = "Discord") { probarDiscord() })
+        add(Opcion("Quitar el canal", "", Icono.BORRAR, "Olvida el enlace: Díptico deja de publicar en tu canal.", grupo = "Discord") {
             almacen.guardarTexto("discordWebhook", ""); actualizar { it.copy(extra = it.extra.copy(discordWebhook = "")) }
             avisar("Canal de Discord quitado")
         })

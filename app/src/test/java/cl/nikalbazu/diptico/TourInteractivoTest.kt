@@ -407,4 +407,13 @@ class TourInteractivoTest {
         assertEquals("n64", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Nintendo 64")?.id)
         assertEquals("wiiu", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Wii U")?.id)
     }
+
+    @Test fun menuAjustesSimplificadoSinDuplicadosNiObsoletos() {
+        val sistema = Diptico.opcionesSeccion(Seccion.G_SISTEMA)
+        assertTrue("Sistema debe agrupar idiomas bajo una fila Idioma", sistema.any { it.titulo == "Idioma" && it.sub != null })
+        val dippo = Diptico.opcionesSeccion(Seccion.G_DIPPO)
+        assertEquals("No debe mostrar Temperatura y consejos al jugar", false, dippo.any { it.titulo == "Temperatura y consejos al jugar" })
+        val cuentas = Diptico.opcionesSeccion(Seccion.G_CUENTAS)
+        assertEquals("Discord · canal no debe quedar suelto fuera de Discord", false, cuentas.any { it.titulo == "Discord · canal" })
+    }
 }

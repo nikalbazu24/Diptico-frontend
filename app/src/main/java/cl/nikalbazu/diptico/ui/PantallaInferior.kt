@@ -218,14 +218,18 @@ fun BoxScope.Paneles(e: Estado, conAyuda: Boolean) {
             Panel.PORTS -> PanelPorts(e)
             Panel.FICHA -> PanelFicha(e)
             Panel.ESTADISTICAS -> PanelEstadisticas(e)
-            Panel.IMAGENES -> PanelImagenes(e)
+            Panel.IMAGENES -> when {
+                !conAyuda && e.candidatoPara == "c_portada" && coleccionVivaActiva(e) -> PreviaIconoCarpetaCV(e)
+                !conAyuda && e.candidatoPara.startsWith("c_") -> VistaCandidato(e)
+                else -> PanelImagenes(e)
+            }
             Panel.ENCUADRE -> PanelEncuadre(e)
             // Con dos pantallas, el widget abierto se muestra arriba (donde están los widgets).
             Panel.WIDGET -> if (!conAyuda && !e.intercambiar) Box(Modifier.fillMaxSize()) else PanelWidget(e)
-            Panel.GALERIA -> PanelGaleria(e, conPrevia = conAyuda)
+            Panel.GALERIA -> if (!conAyuda && e.galeria == "cajas") VistaGaleria(e) else PanelGaleria(e, conPrevia = conAyuda)
             Panel.ESTUDIO -> PanelEstudio(e)
             Panel.EDITAR_CONSOLA -> when {
-                !coleccionVivaActiva(e) -> PanelEditarConsola(e)
+                !coleccionVivaActiva(e) -> if (conAyuda) PanelEditarConsola(e) else PreviaConsolaEditada(e)
                 e.unaPantalla -> Row(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1.05f).fillMaxHeight()) { ConsolaOpcionesCV(e, angosto = true) }
                     Box(Modifier.weight(0.95f).fillMaxHeight()) { ConsolaVivaCV(e) }

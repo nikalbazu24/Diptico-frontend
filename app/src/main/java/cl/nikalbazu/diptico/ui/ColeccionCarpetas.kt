@@ -724,15 +724,5 @@ fun CarpetasUnicaCV(e: Estado) {
     CarpetasUnicaCompactaCV(e)
 }
 
-@Composable
-private fun ChipElegir(texto: String, on: Boolean, onClick: () -> Unit) {
-    val esc = LocalEscala.current
-    val col = LocalColeccion.current
-    Box(Modifier.height(esc.d(44)).clip(RoundedCornerShape(50)).background(if (on) col.elegido else col.vidrioFuerte).border(1.dp, col.borde, RoundedCornerShape(50))
-        .clickable(onClick = onClick).padding(horizontal = esc.d(16)), contentAlignment = Alignment.Center) {
-        TB(texto, 18f, color = if (on) col.enElegido else col.texto, peso = FontWeight.ExtraBold)
-    }
-}
-
 /** «1 juego», «3 juegos». */
 internal fun cuantosJuegos(n: Int) = if (n == 1) "1 juego" else "$n juegos"

@@ -48,8 +48,10 @@ import cl.nikalbazu.diptico.estado.*
 internal fun IconoCarpetaCV(e: Estado, lista: List<ImagenWeb>) {
     val c = Consolas.porId(e.consolaEditando)
     val fuentes = Diptico.fuentesImagen(e)
-    SideEffect { Teclas.columnasImagenes = 3 }
-    LienzoBoceto(1240f, 1080f, fondo = LocalColeccion.current.fondo, zoom = ZOOM_ABAJO) {
+    val arriba = !e.unaPantalla
+    val columnas = if (arriba) 4 else 3
+    SideEffect { Teclas.columnasImagenes = columnas }
+    LienzoBoceto(if (arriba) 1920f else 1240f, 1080f, fondo = LocalColeccion.current.fondo, zoom = if (arriba) ZOOM_ARRIBA else ZOOM_ABAJO) {
         val esc = LocalEscala.current
         val col = LocalColeccion.current
         Column(Modifier.fillMaxSize().testTag("icono-carpeta").padding(horizontal = esc.d(32), vertical = esc.d(22)), verticalArrangement = Arrangement.spacedBy(esc.d(14))) {
@@ -71,29 +73,31 @@ internal fun IconoCarpetaCV(e: Estado, lista: List<ImagenWeb>) {
                 }
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(22))) {
-                // Así queda.
-                val elegido = lista.getOrNull(e.indice)?.takeUnless { it.url.startsWith("accion:") }
-                val img = rememberImagen(elegido?.let { Uri.parse(it.miniatura) }, 420)
-                Column(Modifier.width(esc.d(360)).fillMaxHeight().vidrio(28f).padding(esc.d(22)), verticalArrangement = Arrangement.spacedBy(esc.d(16))) {
-                    TB("ASÍ QUEDA", 18f, color = col.tenue, peso = FontWeight.ExtraBold, espaciado = 2f)
-                    Box(Modifier.align(Alignment.CenterHorizontally)) { Muestra(img, 190f, 46f, c?.color ?: col.acento) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(esc.d(14)), verticalAlignment = Alignment.Bottom) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) { Muestra(img, 66f, 16f, c?.color ?: col.acento); TB("Ícono", 16f, color = col.sub) }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Row(Modifier.size(esc.d(104), esc.d(66)).clip(RoundedCornerShape(esc.d(12))).background(col.vidrioFuerte)) {
-                                Box(Modifier.fillMaxHeight().aspectRatio(1f)) { Muestra(img, 66f, 12f, c?.color ?: col.acento) }
+                // En 1 pantalla, la muestra «Así queda» va al costado; en 2 pantallas vive en grande en la pantalla de abajo.
+                if (!arriba) {
+                    val elegido = lista.getOrNull(e.indice)?.takeUnless { it.url.startsWith("accion:") }
+                    val img = rememberImagen(elegido?.let { Uri.parse(it.miniatura) }, 420)
+                    Column(Modifier.width(esc.d(360)).fillMaxHeight().vidrio(28f).padding(esc.d(22)), verticalArrangement = Arrangement.spacedBy(esc.d(16))) {
+                        TB("ASÍ QUEDA", 18f, color = col.tenue, peso = FontWeight.ExtraBold, espaciado = 2f)
+                        Box(Modifier.align(Alignment.CenterHorizontally)) { Muestra(img, 190f, 46f, c?.color ?: col.acento) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(esc.d(14)), verticalAlignment = Alignment.Bottom) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) { Muestra(img, 66f, 16f, c?.color ?: col.acento); TB("Ícono", 16f, color = col.sub) }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Row(Modifier.size(esc.d(104), esc.d(66)).clip(RoundedCornerShape(esc.d(12))).background(col.vidrioFuerte)) {
+                                    Box(Modifier.fillMaxHeight().aspectRatio(1f)) { Muestra(img, 66f, 12f, c?.color ?: col.acento) }
+                                }
+                                TB("Díptico", 16f, color = col.sub)
                             }
-                            TB("Díptico", 16f, color = col.sub)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(esc.d(32), esc.d(86))) { Muestra(img, 32f, 5f, c?.color ?: col.acento, recortar = true) }; TB("Repisa", 16f, color = col.sub) }
                         }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(esc.d(32), esc.d(86))) { Muestra(img, 32f, 5f, c?.color ?: col.acento, recortar = true) }; TB("Repisa", 16f, color = col.sub) }
+                        TB(elegido?.let { "De ${it.fuente}. Se guarda en el equipo y va en el respaldo." } ?: "Elige una imagen a la derecha, o usa una tuya.", 18f, color = col.sub, lineas = 3)
                     }
-                    TB(elegido?.let { "De ${it.fuente}. Se guarda en el equipo y va en el respaldo." } ?: "Elige una imagen a la derecha, o usa una tuya.", 18f, color = col.sub, lineas = 3)
                 }
                 // Candidatos.
                 val grilla = rememberLazyGridState()
                 LaunchedEffect(e.indice) { if (lista.isNotEmpty()) grilla.animateScrollToItem(e.indice.coerceIn(0, lista.size - 1)) }
                 if (e.buscandoCandidatos && lista.isEmpty()) Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { TB("Buscando en las fuentes…", 22f, color = col.sub) }
-                else LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f).fillMaxHeight(), state = grilla,
+                else LazyVerticalGrid(GridCells.Fixed(columnas), Modifier.weight(1f).fillMaxHeight(), state = grilla,
                     verticalArrangement = Arrangement.spacedBy(esc.d(16)), horizontalArrangement = Arrangement.spacedBy(esc.d(16))) {
                     itemsIndexed(lista, key = { _, x -> x.url }) { i, x ->
                         val activa = i == e.indice
@@ -127,6 +131,47 @@ private fun Muestra(img: ImageBitmap?, lado: Float, radio: Float, color: Color, 
     val esc = LocalEscala.current
     Box(Modifier.then(if (recortar) Modifier.fillMaxSize() else Modifier.size(esc.d(lado))).clip(RoundedCornerShape(esc.d(radio)))
         .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(color, color.copy(alpha = .35f)))), contentAlignment = Alignment.Center) {
-        if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = if (recortar) ContentScale.Crop else ContentScale.Fit)
+        if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = if (recortar) ContentScale.Crop else ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+    }
+}
+
+/** Vista previa en la pantalla de abajo (2 pantallas) al elegir el ícono de una carpeta de consola arriba. */
+@Composable
+internal fun PreviaIconoCarpetaCV(e: Estado) {
+    val c = Consolas.porId(e.consolaEditando)
+    val lista = remember(e.candidatos, e.fuenteImagen, e.candidatoPara, e.datos, e.claveSgdb) { Diptico.candidatosVisibles(e) }
+    val elegido = lista.getOrNull(e.indice)?.takeUnless { it.url.startsWith("accion:") }
+    val img = rememberImagen(elegido?.let { Uri.parse(it.url) }, 640) ?: rememberImagen(elegido?.let { Uri.parse(it.miniatura) }, 420)
+    LienzoBoceto(1240f, 1080f, fondo = LocalColeccion.current.fondo, zoom = ZOOM_ABAJO) {
+        val esc = LocalEscala.current
+        val col = LocalColeccion.current
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = esc.d(48), vertical = esc.d(36)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(esc.d(24), Alignment.CenterVertically),
+        ) {
+            TB("${(c?.bonito ?: "Consola").uppercase()} · ASÍ QUEDA", 20f, color = col.tenue, peso = FontWeight.ExtraBold, espaciado = 2f)
+            Muestra(img, 320f, 72f, c?.color ?: col.acento)
+            Row(horizontalArrangement = Arrangement.spacedBy(esc.d(28)), verticalAlignment = Alignment.Bottom) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                    Muestra(img, 92f, 22f, c?.color ?: col.acento)
+                    TB("Ícono", 18f, color = col.sub)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                    Row(Modifier.size(esc.d(148), esc.d(92)).clip(RoundedCornerShape(esc.d(18))).background(col.vidrioFuerte)) {
+                        Box(Modifier.fillMaxHeight().aspectRatio(1f)) { Muestra(img, 92f, 16f, c?.color ?: col.acento) }
+                    }
+                    TB("Díptico", 18f, color = col.sub)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(esc.d(8))) {
+                    Box(Modifier.size(esc.d(44), esc.d(118))) { Muestra(img, 44f, 8f, c?.color ?: col.acento, recortar = true) }
+                    TB("Repisa", 18f, color = col.sub)
+                }
+            }
+            TB(
+                elegido?.let { "De ${it.fuente} · A arriba para usar esta imagen" } ?: "Elige una imagen arriba o usa un archivo tuyo.",
+                20f, color = col.sub, lineas = 2,
+            )
+        }
     }
 }

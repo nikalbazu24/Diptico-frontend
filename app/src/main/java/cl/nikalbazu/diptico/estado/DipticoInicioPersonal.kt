@@ -108,12 +108,12 @@ internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
         guardarWidgets(Widgets.porDefecto)
         avisar("Widgets como al principio")
     },
-) + opcionesGrilla(e) + listOf(
+) + opcionesGrilla(e) + if (!Medios.tienePermiso(app)) listOf(
     Opcion(
-        "Permiso para el widget de música", if (Medios.tienePermiso(app)) "Listo ✓" else "Dar permiso", Icono.MUSICA,
+        "Permiso para el widget de música", "Dar permiso", Icono.MUSICA,
         "Para mostrar y controlar lo que suena en Spotify, YouTube Music u otra app, Android pide activar el \"acceso a notificaciones\" de Díptico.",
-    ) { if (!Medios.tienePermiso(app)) Medios.pedirPermiso(app) else avisar("El widget de música ya tiene permiso") },
-)
+    ) { Medios.pedirPermiso(app) },
+) else emptyList()
 
 
 internal fun Diptico.cambiarArranque(d: Int) {

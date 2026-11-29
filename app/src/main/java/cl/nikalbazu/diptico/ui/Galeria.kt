@@ -583,6 +583,27 @@ fun VistaGaleria(e: Estado) {
                 Texto(it.nombre, 24f, lineas = 1, traducir = false)
                 Detalle(if (it.enUso) "Es tu marco ✓" else it.detalle, 13f, lineas = 3)
             }
+            e.galeria == "cajas" && it != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                val c = Consolas.porId(e.galeriaConsola)
+                val forma = remember(it.id, c) {
+                    val f = c?.caja ?: FormaCaja(100f, 120f, 8f, Banda.NINGUNA)
+                    val prop = when (it.id) { "alta" -> 0.72f; "cuadrada" -> 1f; "ancha" -> 1.38f; else -> f.ancho / f.alto }
+                    val alto = 210f
+                    FormaCaja((alto * prop).coerceIn(120f, 260f), alto, f.radio, f.banda)
+                }
+                Box(
+                    Modifier.size(esc.d(forma.ancho), esc.d(forma.alto))
+                        .clip(RoundedCornerShape(esc.d(forma.radio)))
+                        .background(Brush.linearGradient(listOf(c?.color ?: Uva, Color(0xFF141526))))
+                        .border(2.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(esc.d(forma.radio))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (c != null) IconoConsola(c, 58f, Color.Transparent)
+                }
+                Spacer(Modifier.height(esc.d(14)))
+                Texto(it.nombre, 24f, lineas = 1)
+                Detalle(if (it.enUso) "Forma actual ✓" else "A arriba para aplicar esta forma", 14f, lineas = 1)
+            }
             e.galeria == "colores" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth(0.8f).aspectRatio(1.6f).clip(RoundedCornerShape(esc.d(26)))) { PreviaTema(cl.nikalbazu.diptico.ui.Estilo.tema, e.oscuro) }
                 Spacer(Modifier.height(esc.d(12)))
