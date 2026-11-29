@@ -1,5 +1,7 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.runtime.remember
+
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

@@ -1,5 +1,10 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.ui.unit.dp
+import cl.nikalbazu.diptico.data.Banda
+import cl.nikalbazu.diptico.data.Consolas
+import cl.nikalbazu.diptico.data.FormaCaja
+
 import cl.nikalbazu.diptico.estado.*
 
 import androidx.compose.foundation.background
