@@ -383,4 +383,18 @@ class TourInteractivoTest {
         assertEquals("Port Switch 2 no debe ir a Peanuts Native", false, Integraciones.paraPeanuts(portSwitch2))
         assertEquals("Port en carpeta con código no requiere aviso de ruta", null, cl.nikalbazu.diptico.emu.Lanzador.avisoPorRuta(portSwitch2, "Banana Native"))
     }
+
+    @Test fun ignoraCarpetasWorkYBoxshelfPeroNoJuegosReales() {
+        val ignoradas = listOf(
+            "WORK-0400C3F00006E000", "work-temp", "040074A01BF12000-work", "WORK",
+            "Boxshelf art", "Boxshelf manuals", "boxshelf_cache", "manuals", "artwork", ".oculto",
+        )
+        for (nombre in ignoradas) {
+            assertTrue("Debe ignorar $nombre", cl.nikalbazu.diptico.data.Biblioteca.esCarpetaIgnorada(nombre))
+        }
+        val validas = listOf("Mario Kart World", "0400C3F00006E000", "The Legend of Zelda", "peanuts", "banana")
+        for (nombre in validas) {
+            assertEquals("No debe ignorar $nombre", false, cl.nikalbazu.diptico.data.Biblioteca.esCarpetaIgnorada(nombre))
+        }
+    }
 }

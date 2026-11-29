@@ -144,7 +144,7 @@ object Lanzador {
         // La compatibilidad real se valida al lanzar (Lemon emula Switch).
         val lemon = if (instalado(ctx, "dev.lemon.lemon_emulator")) listOf(
             Opcion(
-                Comando("Project Lemon", "%EMULATOR_LEMON% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF% %MIMETYPE%=application/octet-stream"),
+                Comando("Project Lemon", "%EMULATOR_LEMON% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF% %MIMETYPE%=application/octet-stream %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP%"),
                 "dev.lemon.lemon_emulator",
                 "dev.lemon.lemon_emu.activities.EmulationActivity",
                 "Project Lemon",
