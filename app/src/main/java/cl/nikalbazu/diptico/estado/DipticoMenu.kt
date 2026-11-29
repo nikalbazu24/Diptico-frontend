@@ -891,7 +891,7 @@ private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
     Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Portada de arriba", "Medidor de fluidez"),
     Seccion.G_BIBLIOTECA to listOf("Estilo de las carpetas", "Tono de las carpetas", "Ordenar carpetas", "Carpetas de juegos", "Switch 2 y ports nativos", "Descargar portadas que faltan"),
     Seccion.G_WIDGETS to listOf("Estudio de widgets", "Agregar widgets", "Elegir las apps del dock", "Barra de accesos", "Preguntar dónde quedaste", "Usar el inicio nuevo"),
-    Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),
+    Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, "Emuladores al día", TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),
     Seccion.G_DIPPO to listOf("Hablar con DIPPO", "Logros de DIPPO", "Premios de los logros", "DIPPO en el inicio", "Avisos de DIPPO en la campana", "Responder con voz"),
     Seccion.G_CONTROLES to listOf("Sticks", "Música de fondo", "Volumen", "Sonidos al moverte"),
     Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Díptico"),

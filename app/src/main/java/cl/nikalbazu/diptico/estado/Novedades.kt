@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "mejoras-thor-2.0-81"
-    const val NOMBRE = "2.0.2 · Más fluido y ordenado"
+    const val ID = "ports-por-consola-2.0-82"
+    const val NOMBRE = "2.0.2 · Ports en su consola"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -618,11 +618,15 @@ object Novedades {
             Pagina("Configuración más clara", "La primera vez, todo se configura en la pantalla principal, con letras más grandes. Abajo solo queda el logo de Díptico animado.", Icono.AJUSTES, 0xFF6B4EFF),
             Pagina("Un recorrido de verdad", "El recorrido de DIPPO parte en tus widgets y en cada paso te pide hacer algo: hasta que lo haces, no se sigue. Lo repites cuando quieras desde Ajustes.", Icono.BISA, 0xFFFF7A59),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("mejoras-thor-2.0-81", "2.0.2 · Más fluido y ordenado", listOf(
             Pagina("Pantalla superior fluida", "Moverte entre tus widgets y tu juego ya no se corta ni se siente pesado. Además, Díptico libera memoria solo al abrir un juego o pasar a segundo plano.", Icono.CHISPA, 0xFF2EC4A6, "Deslizar"),
             Pagina("Biomeria como vinculación", "Biomeria dejó de aparecer como emulador y pasó a Ajustes › Cuentas y conexiones, junto a Discord, RetroAchievements, Banana Native y Peanuts Native.", Icono.MUNDO, 0xFF5D9C3B, "Cuentas"),
             Pagina("Ports en carpetas de Switch 2", "Díptico reconoce los ports nativos de Banana Native (Switch 2) y Peanuts Native (Switch 1) aunque estén en carpetas sin .nup y los abre directo al juego.", Icono.MANDO, 0xFF00C3E3, "Switch 2"),
             Pagina("Biblioteca más limpia y tour pulido", "Ya no aparecen carpetas temporales WORK- ni carpetas de Boxshelf como si fueran juegos. El recorrido de DIPPO quedó corregido en los pasos 11 al 17, con botones Anterior y Saltar.", Icono.BISA, 0xFFFF7A59, "Tour"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Ports en su propia consola", "Al agregar un port, Díptico pregunta a qué consola corresponde (por ejemplo PS4, N64 o GameCube). Aunque no tengas carpeta de ROMs de esa consola, crea una carpeta interna con su identificador propio para mostrarla en tu parrilla.", Icono.APPS, 0xFF003791, "Ports"),
+            Pagina("Directo al juego y vuelta limpia", "Los ports se abren directo al juego limpiando tareas previas para que al salir vuelvas directo a Díptico.", Icono.JUGAR, 0xFF2EC4A6, "A"),
         )),
     )
 

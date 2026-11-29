@@ -218,8 +218,6 @@ object Lanzador {
 
     /** Lo que impide que una app nxnative abra [juego] (o null si se puede intentar), dicho para la persona. */
     fun avisoPorRuta(juego: Juego, app: String): String? {
-        // Carpeta de port nativo con Title ID: Banana/Peanuts la abren directo por código sin depender de la ruta.
-        if (juego.esCarpeta && Integraciones.codigoEfectivo(juego) != null) return null
         val ext = juego.archivo.substringAfterLast('.', "")
         if (!juego.esCarpeta && ext.equals("nup", true) && ext != "nup")
             return "$app solo lee archivos que terminan en «.nup» con minúsculas. Cambia el nombre a «${juego.archivo.substringBeforeLast('.')}.nup», " +
@@ -293,14 +291,8 @@ object Lanzador {
             }
             if ("%GAMEDIRRAW%" in x) x = x.replace("%GAMEDIRRAW%", necesitaRuta().substringBeforeLast('/'))
             if ("%ROMRAW%" in x) x = x.replace("%ROMRAW%", necesitaRuta())
-            // En ports nativos de carpeta (Banana Native / Peanuts Native), mandar el Title ID abre directo el juego sin pasar por su menú.
-            val valorRom = if (op.comando.emulador in REGLAS_POR_RUTA && juego.esCarpeta) {
-                Integraciones.codigoEfectivo(juego) ?: ruta ?: rom.toString()
-            } else {
-                ruta ?: rom.toString()
-            }
             // Sin ruta real se manda el documento (content://): el emulador recibe el permiso de lectura y muchos lo abren igual.
-            if ("%ROM%" in x) x = x.replace("%ROM%", valorRom)
+            if ("%ROM%" in x) x = x.replace("%ROM%", ruta ?: rom.toString())
             x = x.replace("%ROMSAF%", rom.toString()).replace("%ROMPROVIDER%", rom.toString())
                 .replace("%BASENAME%", base)
                 .replace("%ANDROIDPACKAGE%", op.paquete ?: "")
@@ -364,6 +356,12 @@ object Lanzador {
                 clave.startsWith("%EXTRAARRAY_") -> intent.putExtra(clave.removePrefix("%EXTRAARRAY_").removeSuffix("%"), v.split(',').toTypedArray())
                 clave.startsWith("%EXTRA_") -> intent.putExtra(clave.removePrefix("%EXTRA_").removeSuffix("%"), v)
             }
+        }
+        // Peanuts Native y Banana Native aceptan la ruta real del .nup o de la carpeta en extra "game" y/o el URI en intent.data.
+        if (op.comando.emulador in REGLAS_POR_RUTA) {
+            if (intent.action == null) intent.action = Intent.ACTION_VIEW
+            if (data == null) data = rom
+            if (ruta != null) intent.putExtra("game", ruta)
         }
         when {
             data != null && mime != null -> intent.setDataAndType(data, mime)
@@ -542,8 +540,8 @@ object Lanzador {
         }
     }
 
-    /** Abre una app (un port o un juego de Android) en la pantalla elegida. */
-    fun lanzarApp(ctx: Context, paquete: String, nombre: String, displayId: Int?): String? {
+    /** Abre una app (un port o un juego de Android) en la pantalla elegida. Con [directo], limpia la tarea para abrir directo al juego y volver a Díptico al salir. */
+    fun lanzarApp(ctx: Context, paquete: String, nombre: String, displayId: Int?, directo: Boolean = false): String? {
         val i = ctx.packageManager.getLaunchIntentForPackage(paquete) ?: return try {
             ctx.packageManager.getPackageInfo(paquete, 0)
             "$nombre está instalado, pero no tiene ícono para abrirlo desde un lanzador."
@@ -551,6 +549,7 @@ object Lanzador {
             "$nombre ya no está instalado."
         }
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (directo) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return try {
             ctx.startActivity(i, opcionesPantalla(displayId))
             null
