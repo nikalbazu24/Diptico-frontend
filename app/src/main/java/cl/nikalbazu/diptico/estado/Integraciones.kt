@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
 object Integraciones {
     const val POKEDAISY = "com.pokedaisy.app"
     const val PEANUTS = "dev.nxnative.android.peanuts"
+    const val PEANUTS_ALT = "dev.nxnative.android"
     const val BIOMERIA = "com.biomeria.launcher"
     /** Nombre anterior de Biomeria (Prissma): quien todavía la tenga instalada sigue funcionando. */
     const val BIOMERIA_ANTIGUA = "com.prissma.launcher"
@@ -177,9 +178,11 @@ object Integraciones {
      * El emulador que conviene si nadie eligió uno a mano: los juegos de Pokémon de GB/GBC/GBA/DS con PokeDaisy y los
      * .nup de Switch con Peanuts Native, si están instalados.
      */
+    fun peanutsInstalada(ctx: Context): Boolean = Lanzador.instalado(ctx, PEANUTS) || Lanzador.instalado(ctx, PEANUTS_ALT)
+
     fun recomendado(ctx: Context, juego: Juego): String? = when {
         juego.consolaId in CONSOLAS_POKEDAISY && esPokemon(juego.titulo) && Lanzador.instalado(ctx, POKEDAISY) -> ORDEN_POKEDAISY
-        paraPeanuts(juego) && Lanzador.instalado(ctx, PEANUTS) -> ORDEN_PEANUTS
+        paraPeanuts(juego) && peanutsInstalada(ctx) -> ORDEN_PEANUTS
         else -> null
     }
 
@@ -298,7 +301,7 @@ internal fun Diptico.opcionesBiomeria(): List<Opcion> {
 /** Vinculación de Banana Native (Switch 2) y Peanuts Native (Switch 1) en Ajustes › Cuentas y conexiones. */
 internal fun Diptico.opcionesNativosVinculacion(): List<Opcion> = buildList {
     val bananaOk = Lanzador.instalado(app, Nativos.BANANA)
-    val peanutsOk = Lanzador.instalado(app, Integraciones.PEANUTS)
+    val peanutsOk = Integraciones.peanutsInstalada(app)
     val puertosSwitch2 = estado.value.juegos.count { it.consolaId == "switch2" && (it.esCarpeta || it.tipo == "nup") }
 
     add(

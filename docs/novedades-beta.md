@@ -4,6 +4,7 @@
 - **Agregado · Carpeta interna e identificador propio (`.dipticoport`):** aunque no tengas ninguna carpeta de ROMs de esa consola (por ejemplo PS4), Díptico crea su carpeta interna (`ports_consolas/<consola>/`) con un identificador propio para reconocer el port y mostrar la consola y el juego en la parrilla de biblioteca.
 - **Mejorado · Lanzamiento directo y vuelta limpia:** los ports y apps de juegos se abren limpiando la tarea (`CLEAR_TASK` / `CLEAR_TOP`) para entrar directo al juego y volver directo a Díptico al salir.
 - **Simplificado · Selector de consolas y emuladores en Ajustes:** los desplegables de emuladores ahora muestran solo emuladores compatibles instalados (sin mezclar todas las apps del sistema), solo aparecen tus consolas con ROMs reales, y la lista por juego muestra únicamente los juegos con emulador propio.
+- **Corregido · Lanzamiento de Peanuts Native:** ahora se envía siempre la ruta real del `.nup` o carpeta en el extra `"game"` junto con el URI en `intent.data` (y `ACTION_VIEW`), y se reconocen ambos paquetes de Peanuts Native (`dev.nxnative.android.peanuts` y `dev.nxnative.android`).
 - **Qué probar en la consola:** ir a Ajustes › Biblioteca › Ports y apps, elegir una app port (por ejemplo un port de PS4 o N64), asignarle su consola, verificar que aparece la carpeta de esa consola en la parrilla con el juego adentro y abrirlo/salir para confirmar la vuelta directa a Díptico.
 
 ---
