@@ -182,6 +182,9 @@ private fun PieConfig(e: Estado, pasos: List<PasoTuto>, enSiguiente: Boolean) {
         TB("Paso ${n + 1} de ${pasos.size} · cruceta para elegir, A para marcar", 22f, color = col.tenue, peso = FontWeight.ExtraBold,
             modifier = Modifier.weight(1f), lineas = 2)
         if (!enSiguiente) TB("Start", 20f, color = col.tenue, peso = FontWeight.ExtraBold, traducir = false)
+        if (e.pasoTuto == PasoTuto.LISTO) {
+            BotonTecla("Y", "Ver recorrido", { Diptico.terminarConfiguracion(recorrido = true) }, alto = 76f, letra = 24f)
+        }
         Row(
             Modifier.height(esc.d(84)).clip(CircleShape)
                 .background(if (enSiguiente) col.elegido else col.texto)

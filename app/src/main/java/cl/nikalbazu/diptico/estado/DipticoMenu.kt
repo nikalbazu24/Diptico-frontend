@@ -87,7 +87,7 @@ internal fun Diptico.opcionMenuSimple(e: Estado) = Opcion(
 
 /** «Más ajustes»: cada sección avanzada con lo que trae, para abrirla de un toque. */
 internal fun Diptico.opcionesMas(e: Estado): List<Opcion> {
-    val lista = mutableListOf(opcionMenuSimple(e))
+    val lista = mutableListOf<Opcion>()
     for (s in Seccion.values()) {
         if (s in SECCIONES_SIMPLES || s == Seccion.MAS || esGrupoAjustes(s)) continue
         lista += Opcion(s.titulo, "", s.icono, s.ayuda) { actualizar { it.copy(seccion = s, enOpciones = true, indice = 0) } }

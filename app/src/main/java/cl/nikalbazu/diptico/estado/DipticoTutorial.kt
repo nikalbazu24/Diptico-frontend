@@ -55,10 +55,10 @@ import kotlinx.coroutines.withContext
 
 /** La configuración de la primera vez: solo lo que hace falta para jugar. Lo demás tiene buenos valores y se cambia en Ajustes. */
 fun Diptico.pasosTuto(e: Estado = estado.value): List<PasoTuto> = (
-    // Tus pantallas (solo si el equipo tiene dos) · Tú · Tus juegos · Para jugar · Tus cuentas · Tu estilo · Listo.
-    // Quien elige dos pantallas puede pasar después a una sola en Ajustes › Pantallas › Modo de pantallas.
+    // Tus pantallas (solo si el equipo tiene dos) · Tú · Tus juegos · Para jugar · Tu estilo · Listo.
+    // Las cuentas y claves opcionales (Discord, RetroAchievements, portadas…) viven en Ajustes › Cuentas y conexiones.
     listOfNotNull(if (e.dosDisponibles) PasoTuto.PANTALLAS else null) +
-        listOf(PasoTuto.BIENVENIDA, PasoTuto.CARPETA, PasoTuto.EMULADORES, PasoTuto.CUENTAS, PasoTuto.APARIENCIA, PasoTuto.LISTO)
+        listOf(PasoTuto.BIENVENIDA, PasoTuto.CARPETA, PasoTuto.EMULADORES, PasoTuto.APARIENCIA, PasoTuto.LISTO)
 )
 
 /** Los nombres cortos de cada paso, para la fila de arriba. */
@@ -93,7 +93,7 @@ fun Diptico.ladoConfig(d: Int) {
 
 /** Qué dice el botón fijo de abajo. */
 fun Diptico.textoSiguiente(e: Estado): String = when (e.pasoTuto) {
-    PasoTuto.LISTO -> "Empezar el recorrido"
+    PasoTuto.LISTO -> "Empezar a jugar"
     PasoTuto.CARPETA -> if (e.juegos.isEmpty()) "Seguir sin juegos" else "Siguiente"
     else -> "Siguiente"
 }
@@ -105,7 +105,7 @@ fun Diptico.siguientePaso() {
     // Al dejar «Tus juegos» con juegos encontrados, las portadas se bajan de fondo.
     if (e.pasoTuto == PasoTuto.CARPETA && e.juegos.isNotEmpty() && e.descarga == null && e.sinPortada > 0) descargarPortadas(todo = false)
     val i = pasos.indexOf(e.pasoTuto)
-    if (i < 0 || i >= pasos.size - 1) terminarConfiguracion(recorrido = true) else irAPaso(pasos[i + 1])
+    if (i < 0 || i >= pasos.size - 1) terminarConfiguracion(recorrido = false) else irAPaso(pasos[i + 1])
     cl.nikalbazu.diptico.audio.Sonidos.aceptar()
 }
 
@@ -219,7 +219,26 @@ fun Diptico.opcionesTuto(): List<Opcion> {
             )
         }
         PasoTuto.EMULADORES -> e.consolasEmu.map { c ->
-                Opcion(c.bonito, if (emuladorListo(c)) nombreEmulador(c) else "Falta: ${c.sugerido}", Icono.EMULADOR, activa = emuladorListo(c)) { ciclarEmulador(c) }
+                val listo = emuladorListo(c)
+                Opcion(
+                    c.bonito,
+                    if (listo) nombreEmulador(c) else "Instalar: ${c.sugerido}",
+                    Icono.EMULADOR,
+                    activa = listo,
+                ) {
+                    if (emuladorListo(c)) {
+                        ciclarEmulador(c)
+                    } else {
+                        val sugerido = c.sugerido.substringBefore(" (").trim()
+                        val fuente = EmuladoresAlDia.FUENTES.firstOrNull {
+                            it.nombre.equals(sugerido, ignoreCase = true) || sugerido.contains(it.nombre, ignoreCase = true)
+                        }
+                        val url = fuente?.web?.takeIf { it.isNotBlank() }
+                            ?: fuente?.repo?.takeIf { it.isNotBlank() }?.let { "https://github.com/$it/releases" }
+                        if (url != null) abrirWeb(url)
+                        else avisar("Instala ${c.sugerido} desde Play Store o GitHub y vuelve aquí")
+                    }
+                }
             }
         PasoTuto.CUENTAS -> {
             // Todo lo que se conecta, en un solo lugar y todo opcional: Discord, RetroAchievements, las fuentes de portadas y la IA.

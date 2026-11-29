@@ -1847,11 +1847,15 @@ object Diptico {
         almacen.configurado = true
         // Primera vez: recorrido por las opciones y funciones. Al cerrarlo se ofrece Díptico como inicio de Android.
         almacen.guardarTexto("novedadesVistas", Novedades.ID)
-        // Díptico (y su recorrido) parte en los widgets.
+        // Si elige recorrido guiado parte en widgets; si elige empezar a jugar con juegos ya encontrados, aterriza directo en ellos.
         RecorridoVivo.hecho = -1
-        fijarInicio("widgets")
+        val inicioInicial = if (recorrido || estado.value.juegos.isEmpty()) "widgets" else "heroe"
+        fijarInicio(inicioInicial)
         actualizar { it.copy(configurado = true, panel = Panel.NINGUNO, indice = 0, novedades = if (recorrido) 0 else -1, recorrido = recorrido) }
-        if (!recorrido) ofrecerInicio()
+        if (!recorrido) {
+            if (inicioInicial == "heroe") avisar("¡Listo! Desliza hacia el lado (o pulsa L2) para ver tus widgets.")
+            ofrecerInicio()
+        }
     }
 
     /** Para que Díptico sea siempre lo primero: se ofrece como app de inicio de Android. */

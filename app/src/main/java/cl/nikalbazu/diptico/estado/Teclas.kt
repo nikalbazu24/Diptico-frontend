@@ -572,6 +572,7 @@ object Teclas {
                 when {
                     esA(code) -> Diptico.aceptar()
                     esB(code) -> Diptico.atras()
+                    esY(code) && e.pasoTuto == PasoTuto.LISTO -> Diptico.terminarConfiguracion(recorrido = true)
                     code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_BUTTON_R1 -> Diptico.siguientePaso()
                     code == KeyEvent.KEYCODE_BUTTON_L1 -> Diptico.pasoAnterior()
                     code in botonesControl -> Unit

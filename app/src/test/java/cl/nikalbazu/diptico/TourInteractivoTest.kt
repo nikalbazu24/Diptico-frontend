@@ -397,4 +397,14 @@ class TourInteractivoTest {
             assertEquals("No debe ignorar $nombre", false, cl.nikalbazu.diptico.data.Biblioteca.esCarpetaIgnorada(nombre))
         }
     }
+
+    @Test fun onboardingEsDirectoYReconoceNombresAmigablesDeCarpetas() {
+        val pasos = Diptico.pasosTuto(Diptico.estado.value)
+        assertEquals("El onboarding inicial no debe pedir API keys en PasoTuto.CUENTAS", false, PasoTuto.CUENTAS in pasos)
+        assertEquals("Empezar a jugar", Diptico.textoSiguiente(Diptico.estado.value.copy(pasoTuto = PasoTuto.LISTO)))
+        assertEquals("ps2", cl.nikalbazu.diptico.data.Consolas.porCarpeta("PlayStation 2")?.id)
+        assertEquals("gba", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Game Boy Advance")?.id)
+        assertEquals("n64", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Nintendo 64")?.id)
+        assertEquals("wiiu", cl.nikalbazu.diptico.data.Consolas.porCarpeta("Wii U")?.id)
+    }
 }

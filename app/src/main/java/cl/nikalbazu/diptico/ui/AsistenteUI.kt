@@ -219,6 +219,19 @@ fun PanelAsistente(e: Estado) {
                             else "Habla, escribe o elige una acción. Puedo ayudarte con el juego que ves en la tarjeta de contexto.",
                             13.5f,
                         )
+                        if (Diptico.motorEfectivo(e) == "ninguno") {
+                            Row(
+                                Modifier.padding(top = esc.d(4)).clip(RoundedCornerShape(esc.d(14)))
+                                    .background(Uva.copy(alpha = 0.22f))
+                                    .clickable { Diptico.abrirGaleria("ia") }
+                                    .padding(horizontal = esc.d(12), vertical = esc.d(8)),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(esc.d(8)),
+                            ) {
+                                IconoDiptico(Icono.CHISPA, Coral, 16f)
+                                Texto("Activar cerebro de IA (gratis sin internet o con tu clave)", 12.5f, color = p.tinta, lineas = 2)
+                            }
+                        }
                     }
                 }
                 itemsIndexed(e.chat) { _, m -> Burbuja(m) }
