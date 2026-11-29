@@ -416,4 +416,17 @@ class TourInteractivoTest {
         val cuentas = Diptico.opcionesSeccion(Seccion.G_CUENTAS)
         assertEquals("Discord · canal no debe quedar suelto fuera de Discord", false, cuentas.any { it.titulo == "Discord · canal" })
     }
+
+    @Test fun portsPorConsolaCreaCarpetaInternaEIdentificadorPropio() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals("ps4", PortsConsola.consolaSugerida("com.port.gow3", "God of War III Remastered"))
+        assertEquals("n64", PortsConsola.consolaSugerida("com.waterdish.shipwright", "Ship of Harkinian"))
+        PortsConsola.guardarIdentificador(ctx, "com.port.gow3", "ps4", "God of War III Remastered")
+        val archivo = PortsConsola.archivoDe(ctx, "ps4", "com.port.gow3")
+        assertTrue("Debe crear el archivo identificador .dipticoport en carpeta interna de ps4", archivo.exists())
+        val leidos = PortsConsola.leerIdentificadores(ctx)
+        assertEquals("ps4", leidos["com.port.gow3"])
+        PortsConsola.eliminarIdentificador(ctx, "com.port.gow3")
+        assertEquals("Al quitar el port se debe borrar el identificador", false, archivo.exists())
+    }
 }

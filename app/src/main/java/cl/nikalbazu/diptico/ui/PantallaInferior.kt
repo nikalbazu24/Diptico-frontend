@@ -846,6 +846,10 @@ private fun PanelPorts(e: Estado) {
                 itemsIndexed(e.apps, key = { _, a -> a.paquete }) { i, a ->
                     val activa = i == e.indice
                     val marcada = a.paquete in (if (e.appsDestino == Consolas.ANDROID) e.android else e.ports)
+                    val consolaPort = if (!esAndroid && marcada) {
+                        val cid = e.extra.portsConsola[a.paquete] ?: Consolas.PORTS
+                        Consolas.porId(cid)?.nombre ?: cid.uppercase()
+                    } else null
                     Row(
                         Modifier.fillMaxWidth().height(esc.d(54)).clip(RoundedCornerShape(esc.d(18)))
                             .background(if (activa) Uva else p.superficie.copy(alpha = 0.75f))
@@ -856,6 +860,15 @@ private fun PanelPorts(e: Estado) {
                         IconoApp(a.paquete, 36f)
                         Spacer(Modifier.width(esc.d(12)))
                         Texto(a.nombre, 16f, color = if (activa) Color.White else p.tinta, lineas = 1, modifier = Modifier.weight(1f))
+                        if (consolaPort != null) {
+                            Box(
+                                Modifier.padding(end = esc.d(8)).clip(RoundedCornerShape(50))
+                                    .background(if (activa) Color.White.copy(alpha = 0.22f) else Color(0xFF2EC4A6).copy(alpha = 0.2f))
+                                    .padding(horizontal = esc.d(10), vertical = esc.d(4)),
+                            ) {
+                                Texto(consolaPort, 12f, color = if (activa) Color.White else Color(0xFF2EC4A6), lineas = 1, traducir = false)
+                            }
+                        }
                         Box(
                             Modifier.size(esc.d(28)).clip(CircleShape)
                                 .background(if (marcada) (if (activa) Color.White else Color(0xFF2EC4A6)) else Color.Transparent)
@@ -868,7 +881,53 @@ private fun PanelPorts(e: Estado) {
                 }
             }
             Spacer(Modifier.height(esc.d(6)))
-            Pistas("A" to "Marcar", "B" to "Listo")
+            Pistas("A" to if (esAndroid) "Marcar" else "Elegir consola", "B" to "Listo")
+        }
+        val pkgSel = e.extra.portConsolaPkg
+        if (pkgSel != null && !esAndroid) {
+            val nombrePort = e.apps.firstOrNull { it.paquete == pkgSel }?.nombre ?: pkgSel
+            val opciones = remember(pkgSel, nombrePort, e.ports, e.extra.portsConsola) {
+                PortsConsola.opcionesConsola(pkgSel, nombrePort, pkgSel in e.ports, e.extra.portsConsola[pkgSel])
+            }
+            val listaConsolas = rememberLazyListState()
+            LaunchedEffect(e.extra.portConsolaSel) { if (opciones.isNotEmpty()) listaConsolas.mostrar(e.extra.portConsolaSel) }
+            Box(Modifier.fillMaxSize().background(p.fondo2).padding(start = esc.d(16), end = esc.d(16), top = esc.d(12), bottom = esc.d(10))) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().height(esc.d(42)), verticalAlignment = Alignment.CenterVertically) {
+                        IconoApp(pkgSel, 32f)
+                        Spacer(Modifier.width(esc.d(10)))
+                        Column(Modifier.weight(1f)) {
+                            Texto("¿A qué consola corresponde?", 19f, lineas = 1)
+                            Detalle(nombrePort, 13f, lineas = 1)
+                        }
+                    }
+                    Detalle("Si no tienes carpeta de esa consola, Díptico la crea en el almacenamiento interno con su propio identificador.", 12.5f, lineas = 2)
+                    Spacer(Modifier.height(esc.d(8)))
+                    LazyColumn(state = listaConsolas, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(esc.d(6))) {
+                        itemsIndexed(opciones, key = { _, o -> o.id }) { i, o ->
+                            val on = i == e.extra.portConsolaSel
+                            val esQuitar = o.id == PortsConsola.ACCION_QUITAR
+                            Row(
+                                Modifier.fillMaxWidth().height(esc.d(56)).clip(RoundedCornerShape(esc.d(16)))
+                                    .background(if (on) (if (esQuitar) Coral else Uva) else p.superficie.copy(alpha = 0.78f))
+                                    .clickable { Diptico.confirmarConsolaPort(i) }
+                                    .padding(horizontal = esc.d(12)),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (esQuitar) IconoDiptico(Icono.BORRAR, if (on) Color.White else Coral, 22f)
+                                else IconoConsola(Consolas.porId(o.id), 28f, p.fondo2)
+                                Spacer(Modifier.width(esc.d(12)))
+                                Column(Modifier.weight(1f)) {
+                                    Texto(o.titulo, 15.5f, color = if (on) Color.White else p.tinta, lineas = 1)
+                                    Detalle(o.detalle, 12f, color = if (on) Color.White.copy(alpha = 0.85f) else p.tenue, lineas = 1)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(esc.d(6)))
+                    Pistas("A" to "Elegir", "B" to "Volver")
+                }
+            }
         }
     }
 }

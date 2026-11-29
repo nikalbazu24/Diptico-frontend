@@ -542,8 +542,8 @@ object Lanzador {
         }
     }
 
-    /** Abre una app (un port o un juego de Android) en la pantalla elegida. */
-    fun lanzarApp(ctx: Context, paquete: String, nombre: String, displayId: Int?): String? {
+    /** Abre una app (un port o un juego de Android) en la pantalla elegida. Con [directo], limpia la tarea para abrir directo al juego y volver a Díptico al salir. */
+    fun lanzarApp(ctx: Context, paquete: String, nombre: String, displayId: Int?, directo: Boolean = false): String? {
         val i = ctx.packageManager.getLaunchIntentForPackage(paquete) ?: return try {
             ctx.packageManager.getPackageInfo(paquete, 0)
             "$nombre está instalado, pero no tiene ícono para abrirlo desde un lanzador."
@@ -551,6 +551,7 @@ object Lanzador {
             "$nombre ya no está instalado."
         }
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (directo) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return try {
             ctx.startActivity(i, opcionesPantalla(displayId))
             null

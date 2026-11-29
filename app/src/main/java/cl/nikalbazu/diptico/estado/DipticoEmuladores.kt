@@ -90,6 +90,7 @@ internal fun Diptico.opcionesEditorEmuladores(e: Estado): List<Opcion> {
     val porConsola = consolas.map { opcionEmuladorConsola(it).copy(grupo = "Tus consolas") }
     val cache = HashMap<String, List<EleccionEmu>>()
     val porJuego = e.juegos.asSequence()
+        .filter { it.uri.scheme != "app" }
         .mapNotNull { j -> Consolas.porId(j.consolaId)?.takeIf { !it.sinEmulador }?.let { j to it } }
         .sortedWith(compareBy({ it.second.nombre }, { it.first.titulo.lowercase() }))
         .take(400)

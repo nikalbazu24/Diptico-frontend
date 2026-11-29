@@ -99,12 +99,11 @@ fun Diptico.alternarPort(paquete: String) {
         val nuevo = if (paquete in e.android) e.android - paquete else e.android + paquete
         almacen.android = nuevo
         actualizar { it.copy(android = nuevo) }
+        publicarJuegos()
     } else {
-        val nuevo = if (paquete in e.ports) e.ports - paquete else e.ports + paquete
-        almacen.ports = nuevo
-        actualizar { it.copy(ports = nuevo) }
+        // Para ports: preguntar a qué consola corresponde (crea carpeta interna e identificador propio .dipticoport).
+        abrirSelectorConsolaPort(paquete)
     }
-    publicarJuegos()
 }
 
 

@@ -392,6 +392,11 @@ data class EstadoExtra(
     val franjaAbajo: Boolean = true,
     /** Editando el perfil: el borrador (null = solo mirando). Con dos pantallas va abajo y la tarjeta arriba. */
     val edicionPerfil: EdicionPerfil? = null,
+    /** Consola asignada a cada port (`paquete -> consolaId`, respaldado con archivos `.dipticoport` internos). */
+    val portsConsola: Map<String, String> = emptyMap(),
+    /** Selector de consola abierto al elegir un port en Panel.PORTS (paquete elegido y fila marcada). */
+    val portConsolaPkg: String? = null,
+    val portConsolaSel: Int = 0,
     /** Carpetas donde los emuladores guardan las partidas (direcciones de Android); al terminar de jugar se respalda lo que cambió. */
     val carpetasPartidas: List<String> = emptyList(),
     /** Respaldar solo las partidas al terminar de jugar. */
@@ -1121,6 +1126,7 @@ object Diptico {
             turbo = almacen.bool("turbo", true),
             barraFija = almacen.bool("barraFija", true),
             extra = EstadoExtra(
+                portsConsola = PortsConsola.decodificar(almacen.texto(PortsConsola.CLAVE_ALMACEN)),
                 estiloBarraArriba = almacen.texto("estiloBarraArriba", "solida"),
                 estiloBarraAbajo = almacen.texto("estiloBarraAbajo", "solida"),
                 accesosCentro = almacen.texto("accesosCentro", "").split("|").filter { it.isNotBlank() }.map { if (it == "Bisa") "DIPPO" else it },
@@ -1731,7 +1737,8 @@ object Diptico {
             else accesosAndroid[j.uri]?.let { Lanzador.appDisponible(app, it) && paquetes.add(it) } == true
         }
         val e = estado.value
-        val ports = juegosApps((e.ports + Nativos.paquetesPorts.filter { Lanzador.instalado(app, it) }).filterNot { it in paquetes }, Consolas.PORTS)
+        val paquetesPorts = (e.ports + e.extra.portsConsola.keys + Nativos.paquetesPorts.filter { Lanzador.instalado(app, it) }).filterNot { it in paquetes }
+        val ports = PortsConsola.juegosDePorts(app, paquetesPorts, e.extra.portsConsola)
         paquetes.addAll(ports.map { it.archivo })
         val android = juegosApps(e.android.filterNot { it in paquetes }, Consolas.ANDROID)
         return (archivos + ports + android + juegosDePC() + Integraciones.juegosBiomeria(app)).distinctBy { it.clave }
@@ -2138,7 +2145,7 @@ object Diptico {
             }
             return
         }
-        val error = if (juego.uri.scheme == "app") Lanzador.lanzarApp(app, juego.archivo, juego.titulo, displayId)
+        val error = if (juego.uri.scheme == "app") Lanzador.lanzarApp(app, juego.archivo, juego.titulo, displayId, directo = true)
         else {
             val archivo = archivoParaJugar(juego, e)
             // Si es el mismo juego que se dejó hace poco (volviste a Díptico con la partida en pausa), el emulador

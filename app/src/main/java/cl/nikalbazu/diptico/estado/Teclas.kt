@@ -635,6 +635,22 @@ object Teclas {
         // Estudio de widgets (o el inicio en modo edición sin el panel abierto).
         if (e.panel == Panel.ESTUDIO || (e.editandoWidgets && e.panel == Panel.NINGUNO)) return estudio(ev, e)
 
+        // Selector de consola para un port en Panel.PORTS: ↑↓ eligen consola, A confirma, B vuelve.
+        if (e.panel == Panel.PORTS && e.extra.portConsolaPkg != null) {
+            if (abajo) {
+                val d = dir(code)
+                if (d != null && d.second != 0) { Diptico.moverSelectorConsolaPort(d.second); return true }
+                return esA(code) || esB(code) || code == KeyEvent.KEYCODE_BACK
+            }
+            if (arriba) {
+                when {
+                    esA(code) -> Diptico.confirmarConsolaPort()
+                    esB(code) || code == KeyEvent.KEYCODE_BACK -> Diptico.cerrarSelectorConsolaPort()
+                }
+            }
+            return true
+        }
+
         // Paneles con su propia forma de moverse.
         when (e.panel) {
             Panel.WIDGET, Panel.APPS, Panel.EDITAR_CONSOLA, Panel.FICHA, Panel.TRABAJOS, Panel.RAPIDO, Panel.BUSCAR, Panel.CENTRO, Panel.CARPETAS, Panel.PORTS, Panel.ESTADISTICAS, Panel.IMAGENES, Panel.ASISTENTE, Panel.GALERIA ->
