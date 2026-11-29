@@ -507,6 +507,7 @@ fun IconoConsola(c: Consola?, tam: Float, fondo: Color, modifier: Modifier = Mod
     when {
         img != null -> Image(
             img, contentDescription = c.nombre, contentScale = ContentScale.Fit,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
             colorFilter = if (propio == null && paquete?.blanco == true) ColorFilter.tint(p.tinta) else null,
             modifier = modifier.size(esc.d(tam)),
         )

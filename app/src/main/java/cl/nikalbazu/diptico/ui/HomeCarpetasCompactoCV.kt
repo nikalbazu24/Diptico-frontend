@@ -363,7 +363,7 @@ private fun IconoCarpetaCompactoCV(e: Estado, c: Consola) {
     if (portadaPropia != null) {
         PortadaCarpetaRuta(portadaPropia, c.id, Modifier.fillMaxSize(.9f), maxLado = 360)
     } else if (imagen != null) {
-        Image(imagen!!, contentDescription = c.bonito, modifier = Modifier.fillMaxSize(.91f), contentScale = ContentScale.Fit)
+        Image(imagen!!, contentDescription = c.bonito, modifier = Modifier.fillMaxSize(.91f), contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
     } else {
         IconoConsola(c, 64f, c.color.copy(alpha = .2f))
     }

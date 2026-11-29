@@ -3672,7 +3672,7 @@ object Diptico {
 
     // ---------- RetroAchievements ----------
 
-    internal val idsRA = HashMap<String, Int?>()
+    internal val idsRA: MutableMap<String, Int?> = java.util.Collections.synchronizedMap(HashMap())
 
     /** Trae los logros del juego de la ficha (si tienes cuenta conectada). */
     fun cargarLogros(forzar: Boolean = false) {
@@ -3693,6 +3693,8 @@ object Diptico {
                         cl.nikalbazu.diptico.data.Logros.buscarJuego(app, j.consolaId, listOfNotNull(j.titulo, crudo?.titulo, crudo?.archivo?.substringBeforeLast('.')), e.claveRA)
                     } ?: return@withContext Result.failure<cl.nikalbazu.diptico.data.LogrosJuego>(IllegalStateException("No encontré \"${j.titulo}\" en RetroAchievements. Prueba cambiando el título en Personalizar."))
                     Result.success(cl.nikalbazu.diptico.data.Logros.deJuego(id, e.usuarioRA, e.claveRA))
+                } catch (c: CancellationException) {
+                    throw c
                 } catch (ex: Exception) {
                     Result.failure(ex)
                 }
@@ -4039,9 +4041,15 @@ object Diptico {
             var calorAvisado = false
             while (true) {
                 delay(60_000)
-                // Calor fuera de partida: si ya viene caliente (por cargar o por el último juego), un aviso hasta que se enfríe.
-                if (estado.value.extra.termica && estado.value.sesion == null) {
-                    val t = try { withContext(Dispatchers.IO) { Termica.leer(app) } } catch (_: Exception) { null }
+                // Calor fuera de partida: solo con Díptico a la vista (evita lecturas de sensores en segundo plano).
+                if (estado.value.extra.termica && estado.value.sesion == null && estado.value.aLaVista > 0) {
+                    val t = try {
+                        withContext(Dispatchers.IO) { Termica.leer(app) }
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (_: Exception) {
+                        null
+                    }
                     if (t != null) {
                         if (t.nivel <= Termica.Nivel.TIBIA) calorAvisado = false
                         else if (!calorAvisado && estado.value.aLaVista > 0) {

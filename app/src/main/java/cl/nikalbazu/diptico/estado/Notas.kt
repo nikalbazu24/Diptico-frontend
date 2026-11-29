@@ -39,9 +39,10 @@ object Notas {
         detenerReproduccion()
         cancelar()
         val tmp = File(archivo(ctx, clave).path + ".tmp")
+        var r: MediaRecorder? = null
         return try {
             @Suppress("DEPRECATION")
-            val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(ctx) else MediaRecorder()
+            r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(ctx) else MediaRecorder()
             r.setAudioSource(MediaRecorder.AudioSource.MIC)
             r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
@@ -55,6 +56,8 @@ object Notas {
             grabandoClave = clave
             true
         } catch (_: Exception) {
+            try { r?.release() } catch (_: Exception) {}
+            tmp.delete()
             grabadora = null
             grabandoClave = null
             false
@@ -89,20 +92,24 @@ object Notas {
         detenerReproduccion()
         val f = archivo(ctx, clave)
         if (!f.exists()) return
+        var m: MediaPlayer? = null
         try {
             // Pide el audio un momento: la música de Díptico baja mientras se escucha la nota.
             val am = ctx.getSystemService(android.media.AudioManager::class.java)
             val foco = android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).build()
             am?.requestAudioFocus(foco)
             focoAm = am; focoNota = foco
-            val m = MediaPlayer()
+            m = MediaPlayer()
             m.setDataSource(f.absolutePath)
             m.setOnCompletionListener { detenerReproduccion() }
             m.prepare()
             m.start()
             reproductor = m
             _sonando.value = clave
-        } catch (_: Exception) { detenerReproduccion() }
+        } catch (_: Exception) {
+            if (reproductor == null) try { m?.release() } catch (_: Exception) {}
+            detenerReproduccion()
+        }
     }
 
     private var focoAm: android.media.AudioManager? = null

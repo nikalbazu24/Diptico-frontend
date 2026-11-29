@@ -1,5 +1,8 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clipToBounds
+
 import cl.nikalbazu.diptico.estado.*
 
 import androidx.compose.animation.AnimatedContent
@@ -104,7 +107,10 @@ fun ConfigArribaCV(e: Estado, modifier: Modifier = Modifier, logoChico: Boolean 
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(44))) {
                 val d = dichoDe(e)
-                Column(Modifier.width(esc.d(minOf(380f, ancho * .28f))).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(18))) {
+                Column(
+                    Modifier.width(esc.d(minOf(380f, ancho * .28f))).fillMaxHeight().clipToBounds(),
+                    verticalArrangement = Arrangement.spacedBy(esc.d(14)),
+                ) {
                     cl.nikalbazu.diptico.bisa.AvatarBisa(150f * esc.factor, cara = d.cara)
                     Box(Modifier.clip(RoundedCornerShape(topStart = esc.d(8), topEnd = esc.d(36), bottomEnd = esc.d(36), bottomStart = esc.d(36)))
                         .background(Color(0xFFF4F3FA)).padding(horizontal = esc.d(26), vertical = esc.d(22))) {
@@ -331,8 +337,8 @@ private fun BotonCarpeta(e: Estado) {
     val col = LocalColeccion.current
     val on = e.indice == 0
     Row(
-        Modifier.fillMaxWidth().height(esc.d(170)).clip(RoundedCornerShape(esc.d(40))).background(if (on) col.elegido else col.texto.copy(alpha = .08f))
-            .clickable { Diptico.pedirCarpeta?.invoke(Carpeta.JUEGOS) }.padding(horizontal = esc.d(34)),
+        Modifier.fillMaxWidth().heightIn(min = esc.d(170)).clip(RoundedCornerShape(esc.d(40))).background(if (on) col.elegido else col.texto.copy(alpha = .08f))
+            .clickable { Diptico.pedirCarpeta?.invoke(Carpeta.JUEGOS) }.padding(horizontal = esc.d(34), vertical = esc.d(14)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(24)),
     ) {
         val tinta = if (on) col.enElegido else col.texto

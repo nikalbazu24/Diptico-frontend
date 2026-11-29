@@ -117,22 +117,25 @@ object DiscordCuenta {
      */
     private fun formulario(url: String, campos: Map<String, String>, app: String = "", secreto: String = ""): Pair<Int, String> {
         val con = URL(url).openConnection() as HttpURLConnection
-        con.requestMethod = "POST"
-        con.doOutput = true
-        con.connectTimeout = 10_000
-        con.readTimeout = 15_000
-        con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        con.setRequestProperty("User-Agent", "Diptico (Android)")
-        if (app.isNotBlank() && secreto.isNotBlank()) {
-            val par = android.util.Base64.encodeToString("$app:$secreto".toByteArray(), android.util.Base64.NO_WRAP)
-            con.setRequestProperty("Authorization", "Basic $par")
+        return try {
+            con.requestMethod = "POST"
+            con.doOutput = true
+            con.connectTimeout = 10_000
+            con.readTimeout = 15_000
+            con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            con.setRequestProperty("User-Agent", "Diptico (Android)")
+            if (app.isNotBlank() && secreto.isNotBlank()) {
+                val par = android.util.Base64.encodeToString("$app:$secreto".toByteArray(), android.util.Base64.NO_WRAP)
+                con.setRequestProperty("Authorization", "Basic $par")
+            }
+            val cuerpo = campos.entries.joinToString("&") { "${it.key}=${java.net.URLEncoder.encode(it.value, "UTF-8")}" }
+            con.outputStream.use { it.write(cuerpo.toByteArray()) }
+            val codigo = con.responseCode
+            val texto = (if (codigo in 200..299) con.inputStream else con.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            codigo to texto
+        } finally {
+            con.disconnect()
         }
-        val cuerpo = campos.entries.joinToString("&") { "${it.key}=${java.net.URLEncoder.encode(it.value, "UTF-8")}" }
-        con.outputStream.use { it.write(cuerpo.toByteArray()) }
-        val codigo = con.responseCode
-        val texto = (if (codigo in 200..299) con.inputStream else con.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-        con.disconnect()
-        return codigo to texto
     }
 
     /** Paso 1: el código para el QR. Devuelve el código o el motivo del error. */

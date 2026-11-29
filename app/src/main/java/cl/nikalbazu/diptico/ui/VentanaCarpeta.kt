@@ -99,7 +99,8 @@ private fun ListaCarpetas(e: Estado, modifier: Modifier, escalaEstante: Float) {
                             .drawBehind {
                                 drawImage(capa,
                                     dstOffset = androidx.compose.ui.unit.IntOffset((fondo.origen.x - origenVentana.x).roundToInt(), (fondo.origen.y - origenVentana.y).roundToInt()),
-                                    dstSize = fondo.dimensiones)
+                                    dstSize = fondo.dimensiones,
+                                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium)
                             })
                     }
                     if (vidrio) Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(

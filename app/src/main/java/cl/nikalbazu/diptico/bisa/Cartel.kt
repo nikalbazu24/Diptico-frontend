@@ -210,6 +210,7 @@ object Cartel {
     fun puede(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
 
     private fun quitar() {
+        manejador.removeCallbacksAndMessages(null)
         val (wm, v) = actual ?: return
         actual = null
         try { wm.removeView(v) } catch (_: Exception) {}

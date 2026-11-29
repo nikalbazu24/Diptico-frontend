@@ -254,20 +254,21 @@ object Musica {
     private fun crearParteViva(p: Pista, primera: Boolean = false): MediaPlayer? {
         val (parte, animo) = siguienteParte(primera)
         val id = idViva(p, parte, animo).takeIf { it != 0 } ?: return crearDeRecurso(p, enBucle = true)
+        var m: MediaPlayer? = null
         return try {
-            val afd = app.resources.openRawResourceFd(id)
-            MediaPlayer().apply {
-                setAudioAttributes(atributos())
-                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                afd.close()
-                isLooping = false
-                prepare()
-                setOnCompletionListener { scope.launch { alTerminarParte() } }
-            }.also {
-                ultimaParte = parte
-                titulo = "${p.nombre} · ${NOMBRES_PARTE[parte]}"
+            m = MediaPlayer()
+            m.setAudioAttributes(atributos())
+            app.resources.openRawResourceFd(id).use { afd ->
+                m.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             }
-        } catch (e: Exception) {
+            m.isLooping = false
+            m.prepare()
+            m.setOnCompletionListener { scope.launch { alTerminarParte() } }
+            ultimaParte = parte
+            titulo = "${p.nombre} · ${NOMBRES_PARTE[parte]}"
+            m
+        } catch (_: Exception) {
+            try { m?.release() } catch (_: Exception) {}
             crearDeRecurso(p, enBucle = true)
         }
     }
@@ -332,30 +333,40 @@ object Musica {
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
-    private fun crearDeRecurso(p: Pista, enBucle: Boolean): MediaPlayer? = try {
-        val afd = app.resources.openRawResourceFd(p.recurso)
-        MediaPlayer().apply {
-            setAudioAttributes(atributos())
-            setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-            afd.close()
-            isLooping = enBucle
-            prepare()
-            if (!enBucle) setOnCompletionListener { siguienteMezcla() }
-        }.also { titulo = p.nombre }
-    } catch (e: Exception) {
-        null
+    private fun crearDeRecurso(p: Pista, enBucle: Boolean): MediaPlayer? {
+        var m: MediaPlayer? = null
+        return try {
+            m = MediaPlayer()
+            m.setAudioAttributes(atributos())
+            app.resources.openRawResourceFd(p.recurso).use { afd ->
+                m.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            }
+            m.isLooping = enBucle
+            m.prepare()
+            if (!enBucle) m.setOnCompletionListener { siguienteMezcla() }
+            titulo = p.nombre
+            m
+        } catch (_: Exception) {
+            try { m?.release() } catch (_: Exception) {}
+            null
+        }
     }
 
     /** La canción propia de un juego, en bucle. */
-    private fun crearDeArchivo(uri: Uri): MediaPlayer? = try {
-        MediaPlayer().apply {
-            setAudioAttributes(atributos())
-            setDataSource(app, uri)
-            isLooping = true
-            prepare()
-        }.also { titulo = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Música del juego" }
-    } catch (e: Exception) {
-        null
+    private fun crearDeArchivo(uri: Uri): MediaPlayer? {
+        var m: MediaPlayer? = null
+        return try {
+            m = MediaPlayer()
+            m.setAudioAttributes(atributos())
+            m.setDataSource(app, uri)
+            m.isLooping = true
+            m.prepare()
+            titulo = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Música del juego"
+            m
+        } catch (_: Exception) {
+            try { m?.release() } catch (_: Exception) {}
+            null
+        }
     }
 
     private fun siguienteMezcla() {
@@ -376,8 +387,9 @@ object Musica {
         }
         for (intento in cola.indices) {
             val uri = cola[(enCola + intento) % cola.size]
+            var m: MediaPlayer? = null
             try {
-                val m = MediaPlayer().apply {
+                m = MediaPlayer().apply {
                     setAudioAttributes(atributos())
                     setDataSource(app, uri)
                     prepare()
@@ -387,6 +399,7 @@ object Musica {
                 titulo = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Tu música"
                 return m
             } catch (_: Exception) {
+                try { m?.release() } catch (_: Exception) {}
             }
         }
         return null

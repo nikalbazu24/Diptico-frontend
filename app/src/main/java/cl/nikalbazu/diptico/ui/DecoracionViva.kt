@@ -94,6 +94,7 @@ internal fun DecoracionViva(tema: Tema, animada: Boolean) {
     var racha by remember { mutableIntStateOf(Vivo.pruebaRacha ?: 0) }
     val necesitaEquipo = tema.decor in setOf("lava_viva", "marea_viva", "lcd_viva")
     LaunchedEffect(tema.decor) {
+        if (!necesitaEquipo && tema.decor != "fogata") return@LaunchedEffect
         while (true) {
             if (necesitaEquipo) lectura = withContext(Dispatchers.IO) { runCatching { Termica.leer(ctx) }.getOrNull() }
             if (tema.decor == "fogata") racha = Vivo.pruebaRacha ?: withContext(Dispatchers.IO) { runCatching { Diptico.rachaDias() }.getOrDefault(0) }

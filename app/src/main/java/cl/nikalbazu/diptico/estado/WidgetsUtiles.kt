@@ -237,9 +237,13 @@ internal object Red {
         recuerdo[url]?.let { (t, s) -> if (System.currentTimeMillis() - t < vigencia) return s }
         return runCatching {
             val c = URL(url).openConnection() as HttpURLConnection
-            c.connectTimeout = 8000; c.readTimeout = 10000
-            c.setRequestProperty("User-Agent", "Diptico/1.1 (Android)")
-            c.inputStream.bufferedReader().use { it.readText() }.also { recuerdo[url] = System.currentTimeMillis() to it }
+            try {
+                c.connectTimeout = 8000; c.readTimeout = 10000
+                c.setRequestProperty("User-Agent", "Diptico/1.1 (Android)")
+                c.inputStream.bufferedReader().use { it.readText() }.also { recuerdo[url] = System.currentTimeMillis() to it }
+            } finally {
+                c.disconnect()
+            }
         }.getOrNull()
     }
 }

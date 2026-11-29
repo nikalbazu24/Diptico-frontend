@@ -610,7 +610,7 @@ private fun CarpetaGrande(e: Estado, c: Consola, elegida: Boolean, una: Boolean,
             when {
                 propia != null -> PortadaCarpetaRuta(propia, c.id, Modifier.fillMaxSize(), maxLado = 512, escala = androidx.compose.ui.layout.ContentScale.Fit)
                 pintura != null -> androidx.compose.foundation.Image(pintura, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
+                    filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                     modifier = Modifier.fillMaxSize(0.86f).align(Alignment.Center))
                 else -> Box(Modifier.align(Alignment.Center)) { IconoConsola(c, 70f, Color.Transparent) }
             }

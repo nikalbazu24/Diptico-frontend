@@ -63,6 +63,7 @@ android {
         getByName("release") {
             // Versión optimizada: Compose corre mucho más fluido que en la de depuración.
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("publica") ?: signingConfigs.getByName("debug")
         }

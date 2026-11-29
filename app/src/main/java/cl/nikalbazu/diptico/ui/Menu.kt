@@ -1,5 +1,7 @@
 package cl.nikalbazu.diptico.ui
 
+import androidx.compose.ui.draw.clipToBounds
+
 import cl.nikalbazu.diptico.estado.*
 
 import androidx.compose.runtime.remember
@@ -571,7 +573,7 @@ fun PreviaTema(t: cl.nikalbazu.diptico.estado.Tema, oscuro: Boolean, animar: Boo
     val a2 = Color(t.acento2)
     val a3 = Color(t.acento3)
     val fuente = fuenteTema(t.fuente)
-    Box(Modifier.fillMaxSize().background(pal.fondo)) {
+    Box(Modifier.fillMaxSize().clipToBounds().background(pal.fondo)) {
         androidx.compose.runtime.CompositionLocalProvider(LocalPaleta provides pal) { TramaTema(t) }
         if (t.decor != "nada") Decoracion(t, animada = animar)
         if (t.trama.isBlank()) Box(Modifier.align(Alignment.TopEnd).size(esc.d(160)).background(Brush.radialGradient(listOf(a.copy(alpha = 0.23f), Color.Transparent))))

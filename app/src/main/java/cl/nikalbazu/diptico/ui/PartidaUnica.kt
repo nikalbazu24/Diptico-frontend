@@ -46,15 +46,6 @@ fun PartidaEnCurso(e: Estado) {
     val juego = e.juegosPorClave[s.clave]
     val c = juego?.let { Consolas.porId(it.consolaId) }
     val color = c?.color ?: juego?.let { colorDe(it.clave) } ?: Uva
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var termica by remember { mutableStateOf(Termica.pruebaLectura) }
-    LaunchedEffect(s.inicio, e.extra.termica) {
-        if (!e.extra.termica) { termica = null; return@LaunchedEffect }
-        while (true) {
-            termica = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Termica.leer(ctx) }.getOrNull() }
-            delay(15_000)
-        }
-    }
     var ahora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { ahora = System.currentTimeMillis(); delay(30_000) } }
     // Lo jugado hasta que volviste a Díptico (la pausa no cuenta).
@@ -63,7 +54,7 @@ fun PartidaEnCurso(e: Estado) {
     val sel = e.extra.partidaSel
 
     Column(Modifier.fillMaxSize().background(Color(0xFF0B0D17)).testTag("partida-en-curso")) {
-        // 1 · Barra: la partida, cuánto llevas, temperatura, hora y batería.
+        // 1 · Barra: la partida, cuánto llevas, hora y batería.
         Row(
             Modifier.fillMaxWidth().height(esc.d(44)).background(Color(0xFF11131F)).padding(horizontal = esc.d(16)),
             verticalAlignment = Alignment.CenterVertically,
@@ -76,10 +67,6 @@ fun PartidaEnCurso(e: Estado) {
             Spacer(Modifier.width(esc.d(8)))
             Texto(listOfNotNull(c?.nombre, if (min > 0) "$min min" else null).joinToString(" · "), 12.5f, color = Color(0xFFA9ADC4), lineas = 1, traducir = false)
             Spacer(Modifier.weight(1f))
-            termica?.takeIf { it.grados > 0f }?.let { t ->
-                Texto(Termica.texto(t.grados), 13f, color = if (t.nivel >= Termica.Nivel.CALIENTE) Color(0xFFFF7A59) else Color(0xFFFFB454), traducir = false)
-                Spacer(Modifier.width(esc.d(12)))
-            }
             RelojBateria()
         }
         // 2 · Cuerpo en dos columnas.
@@ -106,7 +93,7 @@ fun PartidaEnCurso(e: Estado) {
                 TuPartida(e, s.clave)
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(esc.d(10))) {
-                ConsejoDippo(e, s, juego, min, termica, (min / 2), null)
+                ConsejoDippo(e, s, juego, min, null, (min / 2), null)
                 HERRAMIENTAS_PARTIDA.chunked(2).forEachIndexed { f, fila ->
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
                         fila.forEachIndexed { k, t ->

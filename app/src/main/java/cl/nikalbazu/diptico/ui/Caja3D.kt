@@ -270,7 +270,7 @@ internal object FabricaCaras {
             c.save()
             val ruta = android.graphics.Path().apply { addRoundRect(dst, w * 0.02f, w * 0.02f, android.graphics.Path.Direction.CW) }
             c.clipPath(ruta)
-            c.drawBitmap(arte, src, dst, Paint(Paint.FILTER_BITMAP_FLAG))
+            c.drawBitmap(arte, src, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
             c.restore()
             p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = (tinta and 0x00FFFFFF) or (0x40 shl 24)
             c.drawRoundRect(dst, w * 0.02f, w * 0.02f, p)

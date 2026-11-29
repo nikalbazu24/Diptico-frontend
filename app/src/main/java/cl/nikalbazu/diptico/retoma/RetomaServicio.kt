@@ -165,7 +165,8 @@ class RetomaServicio : Service() {
             try { virtual?.release() } catch (_: Exception) {}
             guardar()
             try { proyeccion?.stop() } catch (_: Exception) {}
-            try { codec?.stop(); codec?.release() } catch (_: Exception) {}
+            try { codec?.stop() } catch (_: Exception) {}
+            try { codec?.release() } catch (_: Exception) {}
             try { superficie?.release() } catch (_: Exception) {}
             buffer.limpiar(); hilo.quitSafely()
         }

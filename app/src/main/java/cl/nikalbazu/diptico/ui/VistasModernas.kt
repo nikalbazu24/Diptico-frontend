@@ -176,7 +176,7 @@ internal fun PortadaCarpetaRuta(ruta: String?, id: String, modifier: Modifier, m
     }
     val portada = key(ruta) { rememberImagen(android.net.Uri.parse(ruta), maxLado, memoriaGrafica) }
     if (portada == null) ArteCarpeta(Consolas.porId(id), modifier, oscuro, vidrio)
-    else Image(portada, contentDescription = null, modifier = modifier, contentScale = escala)
+    else Image(portada, contentDescription = null, modifier = modifier, contentScale = escala, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
 }
 
 @Composable

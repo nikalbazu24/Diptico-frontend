@@ -157,10 +157,11 @@ fun ArteJuego(juego: Juego, preferirArte: Boolean, maxLado: Int, modifier: Modif
         if (img != null && (esIcono || esLogo)) {
             // Ícono de app o logo: sobre un fondo de color, centrado y sin estirarse.
             val color = colorDe(juego.clave)
-            Canvas(Modifier.fillMaxSize()) { portadaGenerada(dibujoDe(juego.clave), color, u) }
+            Canvas(Modifier.fillMaxSize().clipToBounds()) { portadaGenerada(dibujoDe(juego.clave), color, u) }
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (esLogo) 0.45f else 0.25f)))
             Image(
                 img, contentDescription = null, contentScale = ContentScale.Fit,
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                 modifier = Modifier.align(Alignment.Center).fillMaxSize(if (preferirArte) 0.42f else if (esLogo) 0.8f else 0.62f),
             )
         } else if (img != null) {
@@ -174,6 +175,7 @@ fun ArteJuego(juego: Juego, preferirArte: Boolean, maxLado: Int, modifier: Modif
             Image(
                 img, contentDescription = null, contentScale = ContentScale.Crop,
                 alignment = androidx.compose.ui.BiasAlignment(ex, ey),
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                 modifier = Modifier.fillMaxSize().clipToBounds().graphicsLayer {
                     val z = zEnc * zVivo.value
                     scaleX = z; scaleY = z
@@ -183,7 +185,7 @@ fun ArteJuego(juego: Juego, preferirArte: Boolean, maxLado: Int, modifier: Modif
         } else {
             val color = colorDe(juego.clave)
             val dibujo = dibujoDe(juego.clave)
-            Canvas(Modifier.fillMaxSize()) { portadaGenerada(dibujo, color, u) }
+            Canvas(Modifier.fillMaxSize().clipToBounds()) { portadaGenerada(dibujo, color, u) }
         }
     }
 }
