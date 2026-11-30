@@ -26,6 +26,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
 
+    <!-- Android TV: Díptico también aparece en el inicio de la tele (no necesita pantalla táctil). -->
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
     <!-- Para encontrar los emuladores, ports y juegos de Android instalados (Díptico es un launcher) -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -209,6 +213,7 @@
     <application
         android:name=".DipticoApp"
         android:allowBackup="false"
+        android:banner="@drawable/banner_tv"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -227,6 +232,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -296,7 +302,7 @@
         <service
             android:label="Revisión de actualizaciones de Díptico"
             android:name=".estado.RevisionActualizaciones"
-            android:exported="true"
+            android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Respuesta de Android al instalar una actualización descargada desde Díptico. -->

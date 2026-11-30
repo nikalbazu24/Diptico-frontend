@@ -2,6 +2,7 @@ package cl.nikalbazu.diptico.data
 
 import android.content.Context
 import android.net.Uri
+import android.util.AtomicFile
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -47,7 +48,7 @@ class Almacen(ctx: Context) {
     private val grandes = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val escritor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "almacen").apply { isDaemon = true } }
 
-    private fun archivoGrande(clave: String) = android.util.AtomicFile(java.io.File(carpetaGrandes, "$clave.json"))
+    private fun archivoGrande(clave: String) = AtomicFile(java.io.File(carpetaGrandes, "$clave.json"))
 
     private fun escribirGrande(clave: String, valor: String) {
         val f = archivoGrande(clave)
