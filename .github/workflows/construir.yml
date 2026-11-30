@@ -158,7 +158,9 @@ jobs:
           cp app/build/outputs/apk/movil/release/app-movil-release.apk "Diptico-v$numero-movil.apk"
           printf 'numero=%s\n' "$numero" >> "$GITHUB_OUTPUT"
 
+      # Las fotos tardan varios minutos: solo se sacan cuando se piden (rama de revisión, a mano o con [capturas] en el commit).
       - name: Sacar fotos de las pantallas
+        if: github.ref == 'refs/heads/fix/revision-capturas' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capturas]')
         run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas" --no-daemon
 
       - name: Juntar las fotos
@@ -196,7 +198,7 @@ jobs:
   capturas_revision:
     # Solo en la rama de revisión: deja las fotos en un borrador para revisarlas sin descargar artefactos.
     needs: [apk]
-    if: github.ref == 'refs/heads/fix/revision-capturas'
+    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
