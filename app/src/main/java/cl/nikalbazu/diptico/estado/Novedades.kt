@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "ports-por-consola-2.0-82"
-    const val NOMBRE = "2.0.2 · Ports en su consola"
+    const val ID = "limpieza-total-2.0-83"
+    const val NOMBRE = "2.0.3 · Más limpio, simple y fluido"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -624,9 +624,15 @@ object Novedades {
             Pagina("Ports en carpetas de Switch 2", "Díptico reconoce los ports nativos de Banana Native (Switch 2) y Peanuts Native (Switch 1) aunque estén en carpetas sin .nup y los abre directo al juego.", Icono.MANDO, 0xFF00C3E3, "Switch 2"),
             Pagina("Biblioteca más limpia y tour pulido", "Ya no aparecen carpetas temporales WORK- ni carpetas de Boxshelf como si fueran juegos. El recorrido de DIPPO quedó corregido en los pasos 11 al 17, con botones Anterior y Saltar.", Icono.BISA, 0xFFFF7A59, "Tour"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("ports-por-consola-2.0-82", "2.0.2 · Ports en su consola", listOf(
             Pagina("Ports en su propia consola", "Al agregar un port, Díptico pregunta a qué consola corresponde (por ejemplo PS4, N64 o GameCube). Aunque no tengas carpeta de ROMs de esa consola, crea una carpeta interna con su identificador propio para mostrarla en tu parrilla.", Icono.APPS, 0xFF003791, "Ports"),
             Pagina("Directo al juego y vuelta limpia", "Los ports se abren directo al juego limpiando tareas previas para que al salir vuelvas directo a Díptico.", Icono.JUGAR, 0xFF2EC4A6, "A"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Un solo Díptico", "Colección viva es ahora el único diseño: se fueron el diseño viejo, Liquid Glass y la vitrina antigua. Con una ventana abierta, la pantalla de arriba ya no salta a otro estilo.", Icono.ESTRELLA, 0xFF6B4EFF, "Inicio"),
+            Pagina("Más rápido y liviano", "Tu biblioteca vive en su propio archivo (antes se cargaba entera con cada ajuste) y las descargas ya no redibujan las pantallas a cada rato. Díptico usa Android 15 y Compose al día.", Icono.CHISPA, 0xFF2EC4A6, "Fluidez"),
+            Pagina("Ajustes que sí hacen algo", "Quitamos más de diez opciones que ya no tenían efecto. Nueva «Guía de botones» en Ajustes › Controles y el recorrido se salta manteniendo B.", Icono.AJUSTES, 0xFFFF7A59, "Start"),
+            Pagina("Tus cuentas, cifradas", "Las claves de RetroAchievements, la IA, Discord y las fuentes de imágenes quedan cifradas con una llave de tu equipo.", Icono.MUNDO, 0xFF00C3E3, "Cuentas"),
         )),
     )
 
