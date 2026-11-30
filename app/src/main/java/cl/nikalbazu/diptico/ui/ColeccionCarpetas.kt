@@ -448,7 +448,7 @@ fun CarpetasAbajoCV(e: Estado) {
     }
 }
 
-/** Botón redondo de esquina con un ícono: lleno cuando es la pestaña que se ve. */
+/** Botón redondo de esquina con un ícono: lleno cuando es la pestaña que se ve (flota sobre las carpetas). */
 @Composable
 private fun BotonPestanaCV(icono: Icono, nombre: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val esc = LocalEscala.current
