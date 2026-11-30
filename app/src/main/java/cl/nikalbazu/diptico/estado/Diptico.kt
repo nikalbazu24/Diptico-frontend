@@ -883,8 +883,6 @@ data class Estado(
     /** Díptico es la app de inicio de Android (el botón Inicio trae aquí). */
     val esInicio: Boolean = true,
 ) {
-    val atajoApps get() = navegacion.atajoApps
-    val atajoBisa get() = navegacion.atajoBisa
     val ordenApps get() = navegacion.ordenApps
     val appsMenu get() = navegacion.appsMenu
     val appsMenuIndice get() = navegacion.appsMenuIndice
@@ -1000,9 +998,6 @@ object Diptico {
         crudos = almacen.biblioteca().filter { raizDe(it) in raices }
         val idioma = almacen.texto("idioma").ifEmpty { Idioma.delSistema() }
         Idioma.fijar(app, idioma)
-        val apps = AtajoInicio.leer(almacen.texto("atajoApps"), AtajoInicio.START_R3)
-        val bisa = AtajoInicio.leer(almacen.texto("atajoBisa"), AtajoInicio.START_L3)
-            .let { if (it == apps && it != AtajoInicio.NO) AtajoInicio.NO else it }
         val vistaGuardada = almacen.texto("vistaConsolas", "arriba")
         // Dock predeterminado: si nunca se fijaron apps, se llena una vez con las que ya están en el equipo.
         if (!almacen.bool("dockInicial1", false)) {
@@ -1027,7 +1022,7 @@ object Diptico {
         val vistaConsolas = "carpetas"
         if (vistaConsolas != vistaGuardada) almacen.guardarTexto("vistaConsolas", vistaConsolas)
         _estado.value = Estado(
-            navegacion = NavegacionEstado(atajoApps = apps.id, atajoBisa = bisa.id, ordenApps = almacen.texto("ordenApps", "").split(",").filter { it.isNotBlank() }, clipRetoma = almacen.bool("clipRetoma2", false), esperaRetoma = almacen.texto("esperaRetoma", "30").toIntOrNull()?.coerceIn(15, 300) ?: 30),
+            navegacion = NavegacionEstado(ordenApps = almacen.texto("ordenApps", "").split(",").filter { it.isNotBlank() }, clipRetoma = almacen.bool("clipRetoma2", false), esperaRetoma = almacen.texto("esperaRetoma", "30").toIntOrNull()?.coerceIn(15, 300) ?: 30),
             listo = true,
             idioma = idioma,
             configurado = almacen.configurado && carpetas.isNotEmpty(),
@@ -4157,12 +4152,12 @@ object Diptico {
         if (i < 0) return
         val l = e.botonesExtra.toMutableList()
         if (i >= l.size) return
-        if (tecla == android.view.KeyEvent.KEYCODE_BUTTON_START || (l[i].conStart && tecla in teclasCombinadasReservadas(e))) {
+        if (tecla == android.view.KeyEvent.KEYCODE_BUTTON_START) {
             avisar("Esa tecla ya está reservada. Prueba otra o cambia el atajo que la usa.")
             return
         }
         for (k in l.indices) {
-            if (k != i && l[k].tecla == tecla && l[k].conStart == l[i].conStart) l[k] = l[k].copy(tecla = 0)
+            if (k != i && l[k].tecla == tecla) l[k] = l[k].copy(tecla = 0)
         }
         l[i] = l[i].copy(tecla = tecla)
         actualizar { it.copy(aprendiendoBoton = -1) }
@@ -4173,24 +4168,11 @@ object Diptico {
 
     fun cancelarAprender() = actualizar { it.copy(aprendiendoBoton = -1) }
 
-    internal fun teclasCombinadasReservadas(e: Estado) =
-        listOf(e.atajoBisa, e.atajoApps).mapNotNull { AtajoInicio.leer(it, AtajoInicio.NO).takeUnless { a -> a.doble }?.tecla }
 
-    internal fun alternarModoBoton(i: Int) {
-        val e = estado.value
-        val botones = e.botonesExtra.toMutableList()
-        val b = botones.getOrNull(i) ?: return
-        val conStart = !b.conStart
-        val ocupada = botones.withIndex().any { (k, otro) -> k != i && otro.tecla == b.tecla && otro.conStart == conStart }
-        val tecla = b.tecla.takeUnless { ocupada || (conStart && it in teclasCombinadasReservadas(e)) } ?: 0
-        botones[i] = b.copy(conStart = conStart, tecla = tecla)
-        guardarBotonesExtra(botones)
-        if (b.tecla != 0 && tecla == 0) avisar("La combinación ya está en uso. Elige otro botón.")
-    }
 
     /** Si [tecla] es un botón extra con acción, la ejecuta. */
-    fun botonExtra(tecla: Int, conStart: Boolean = false): Boolean {
-        val b = estado.value.botonesExtra.firstOrNull { it.tecla == tecla && it.tecla != 0 && it.conStart == conStart } ?: return false
+    fun botonExtra(tecla: Int): Boolean {
+        val b = estado.value.botonesExtra.firstOrNull { it.tecla == tecla && it.tecla != 0 } ?: return false
         if (b.accion == "nada") return false
         val e = estado.value
         when (b.accion) {
@@ -4219,7 +4201,7 @@ object Diptico {
             "X abre las opciones de la consola o edita tus widgets\n" +
             "Y abre las opciones del juego o la galería de widgets\n" +
             "Select cambia la vista · mantén Select para intercambiar las pantallas\n" +
-            "Start abre los ajustes · Start + A abre tu perfil · Start + R3 tus apps\n" +
+            "Start abre los ajustes · toca tu foto para ver tu perfil · el botón Apps abre tus apps\n" +
             "L3 busca cualquier juego · el stick derecho gira la caja o la consola\n" +
             "Mantén A sobre un juego para elegir en qué pantalla se abre",
         Icono.MANDO, si = "Entendido", no = "Cerrar", lineasTexto = 9,
@@ -4227,31 +4209,6 @@ object Diptico {
 
     internal fun opcionesBotones(e: Estado): List<Opcion> = buildList {
         add(Opcion("Guía de botones", "Ver", Icono.MANDO, "Todo lo que hace cada botón del mando, en una sola ventana.") { mostrarGuiaBotones() })
-        fun opcionAtajo(bisa: Boolean): Opcion {
-            val clave = if (bisa) "atajoBisa" else "atajoApps"
-            val titulo = if (bisa) "Atajo de DIPPO" else "Atajo del cajón de apps"
-            val actual = if (bisa) e.atajoBisa else e.atajoApps
-            fun cambiar(delta: Int) {
-                val actualEstado = estado.value
-                val otro = if (bisa) actualEstado.atajoApps else actualEstado.atajoBisa
-                val ahora = if (bisa) actualEstado.atajoBisa else actualEstado.atajoApps
-                val personalizadas = actualEstado.botonesExtra.filter { it.conStart }.map { it.tecla }.toSet()
-                val opciones = AtajoInicio.entries.filter {
-                    it == AtajoInicio.NO || (it.id != otro && (it.doble || it.tecla !in personalizadas))
-                }
-                val i = opciones.indexOfFirst { it.id == ahora }
-                val nuevo = opciones[(i + delta).mod(opciones.size)]
-                almacen.guardarTexto(clave, nuevo.id)
-                actualizar { it.copy(navegacion = if (bisa) it.navegacion.copy(atajoBisa = nuevo.id)
-                    else it.navegacion.copy(atajoApps = nuevo.id)) }
-            }
-            return Opcion(titulo, AtajoInicio.leer(actual, AtajoInicio.NO).titulo,
-                if (bisa) Icono.BISA else Icono.APPS,
-                "Elige con A o ← →. Funciona en Inicio. Si eliges Doble Start, Ajustes espera un instante para distinguir los dos toques.",
-                menos = { cambiar(-1) }) { cambiar(1) }
-        }
-        add(opcionAtajo(true))
-        add(opcionAtajo(false))
         val modos = listOf("dividido", "invertido", "clasico")
         fun cambiarSticks(d: Int) {
             val v = modos[(modos.indexOf(estado.value.sticks).coerceAtLeast(0) + d).mod(modos.size)]
@@ -4269,8 +4226,6 @@ object Diptico {
                     menos = { cambiarAccionBoton(i, -1) },
                 ) { cambiarAccionBoton(i, 1) },
             )
-            add(Opcion("Cómo activar ${b.nombre}", if (b.conStart) "Start + botón" else "Un botón", Icono.MANDO,
-                "Con Start, mantén Start y pulsa el botón aprendido. Las combinaciones funcionan en Inicio.") { alternarModoBoton(i) })
             add(
                 Opcion(
                     "Aprender el botón ${b.nombre}", if (e.aprendiendoBoton == i) "Aprieta el botón…" else if (b.tecla == 0) "Sin aprender" else android.view.KeyEvent.keyCodeToString(b.tecla).removePrefix("KEYCODE_").lowercase(),
@@ -4278,7 +4233,7 @@ object Diptico {
                 ) { aprenderBoton(i) },
             )
         }
-        if (e.botonesExtra.size < 4) add(Opcion("Agregar un acceso personalizado", icono = Icono.MANDO, ayuda = "Elige un botón, asígnale una acción y decide si quieres combinarlo con Start.") {
+        if (e.botonesExtra.size < 4) add(Opcion("Agregar un acceso personalizado", icono = Icono.MANDO, ayuda = "Elige un botón y asígnale una acción.") {
             val l = estado.value.botonesExtra + BotonExtra("Extra ${estado.value.botonesExtra.size - 1}", 0, "nada")
             guardarBotonesExtra(l)
             aprenderBoton(l.size - 1)

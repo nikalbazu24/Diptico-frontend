@@ -144,12 +144,12 @@ private fun pistaReto(id: String) = when (id) {
     "vistaCarpetas", "vistaJuegos" -> "Pulsa Select"
     "dippo" -> "Toca a DIPPO o pulsa A"
     "abrirConsola" -> "Pulsa A"
-    "apps" -> "Start + R3"
+    "apps" -> "Toca Apps o pulsa A"
     "buscar" -> "Pulsa L3"
     "opcionesJuego", "galeria" -> "Pulsa Y"
     "volver" -> "Pulsa B"
     "ajustes" -> "Pulsa Start"
-    "perfil" -> "Start + A"
+    "perfil" -> "Toca tu foto o pulsa A"
     else -> "Pruébalo"
 }
 

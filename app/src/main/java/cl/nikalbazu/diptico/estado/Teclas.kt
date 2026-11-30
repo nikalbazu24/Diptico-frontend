@@ -21,10 +21,6 @@ object Teclas {
     private var bLargo = false
     private val presionadas = mutableSetOf<Int>()
     private val consumidas = mutableSetOf<Int>()
-    private val atajosHandler = Handler(Looper.getMainLooper())
-    private const val VENTANA_DOBLE = 300L
-    private data class ToquePendiente(val tiempo: Long, val tarea: Runnable)
-    private val toquesPendientes = mutableMapOf<Int, ToquePendiente>()
 
     /**
      * Olvida las teclas apretadas. Se llama al perder el foco (se abrió un juego o una ventana): Android no avisa
@@ -33,70 +29,10 @@ object Teclas {
     fun soltarTodo() {
         presionadas.clear()
         consumidas.clear()
-        toquesPendientes.values.forEach { atajosHandler.removeCallbacks(it.tarea) }
-        toquesPendientes.clear()
         aLargo = false; selectLargo = false; startLargo = false; bLargo = false
     }
 
-    private fun cancelarToque(tecla: Int) {
-        toquesPendientes.remove(tecla)?.let { atajosHandler.removeCallbacks(it.tarea) }
-    }
 
-    private fun atajosDisponibles(e: Estado): Boolean =
-        e.configurado && e.sesion == null && !e.conTeclado && !e.intro && e.panel == Panel.NINGUNO &&
-            e.dialogo == null && e.novedades < 0 && !e.relojGrande && !e.editandoWidgets &&
-            !e.ordenando && !e.extra.galeria && e.bienvenida == 0L &&
-            e.donde == null && !e.quedaste && e.marcandoMapa == null
-
-    private fun atajo(ev: KeyEvent, e: Estado): Boolean {
-        if (!atajosDisponibles(e)) return false
-        val code = ev.keyCode
-        val inicio = KeyEvent.KEYCODE_BUTTON_START
-        val opciones = listOf(AtajoInicio.leer(e.atajoBisa, AtajoInicio.NO) to true,
-            AtajoInicio.leer(e.atajoApps, AtajoInicio.NO) to false)
-        fun abrir(bisa: Boolean) {
-            if (bisa) Diptico.abrirAsistente() else Diptico.abrirApps()
-        }
-        if (ev.action == KeyEvent.ACTION_DOWN && ev.repeatCount == 0) {
-            val combo = opciones.firstOrNull { (opcion, _) ->
-                val pareja = opcion.tecla
-                !opcion.doble && pareja != null &&
-                    ((code == pareja && inicio in presionadas && !startLargo) ||
-                        (code == inicio && pareja in presionadas &&
-                            !(pareja == KeyEvent.KEYCODE_BUTTON_SELECT && selectLargo)))
-            }
-            toquesPendientes.keys.toList().filter { it != code || combo != null }.forEach(::cancelarToque)
-            if (combo != null) {
-                consumidas += inicio
-                consumidas += checkNotNull(combo.first.tecla)
-                startLargo = false
-                selectLargo = false
-                abrir(combo.second)
-                return true
-            }
-        }
-        if (ev.action != KeyEvent.ACTION_UP || code == inicio && startLargo) return false
-        val doble = opciones.firstOrNull { (opcion, _) -> opcion.doble && opcion.tecla == code } ?: return false
-        val anterior = toquesPendientes[code]
-        cancelarToque(code)
-        if (anterior != null && ev.eventTime - anterior.tiempo in 0L..VENTANA_DOBLE) {
-            abrir(doble.second)
-            return true
-        }
-        val tarea = Runnable {
-            toquesPendientes.remove(code)
-            val actual = Diptico.estado.value
-            val id = if (doble.second) actual.atajoBisa else actual.atajoApps
-            if (atajosDisponibles(actual) && code !in presionadas && id == doble.first.id) when (code) {
-                inicio -> Diptico.abrirMenu()
-                KeyEvent.KEYCODE_BUTTON_THUMBL -> Diptico.abrirBuscar()
-                KeyEvent.KEYCODE_BUTTON_THUMBR -> if (actual.enSistemas) Diptico.siguienteVistaCarpetas() else Diptico.siguienteVistaColeccion()
-            }
-        }
-        toquesPendientes[code] = ToquePendiente(ev.eventTime, tarea)
-        atajosHandler.postDelayed(tarea, VENTANA_DOBLE)
-        return true
-    }
 
     private fun esA(code: Int) = code == KeyEvent.KEYCODE_BUTTON_A || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
     private fun esB(code: Int) = code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE
@@ -214,7 +150,7 @@ object Teclas {
             return true
         }
         // Colección viva: R3 gira la caja (y abajo el carrete), Select cambia la vista; en las carpetas X opciones, Y seguir o ícono.
-        if (cl.nikalbazu.diptico.ui.coleccionVivaActiva(e) && !modalVisible(e) && KeyEvent.KEYCODE_BUTTON_START !in presionadas &&
+        if (cl.nikalbazu.diptico.ui.coleccionVivaActiva(e) && !modalVisible(e) &&
             e.extra.perfilEn < 0 && e.extra.anioEn < 0 && e.extra.amigosEn < 0 && e.novedades < 0 && e.inicio != "widgets") {
             val j = e.seleccionado
             if (e.extra.cajaGirada && !e.enSistemas) {
@@ -335,27 +271,8 @@ object Teclas {
             }
             return true
         }
-        val start = KeyEvent.KEYCODE_BUTTON_START
-        if (abajo && ev.repeatCount == 0 && start in presionadas && !startLargo && atajosDisponibles(e)
-            && e.botonesExtra.any { it.conStart && it.tecla == code && code != start && it.accion != "nada" }) {
-            cancelarToque(start)
-            consumidas += start
-            consumidas += code
-            Diptico.botonExtra(code, conStart = true)
-            return true
-        }
-
-        // Start + A en el inicio: abre (o cierra) tu perfil.
-        if (abajo && ev.repeatCount == 0 && esA(code) && start in presionadas && e.configurado && !modalVisible(e) && !e.intro) {
-            cancelarToque(start)
-            consumidas += start
-            consumidas += code
-            if (e.extra.perfilEn >= 0) Diptico.cerrarPerfil() else Diptico.abrirPerfil()
-            return true
-        }
-
         // Botones extra (L4, R4…): su acción, fuera de los juegos y del teclado.
-        if (!modalVisible(e) && e.botonesExtra.any { !it.conStart && it.tecla == code && it.tecla != 0 && it.accion != "nada" }) {
+        if (!modalVisible(e) && e.botonesExtra.any { it.tecla == code && it.tecla != 0 && it.accion != "nada" }) {
             if (arriba) Diptico.botonExtra(code)
             return true
         }
@@ -388,12 +305,12 @@ object Teclas {
                     "personalizar", "editar" -> code == KeyEvent.KEYCODE_BUTTON_X
                     "vistaCarpetas", "vistaJuegos" -> code == KeyEvent.KEYCODE_BUTTON_SELECT
                     "abrirConsola", "dippo" -> esA(code)
-                    "apps" -> (code == KeyEvent.KEYCODE_BUTTON_THUMBR && KeyEvent.KEYCODE_BUTTON_START in presionadas) || esA(code)
+                    "apps" -> esA(code)
                     "buscar" -> code == KeyEvent.KEYCODE_BUTTON_THUMBL || code == KeyEvent.KEYCODE_BUTTON_Y
                     "opcionesJuego", "galeria" -> code == KeyEvent.KEYCODE_BUTTON_Y
                     "volver" -> esB(code) || code == KeyEvent.KEYCODE_BACK
                     "ajustes" -> code == KeyEvent.KEYCODE_BUTTON_START
-                    "perfil" -> esA(code) && KeyEvent.KEYCODE_BUTTON_START in presionadas
+                    "perfil" -> esA(code)
                     else -> false
                 }
                 val cumplible = !RecorridoVivo.puedeSeguir(k)
@@ -403,11 +320,6 @@ object Teclas {
                     return true
                 }
                 if (abajo && ev.repeatCount == 0 && pide && cumplible) {
-                    if (id == "perfil" || (id == "apps" && code == KeyEvent.KEYCODE_BUTTON_THUMBR)) {
-                        cancelarToque(KeyEvent.KEYCODE_BUTTON_START)
-                        consumidas += KeyEvent.KEYCODE_BUTTON_START
-                        consumidas += code
-                    }
                     RecorridoVivo.probar(k, if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_L2) -1 else 1)
                 } else if (arriba && !pide && esA(code)) {
                     // A sigue solo cuando el paso ya está hecho; si no, DIPPO recuerda qué falta.
@@ -440,7 +352,6 @@ object Teclas {
             if (arriba && (esA(code) || esB(code))) Diptico.cerrarOpcionesApp()
             return true
         }
-        if (atajo(ev, e)) return true
 
         // Bienvenida al encender: A sigue jugando, cualquier otro botón la cierra.
         if (e.bienvenida > 0L && !e.bienvenidaBreve && e.sesion == null) {

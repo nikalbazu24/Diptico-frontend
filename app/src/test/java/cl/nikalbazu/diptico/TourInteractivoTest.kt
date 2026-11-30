@@ -322,13 +322,11 @@ class TourInteractivoTest {
         assertEquals(consola, Diptico.estado.value.consolaSel)
     }
 
-    @Test fun startMasAEnPasoPerfilNoAbreEditorAlSoltar() {
+    @Test fun aSolaEnPasoPerfilAbreElPerfilSinEditor() {
         val k = RecorridoVivo.indiceDe("perfil")
         Diptico.fijarParaPrueba(Diptico.estado.value.copy(inicio = "widgets", novedades = k, recorrido = true))
-        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_START, 0))
         Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_A, 0))
         Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_A, 0))
-        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_START, 0))
         assertTrue("Debe abrir el perfil", Diptico.estado.value.extra.perfilEn >= 0)
         assertEquals("Al soltar A no debe disparar el editor de perfil", null, Diptico.estado.value.extra.edicionPerfil)
     }

@@ -681,10 +681,10 @@ object Novedades {
         Pagina("De vuelta a tus widgets", "Desliza hacia el lado (o pulsa L2) para volver a tus widgets. Puedes seguir deslizando sin fin.", Icono.APPS, 0xFF3BA8FF, "Deslizar · L2"),
         Pagina("Galería de widgets", "Pulsa Y para abrir la galería: reloj, clima, música, tus juegos y más.", Icono.APPS, 0xFFFF9B54, "Y"),
         Pagina("Arma tu espacio", "Pulsa X para editar: mueve los widgets, cambia su tamaño, agrega páginas y elige el fondo.", Icono.EDITAR, 0xFF2EC4A6, "X"),
-        Pagina("Tus aplicaciones", "Pulsa Start + R3 (o el botón Apps) para abrir todas tus aplicaciones. Las favoritas se fijan en el dock.", Icono.APPS, 0xFFFF9B54, "Start + R3"),
+        Pagina("Tus aplicaciones", "Toca el botón Apps (o pulsa A) para abrir todas tus aplicaciones. Las favoritas se fijan en el dock.", Icono.APPS, 0xFFFF9B54, "Apps"),
         Pagina("Busca tus juegos", "Pulsa L3 para buscar cualquier juego de tu colección al instante.", Icono.BUSCAR, 0xFF3BA8FF, "L3"),
         Pagina("Ajustes", "Pulsa Start para abrir los ajustes: temas, pantallas, controles, emuladores y más.", Icono.AJUSTES, 0xFF6B4EFF, "Start"),
-        Pagina("Tu perfil", "Mantén Start y pulsa A para abrir tu perfil, con tus horas de juego y tus logros.", Icono.MANDO, 0xFF2EC4A6, "Start + A"),
+        Pagina("Tu perfil", "Toca tu foto (o pulsa A) para abrir tu perfil, con tus horas de juego y tus logros.", Icono.MANDO, 0xFF2EC4A6, "A"),
         Pagina("¡Díptico es tuyo!", "Ya sabes moverte. Puedes repetir este recorrido cuando quieras desde Ajustes. ¡A jugar!", Icono.BISA, 0xFFFF7A59, "A"),
     )
 
