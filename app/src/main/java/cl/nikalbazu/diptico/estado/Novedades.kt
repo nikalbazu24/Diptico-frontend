@@ -631,7 +631,7 @@ object Novedades {
         Version(ID, NOMBRE, listOf(
             Pagina("Un solo Díptico", "Colección viva es ahora el único diseño: se fueron el diseño viejo, Liquid Glass y la vitrina antigua. Con una ventana abierta, la pantalla de arriba ya no salta a otro estilo.", Icono.ESTRELLA, 0xFF6B4EFF, "Inicio"),
             Pagina("Más rápido y liviano", "Tu biblioteca vive en su propio archivo (antes se cargaba entera con cada ajuste) y las descargas ya no redibujan las pantallas a cada rato. Díptico usa Android 15 y Compose al día.", Icono.CHISPA, 0xFF2EC4A6, "Fluidez"),
-            Pagina("Ajustes que sí hacen algo", "Quitamos más de diez opciones que ya no tenían efecto. Nueva «Guía de botones» en Ajustes › Controles y el recorrido se salta manteniendo B.", Icono.AJUSTES, 0xFFFF7A59, "Start"),
+            Pagina("Ajustes que sí hacen algo", "Ajustes parte en «Lo esencial» y quitamos más de diez opciones sin efecto. Se acabaron las combinaciones: cada botón hace una sola cosa (mira la «Guía de botones» en Ajustes › Controles).", Icono.AJUSTES, 0xFFFF7A59, "Start"),
             Pagina("Tus cuentas, cifradas", "Las claves de RetroAchievements, la IA, Discord y las fuentes de imágenes quedan cifradas con una llave de tu equipo.", Icono.MUNDO, 0xFF00C3E3, "Cuentas"),
         )),
     )

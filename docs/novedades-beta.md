@@ -7,13 +7,15 @@
 - **Mejorado · Al día:** Android 15 (SDK 35), Compose 1.8 y AGP 8.7: interfaz más fluida y lista para equipos nuevos.
 - **Agregado · Guía de botones:** Ajustes › Controles › «Guía de botones» muestra todo lo que hace el mando.
 - **Agregado · Saltar el recorrido con el mando:** mantener B un segundo (el botón «Saltar» sigue para el dedo).
+- **Quitado · Combinaciones de botones:** se acabaron Start + R3, Start + L3, Start + A, los dobles toques y los botones extra «con Start». Cada botón hace una sola cosa: Start abre Ajustes (mantenerlo, el centro de control), L3 busca y R3 cambia la vista; tus apps y tu perfil se abren con sus botones en pantalla. Bonus: L3, R3 y Start responden al instante (antes esperaban un tercio de segundo por si venía un doble toque).
+- **Agregado · «Lo esencial» en Ajustes:** es la primera sección y junta lo de todos los días (tema, modo, letra, pantallas, música, buscar juegos, guía de botones, idioma y DIPPO). Las ocho secciones completas siguen debajo.
+- **Mejorado · Reportes más útiles:** 52 errores que Díptico se tragaba en silencio ahora quedan anotados (uno igual como mucho por minuto) y viajan en el próximo reporte a tu Drive.
 - **Agregado · Android TV:** Díptico aparece en el inicio de la tele (con su banner). En teléfonos (APK -movil) se usa siempre acostado.
 - **Agregado · Cuentas cifradas:** las claves de RetroAchievements, IA, Discord y raspadores se guardan cifradas con el Keystore del equipo (las viejas se cifran solas).
-- **Corregido · Start + R3:** en la colección, R3 giraba la caja aunque tuvieras Start apretado y el atajo de apps no llegaba nunca.
 - **Corregido · Carpetas abajo:** la carpeta elegida ya no queda cortada ni tapada por los botones flotantes.
 - **Corregido · Repetidos:** DIPPO ya no repite «Ibas en…» cuando el próximo paso está al lado; en Tu espacio, si hay un reloj grande, la hora no se repite arriba.
 - **Traducido:** 230 textos más (Ajustes, avisos y botones) en inglés, portugués, chino y japonés.
-- **Qué probar en la consola:** abrir Díptico (la biblioteca debe aparecer igual que antes); moverse por carpetas hasta la última fila; Start + R3 en la colección; Ajustes › Controles › Guía de botones; abrir una búsqueda o la ficha y mirar que arriba no cambie el estilo; mantener B en el recorrido («Volver a configurar»); si usas RetroAchievements o la IA, comprobar que sigue conectada.
+- **Qué probar en la consola:** abrir Díptico (la biblioteca debe aparecer igual que antes); moverse por carpetas hasta la última fila; L3, R3 y Start (ahora responden al instante); abrir Ajustes (parte en «Lo esencial»); Ajustes › Controles › Guía de botones; abrir una búsqueda o la ficha y mirar que arriba no cambie el estilo; mantener B en el recorrido («Volver a configurar»); si usas RetroAchievements o la IA, comprobar que sigue conectada.
 
 ---
 
