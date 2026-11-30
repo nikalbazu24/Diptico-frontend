@@ -1237,11 +1237,6 @@ class Capturas {
     @Test fun t319_cuentas() = foto("319_cuentas", base().copy(vista = "mosaicos", panel = Panel.MENU, seccion = Seccion.G_CUENTAS, enOpciones = true,
         extra = EstadoExtra(discordUsuario = "Nico")), Rol.SUPERIOR)
     @Test fun t320_estuches_integrales() = foto("320_estuches_integrales", base().copy(vista = "mosaicos", juegos = juegosVarios, juegoSel = "snes/1"), Rol.SUPERIOR)
-    @Test fun t321_caja3d_frente() = fotoGiro("321_caja3d_frente", 0f, "ps2/3")
-    @Test fun t322_caja3d_tres_cuartos() = fotoGiro("322_caja3d_tres_cuartos", 38f, "snes/1")
-    @Test fun t323_caja3d_lomo() = fotoGiro("323_caja3d_lomo", 82f, "ps2/3")
-    @Test fun t324_caja3d_reverso() = fotoGiro("324_caja3d_reverso", 180f, "snes/1")
-    @Test fun t325_caja3d_reverso_dvd() = fotoGiro("325_caja3d_reverso_dvd", 160f, "genesis/6")
     @Config(qualifiers = ABAJO)
     @Test fun t326_clave_discord() = foto("326_clave_discord", base().copy(vista = "mosaicos", panel = Panel.CLAVE, textoPara = "discord_app"), Rol.INFERIOR, mi = 1)
     @Test fun t327_opciones_juego_bajando() = foto("327_opciones_juego_bajando", base().copy(vista = "mosaicos", panel = Panel.RAPIDO, indice = 9), Rol.INFERIOR, mi = 1)

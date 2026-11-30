@@ -156,8 +156,18 @@ class Almacen(ctx: Context) {
         set(v) = p.edit().putString("android", v?.joinToString("\n")).apply()
 
     /** Texto guardado con un nombre (temas propios, widgets, íconos...), en JSON. */
-    fun texto(clave: String, defecto: String = ""): String = preferencias(clave).getString(clave, defecto) ?: defecto
-    fun guardarTexto(clave: String, valor: String) = preferencias(clave).edit().putString(clave, valor).apply()
+    fun texto(clave: String, defecto: String = ""): String {
+        val v = preferencias(clave).getString(clave, null) ?: return defecto
+        if (!esCredencial(clave)) return v
+        // Las claves se guardan cifradas con una llave del equipo (Android Keystore). Las viejas, sin cifrar, se cifran al leerlas.
+        val claro = Cifrado.descifrar(v) ?: return defecto
+        if (!Cifrado.estaCifrado(v)) Cifrado.cifrar(claro)?.let { credenciales.edit().putString(clave, it).apply() }
+        return claro
+    }
+    fun guardarTexto(clave: String, valor: String) {
+        val guardado = if (esCredencial(clave) && valor.isNotEmpty()) Cifrado.cifrar(valor) ?: valor else valor
+        preferencias(clave).edit().putString(clave, guardado).apply()
+    }
     fun bool(clave: String, defecto: Boolean): Boolean = p.getBoolean(clave, defecto)
     fun guardarBool(clave: String, valor: Boolean) = p.edit().putBoolean(clave, valor).apply()
 
