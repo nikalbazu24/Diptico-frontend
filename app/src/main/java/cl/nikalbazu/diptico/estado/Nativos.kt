@@ -138,7 +138,7 @@ object Nativos {
 
     fun equipo(ctx: Context): Equipo {
         val mem = ActivityManager.MemoryInfo()
-        try { ctx.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mem) } catch (_: Exception) {}
+        try { ctx.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mem) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         val chip = if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}".trim() else Build.HARDWARE
         val qualcomm = listOf(chip, Build.HARDWARE, Build.BOARD).any { s ->
             val x = s.lowercase()

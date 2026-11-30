@@ -333,7 +333,7 @@ object Biblioteca {
                 val o = org.json.JSONObject(f.readText())
                 for (k in o.keys()) o.getJSONArray(k).let { a -> m[k] = a.optString(0).ifEmpty { null } to a.optString(1).ifEmpty { null } }
             }
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         m.also { cacheRpg = it }
     }
 
@@ -343,7 +343,7 @@ object Biblioteca {
             val o = org.json.JSONObject()
             for ((k, v) in m) o.put(k, org.json.JSONArray().put(v.first ?: "").put(v.second ?: ""))
             java.io.File(ctx.filesDir, "rpgmaker.json").writeText(o.toString())
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 
     private val CONSOLAS_PORT_NX = setOf("switch2", "switch")

@@ -241,7 +241,7 @@ fun Diptico.archivoElegido(uri: Uri) {
     }
     imagenVisual?.let { (id, tipo) ->
         imagenVisual = null
-        try { app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
+        try { app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         val v = estado.value.experiencia
         val c = v.colecciones[id] ?: PresentacionColeccion()
         val nuevo = when (tipo) { "musica" -> c.copy(musica = uri.toString()); "logo" -> c.copy(logo = uri.toString()); else -> c.copy(fondo = uri.toString()) }

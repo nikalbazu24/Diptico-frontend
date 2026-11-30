@@ -34,7 +34,7 @@ object Cartel {
     private fun poner(app: Context, displayId: Int, etiqueta: String, titulo: String, detalle: String) {
         quitar()
         if (!Settings.canDrawOverlays(app)) {
-            try { Toast.makeText(app, "▶ $etiqueta: $titulo", Toast.LENGTH_LONG).show() } catch (_: Exception) {}
+            try { Toast.makeText(app, "▶ $etiqueta: $titulo", Toast.LENGTH_LONG).show() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             return
         }
         try {
@@ -126,7 +126,7 @@ object Cartel {
     private fun ponerGrande(app: Context, displayId: Int, titulo: String, detalle: String, paso: String, portada: android.graphics.Bitmap?) {
         quitar()
         if (!Settings.canDrawOverlays(app)) {
-            try { Toast.makeText(app, "▶ ${Idioma.t("Sigues jugando")}: $titulo", Toast.LENGTH_LONG).show() } catch (_: Exception) {}
+            try { Toast.makeText(app, "▶ ${Idioma.t("Sigues jugando")}: $titulo", Toast.LENGTH_LONG).show() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             return
         }
         try {
@@ -213,6 +213,6 @@ object Cartel {
         manejador.removeCallbacksAndMessages(null)
         val (wm, v) = actual ?: return
         actual = null
-        try { wm.removeView(v) } catch (_: Exception) {}
+        try { wm.removeView(v) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 }

@@ -167,7 +167,7 @@ abstract class BaseActivity : ComponentActivity() {
             try { dictado.launch(i); true } catch (_: Exception) { false }
         }
         Diptico.pedirMicrofono = {
-            try { requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 53) } catch (_: Exception) {}
+            try { requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 53) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         }
         Diptico.pedirSerInicio = {
             val pedido = cl.nikalbazu.diptico.estado.Inicio.pedido(this)

@@ -122,7 +122,7 @@ internal fun Diptico.elegirDondeRespaldar() {
 fun Diptico.respaldoCreado(uri: Uri) {
     try {
         app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-    } catch (_: Exception) {}
+    } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     val nombre = try {
         app.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
     } catch (_: Exception) { null } ?: "tu respaldo"
@@ -186,7 +186,7 @@ internal fun Diptico.reiniciarDiptico() {
             val pi = android.app.PendingIntent.getActivity(app, 7771, i, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_CANCEL_CURRENT)
             (app.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager).set(android.app.AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + 700, pi)
         }
-    } catch (_: Exception) {}
+    } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     android.os.Process.killProcess(android.os.Process.myPid())
 }
 

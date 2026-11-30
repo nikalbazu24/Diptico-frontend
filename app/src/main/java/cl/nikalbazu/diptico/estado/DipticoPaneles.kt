@@ -71,7 +71,7 @@ fun Diptico.abrirMenu(seccion: Seccion? = null) {
     if (estado.value.panel != Panel.MENU) Sonidos.abrir()
     actualizar {
         it.copy(
-            panel = Panel.MENU, seccion = seccion ?: it.seccion.takeIf { s -> esGrupoAjustes(s) } ?: Seccion.G_ESTILO,
+            panel = Panel.MENU, seccion = seccion ?: it.seccion.takeIf { s -> esGrupoAjustes(s) || s == Seccion.ESENCIAL } ?: Seccion.ESENCIAL,
             enOpciones = seccion != null, indice = 0,
         )
     }

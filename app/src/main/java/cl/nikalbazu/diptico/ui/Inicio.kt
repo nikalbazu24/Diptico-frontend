@@ -1272,11 +1272,11 @@ internal fun WidgetVideo(w: cl.nikalbazu.diptico.estado.Widget, activo: Boolean)
     val reproductor = remember(uri) { android.media.MediaPlayer() }
     var listo by remember(uri) { mutableStateOf(false) }
     androidx.compose.runtime.DisposableEffect(uri) {
-        onDispose { try { reproductor.release() } catch (_: Exception) {} }
+        onDispose { try { reproductor.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
     }
     LaunchedEffect(activo, listo) {
         if (!listo) return@LaunchedEffect
-        try { if (activo) reproductor.start() else reproductor.pause() } catch (_: Exception) {}
+        try { if (activo) reproductor.start() else reproductor.pause() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
     Box(Modifier.fillMaxSize().clip(forma).combinedClickable(onClick = { Diptico.abrirWidgetTipo(w.tipo) }, onLongClick = alMantenerWidget())) {
         androidx.compose.ui.viewinterop.AndroidView(
@@ -1304,10 +1304,10 @@ internal fun WidgetVideo(w: cl.nikalbazu.diptico.estado.Widget, activo: Boolean)
                                     if (activo) mp.start()
                                 }
                                 reproductor.prepareAsync()
-                            } catch (_: Exception) {}
+                            } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
                         }
                         override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, ancho: Int, alto: Int) {}
-                        override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { try { reproductor.pause() } catch (_: Exception) {}; return true }
+                        override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { try { reproductor.pause() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }; return true }
                         override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {}
                     }
                 }

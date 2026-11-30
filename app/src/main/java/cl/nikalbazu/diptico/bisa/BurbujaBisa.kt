@@ -43,16 +43,16 @@ class BurbujaBisa : Service(), LifecycleOwner, SavedStateRegistryOwner {
         fun acompanar(ctx: Context, titulo: String, atascado: Boolean, flotante: Boolean) {
             val i = Intent(ctx, BurbujaBisa::class.java).setAction("acompanar")
                 .putExtra("titulo", titulo).putExtra("atascado", atascado).putExtra("flotante", flotante)
-            try { ctx.startForegroundService(i) } catch (_: Exception) {}
+            try { ctx.startForegroundService(i) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         }
 
         /** Abre la ventanita de ayuda encima del juego. */
         fun abrir(ctx: Context) {
-            try { ctx.startService(Intent(ctx, BurbujaBisa::class.java).setAction("abrir")) } catch (_: Exception) {}
+            try { ctx.startService(Intent(ctx, BurbujaBisa::class.java).setAction("abrir")) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         }
 
         fun detener(ctx: Context) {
-            try { ctx.stopService(Intent(ctx, BurbujaBisa::class.java)) } catch (_: Exception) {}
+            try { ctx.stopService(Intent(ctx, BurbujaBisa::class.java)) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             ctx.getSystemService(NotificationManager::class.java)?.cancel(ID_AYUDA)
         }
 
@@ -64,7 +64,7 @@ class BurbujaBisa : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${ctx.packageName}"))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
-            } catch (_: Exception) {}
+            } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         }
 
         private fun canales(ctx: Context) {
@@ -125,7 +125,7 @@ class BurbujaBisa : Service(), LifecycleOwner, SavedStateRegistryOwner {
                         .setContentIntent(alTocar(this))
                         .setAutoCancel(true)
                         .build()
-                    try { getSystemService(NotificationManager::class.java)?.notify(ID_AYUDA, aviso) } catch (_: Exception) {}
+                    try { getSystemService(NotificationManager::class.java)?.notify(ID_AYUDA, aviso) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
                     if (flotante && puedeFlotar(this)) mostrar(expandida = false, alerta = true)
                 }
             }
@@ -158,7 +158,7 @@ class BurbujaBisa : Service(), LifecycleOwner, SavedStateRegistryOwner {
                 VentanaBisa(
                     mover = { dx, dy ->
                         p.x += dx.toInt(); p.y += dy.toInt()
-                        try { wm.updateViewLayout(v, p) } catch (_: Exception) {}
+                        try { wm.updateViewLayout(v, p) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
                     },
                     cerrar = { quitar() },
                 )
@@ -171,7 +171,7 @@ class BurbujaBisa : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     private fun quitar() {
         val v = vista ?: return
-        try { getSystemService(WindowManager::class.java)?.removeView(v) } catch (_: Exception) {}
+        try { getSystemService(WindowManager::class.java)?.removeView(v) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         vista = null
         ciclo.currentState = Lifecycle.State.CREATED
     }

@@ -34,7 +34,7 @@ class AyudaActivity : Activity() {
                         Intent(this, destino).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
                         ActivityOptions.makeBasic().setLaunchDisplayId(libre).toBundle(),
                     )
-                } catch (_: Exception) {}
+                } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             }
             BurbujaBisa.puedeFlotar(this) -> BurbujaBisa.abrir(this)
             else -> {

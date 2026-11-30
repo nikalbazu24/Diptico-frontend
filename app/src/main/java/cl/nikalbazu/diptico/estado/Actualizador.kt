@@ -164,7 +164,7 @@ object Actualizador {
             ctx.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 
     /** Le entrega el APK a Android para instalarlo encima. Android muestra su propia ventana para confirmar. */
@@ -255,7 +255,7 @@ class ReceptorInstalacion : BroadcastReceiver() {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val confirmar = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java) else intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                confirmar?.let { try { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+                confirmar?.let { try { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
             }
             PackageInstaller.STATUS_SUCCESS -> intent.getStringExtra("paquete")?.takeIf { it != ctx.packageName }?.let { runCatching { Diptico.emuladorInstalado(it) } }
             else -> {

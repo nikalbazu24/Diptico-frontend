@@ -61,7 +61,7 @@ class Almacen(ctx: Context) {
         val leido = try { String(archivoGrande(clave).readFully()) } catch (_: java.io.FileNotFoundException) { null } catch (_: Exception) { null }
         val valor = leido ?: p.getString(clave, null)?.also { viejo ->
             // Pasa lo que estaba en los ajustes a su archivo (una vez) y lo saca de los ajustes.
-            try { escribirGrande(clave, viejo); p.edit().remove(clave).apply() } catch (_: Exception) {}
+            try { escribirGrande(clave, viejo); p.edit().remove(clave).apply() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         } ?: defecto
         grandes[clave] = valor
         return valor
@@ -72,7 +72,7 @@ class Almacen(ctx: Context) {
         grandes[clave] = valor
         escritor.execute {
             // Si mientras tanto llegó otra versión, se escribe solo la última.
-            if (grandes[clave] === valor) try { escribirGrande(clave, valor) } catch (_: Exception) {}
+            if (grandes[clave] === valor) try { escribirGrande(clave, valor) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         }
     }
 

@@ -543,7 +543,7 @@ private fun CampoTexto(valor: String, ejemplo: String, alListo: () -> Unit, nume
     val foco = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         delay(150)
-        try { foco.requestFocus() } catch (_: Exception) {}
+        try { foco.requestFocus() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
     BasicTextField(
         value = valor,

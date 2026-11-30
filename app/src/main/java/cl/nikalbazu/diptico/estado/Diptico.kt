@@ -1421,7 +1421,7 @@ object Diptico {
                 delay(600)
                 if (hayAlgoEncima()) continue
                 val sig = enFila.poll() ?: continue
-                try { sig.second() } catch (_: Exception) {}
+                try { sig.second() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             }
         }
     }

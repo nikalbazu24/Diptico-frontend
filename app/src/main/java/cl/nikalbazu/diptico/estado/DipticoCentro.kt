@@ -211,7 +211,7 @@ fun Diptico.alternarNoMolestar() {
     if (!Turbo.puedeNoMolestar(app)) { Turbo.pedirNoMolestar(app); avisar("Activa Díptico en la lista y vuelve"); return }
     val nm = app.getSystemService(android.app.NotificationManager::class.java) ?: return
     val activar = !noMolestarActivo()
-    try { nm.setInterruptionFilter(if (activar) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY else android.app.NotificationManager.INTERRUPTION_FILTER_ALL) } catch (_: Exception) {}
+    try { nm.setInterruptionFilter(if (activar) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY else android.app.NotificationManager.INTERRUPTION_FILTER_ALL) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     avisar(if (activar) "No molestar: encendido" else "No molestar: apagado")
     actualizar { it.copy(centroVersion = it.centroVersion + 1) }
 }

@@ -56,7 +56,7 @@ object Notas {
             grabandoClave = clave
             true
         } catch (_: Exception) {
-            try { r?.release() } catch (_: Exception) {}
+            try { r?.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             tmp.delete()
             grabadora = null
             grabandoClave = null
@@ -71,7 +71,7 @@ object Notas {
         grabadora = null
         grabandoClave = null
         val ok = try { r.stop(); true } catch (_: Exception) { false }
-        try { r.release() } catch (_: Exception) {}
+        try { r.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         val tmp = File(archivo(ctx, clave).path + ".tmp")
         if (!ok || !tmp.exists() || tmp.length() == 0L) { tmp.delete(); return false }
         val destino = archivo(ctx, clave)
@@ -83,8 +83,8 @@ object Notas {
         val r = grabadora ?: return
         grabadora = null
         grabandoClave = null
-        try { r.stop() } catch (_: Exception) {}
-        try { r.release() } catch (_: Exception) {}
+        try { r.stop() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
+        try { r.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 
     fun reproducir(ctx: Context, clave: String) {
@@ -107,7 +107,7 @@ object Notas {
             reproductor = m
             _sonando.value = clave
         } catch (_: Exception) {
-            if (reproductor == null) try { m?.release() } catch (_: Exception) {}
+            if (reproductor == null) try { m?.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             detenerReproduccion()
         }
     }
@@ -118,7 +118,7 @@ object Notas {
     fun detenerReproduccion() {
         focoNota?.let { focoAm?.abandonAudioFocusRequest(it) }
         focoNota = null
-        reproductor?.let { try { it.stop() } catch (_: Exception) {}; try { it.release() } catch (_: Exception) {} }
+        reproductor?.let { try { it.stop() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }; try { it.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
         reproductor = null
         _sonando.value = null
     }

@@ -56,7 +56,8 @@ fun Diptico.esGrupoAjustes(s: Seccion) = s in GRUPOS_AJUSTES
 
 /** El menú ahora muestra solo las seis secciones nuevas; las de antes siguen abriéndose por dentro y con Buscar. */
 @Suppress("UNUSED_PARAMETER")
-fun Diptico.seccionesMenu(simple: Boolean = estado.value.menuSimple): List<Seccion> = GRUPOS_AJUSTES.keys.toList()
+/** «Lo esencial» va primero (lo de todos los días, en una sola lista); después las ocho secciones completas. */
+fun Diptico.seccionesMenu(simple: Boolean = estado.value.menuSimple): List<Seccion> = listOf(Seccion.ESENCIAL) + GRUPOS_AJUSTES.keys.toList()
 
 /** L1/R1 y la cruceta en la columna de secciones: la anterior o la siguiente de las que se ven. */
 fun Diptico.saltarSeccion(delta: Int, envolver: Boolean) {
@@ -236,12 +237,11 @@ internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
         return listOf(Opcion("Quitar la búsqueda", "\"${e.buscarAjuste}\" · ${res.size}", Icono.CERRAR) { actualizar { it.copy(buscarAjuste = "", indice = 0) } }) + res
     }
     val elegidos = listOf(
-        "Tienda de temas", "Modo", "Tamaño de letra", "Modo de pantallas", "Intercambiar pantallas", "Teclado", "Música de fondo",
-        "Sonidos al moverte", "Fechas especiales", "Efecto de los botones", "Fluidez", "DIPPO mientras juegas",
+        "Tienda de temas", "Modo", "Tamaño de letra", "Escala de la interfaz", "Modo de pantallas", "Intercambiar pantallas",
+        "Música de fondo", "Sonidos al moverte", "Volver a buscar juegos", "Guía de botones",
     )
     val lista = mutableListOf(
         Opcion("Buscar un ajuste", "Y", Icono.BUSCAR, "Escribe una palabra (música, tema, teclado…) y te muestro dónde está, aunque esté en una sección avanzada.") { abrirTexto("buscar_ajuste") },
-        opcionMenuSimple(e),
         Opcion("Idioma", (Idioma.IDIOMAS.firstOrNull { it.first == e.idioma }?.second ?: e.idioma), Icono.IDIOMA) { abrirMenu(Seccion.IDIOMA) },
         Opcion("Acomodar el inicio", icono = Icono.EDITAR, ayuda = "Mueve, agranda y cambia el estilo de tus widgets. También manteniendo apretado el inicio.") { cerrarPanel(); editarWidgets() },
         Opcion("Hablar con DIPPO", icono = Icono.BISA) { abrirAsistente() },
