@@ -37,11 +37,14 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Estado: `estado/Diptico.kt` (objeto `Diptico`, `StateFlow<Estado>`). `Estado` llegó al límite de 255 datos de Java:
   lo nuevo va en `EstadoExtra` (`e.extra.x`). Las funciones nuevas van como extensiones `fun Diptico.x()` en archivos
   `estado/Diptico*.kt` (fuera de `estado` hay que importar `cl.nikalbazu.diptico.estado.*`). No hacer crecer `Diptico.kt`.
-- Mando: `estado/Teclas.kt` (todo con mando y con dedo). Ajustes: `Seccion` + `GRUPOS_AJUSTES` (8 secciones con submenús);
-  toda `Opcion` lleva `ayuda`. No dejar opciones que no hagan nada.
+- Mando: `estado/Teclas.kt` (todo con mando y con dedo). **Sin combinaciones de botones** (pedido de Nicolás, 30 nov):
+  cada botón hace una sola cosa; se permite mantener un botón solo (Start = centro de control, Select = intercambiar, B = saltar recorrido).
+- Ajustes: «Lo esencial» primero (`seccionesMenu`) + `GRUPOS_AJUSTES` (8 secciones con submenús); toda `Opcion` lleva `ayuda`.
+  No dejar opciones que no hagan nada.
 - Almacén (`data/Almacen.kt`): ajustes en SharedPreferences; **biblioteca y medios en archivos** `filesDir/almacen/*.json`
   (se migran solos); claves de cuentas cifradas con Android Keystore (`data/Cifrado.kt`, prefijo `enc1:`).
 - Respaldo: `estado/Respaldo.kt` (lo nuevo que se guarde debe entrar). Imágenes: `ui/Imagenes.kt` (caché propia, reducir siempre).
+- Errores atrapados: `Fallas.anotar(ex)` (queda en el próximo reporte; nunca `catch {}` vacío fuera de audio/retoma/lupa).
 - Fallas: `estado/Fallas.kt` → Apps Script de Nicolás (`REPORTES_URL` en `app/build.gradle.kts`) → carpeta de Drive
   «Díptico · Reportes de fallas». Con API 30+ también arma informe de caídas nativas/ANR (`revisarSalidaAnterior`).
 - Lanzador: `emu/Lanzador.kt` + `assets/sistemas.json` (reglas estilo ES-DE; editado a mano, ojo si se regenera).
