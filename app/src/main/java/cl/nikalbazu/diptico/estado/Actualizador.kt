@@ -139,13 +139,15 @@ object Actualizador {
                 destino.outputStream().use { salida ->
                     val buf = ByteArray(64 * 1024)
                     var leidos = 0L
-                    var ultimo = 0L
+                    var ultimoAviso = 0L
                     while (true) {
                         val n = entrada.read(buf)
                         if (n < 0) break
                         salida.write(buf, 0, n)
                         leidos += n
-                        if (total > 0 && leidos - ultimo > 256 * 1024) { ultimo = leidos; avance((leidos.toFloat() / total).coerceIn(0f, 1f)) }
+                        // El avance se avisa como mucho 5 veces por segundo: cada aviso redibuja la pantalla.
+                        val ahora = android.os.SystemClock.uptimeMillis()
+                        if (total > 0 && ahora - ultimoAviso >= 200L) { ultimoAviso = ahora; avance((leidos.toFloat() / total).coerceIn(0f, 1f)) }
                     }
                 }
             }

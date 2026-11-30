@@ -3285,7 +3285,16 @@ object Diptico {
     internal val trabajosMapa = LinkedHashMap<String, Trabajo>()
 
     /** Anuncia (o actualiza) algo que se hace de fondo. Aparece arriba en la pantalla principal. */
+    private val ultimoAvance = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     fun trabajo(id: String, texto: String, avance: Float? = null) {
+        // Las descargas avisan su avance muchas veces por segundo: cada aviso redibujaba las dos pantallas.
+        // Ahora el avance se muestra como mucho 4 veces por segundo (el comienzo, el final y los cambios de texto, siempre).
+        val previo = trabajosMapa[id]
+        val ahora = android.os.SystemClock.uptimeMillis()
+        if (previo != null && previo.texto == texto && avance != null && avance < 1f &&
+            ahora - (ultimoAvance[id] ?: 0L) < 250L) { trabajosMapa[id] = Trabajo(id, texto, avance); return }
+        ultimoAvance[id] = ahora
         trabajosMapa[id] = Trabajo(id, texto, avance)
         actualizar { it.copy(trabajos = trabajosMapa.values.toList()) }
     }
