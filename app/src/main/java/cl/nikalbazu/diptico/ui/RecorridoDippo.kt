@@ -391,7 +391,7 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                         .padding(horizontal = esc.d(16), vertical = esc.d(12)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        TB("Saltar", 20f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold)
+                        TB("Saltar · mantén B", 20f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold, lineas = 1)
                     }
                 }
             }

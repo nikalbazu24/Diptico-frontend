@@ -397,6 +397,11 @@ object Teclas {
                     else -> false
                 }
                 val cumplible = !RecorridoVivo.puedeSeguir(k)
+                // Mantener B (un segundo) salta el recorrido entero: se puede repetir desde Ajustes.
+                if (id != "volver" && (esB(code) || code == KeyEvent.KEYCODE_BACK) && ev.repeatCount >= 15) {
+                    Diptico.cerrarNovedades()
+                    return true
+                }
                 if (abajo && ev.repeatCount == 0 && pide && cumplible) {
                     if (id == "perfil" || (id == "apps" && code == KeyEvent.KEYCODE_BUTTON_THUMBR)) {
                         cancelarToque(KeyEvent.KEYCODE_BUTTON_START)

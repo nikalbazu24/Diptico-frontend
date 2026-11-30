@@ -34,12 +34,15 @@ internal object Cifrado {
     } catch (_: Exception) { null }
 
     /** El texto cifrado con el prefijo «enc1:», o null si no se pudo. */
-    fun cifrar(claro: String): String? = try {
-        val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.ENCRYPT_MODE, llave() ?: return null)
-        val datos = c.iv + c.doFinal(claro.toByteArray(Charsets.UTF_8))
-        PREFIJO + Base64.encodeToString(datos, Base64.NO_WRAP)
-    } catch (_: Exception) { null }
+    fun cifrar(claro: String): String? {
+        val k = llave() ?: return null
+        return try {
+            val c = Cipher.getInstance("AES/GCM/NoPadding")
+            c.init(Cipher.ENCRYPT_MODE, k)
+            val datos = c.iv + c.doFinal(claro.toByteArray(Charsets.UTF_8))
+            PREFIJO + Base64.encodeToString(datos, Base64.NO_WRAP)
+        } catch (_: Exception) { null }
+    }
 
     /** El texto en claro: si no está cifrado lo devuelve tal cual; si no se puede descifrar, null. */
     fun descifrar(v: String): String? {
