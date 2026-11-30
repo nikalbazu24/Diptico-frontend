@@ -505,7 +505,15 @@ fun RejillaCarpetasCV(e: Estado, modifier: Modifier, unaPantalla: Boolean) {
     }
     androidx.compose.runtime.SideEffect { Teclas.carrilesCarpetas = columnas }
     val estado = rememberLazyGridState()
-    LaunchedEffect(sel, vista) { estado.animateScrollToItem((sel - columnas).coerceAtLeast(0)) }
+    // Solo se mueve si la carpeta elegida no se ve entera por encima de los botones flotantes de abajo:
+    // así nunca queda cortada ni tapada (antes se iba a la fila de arriba y la elegida quedaba bajo los botones).
+    LaunchedEffect(sel, vista, columnas) {
+        val info = estado.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.index == sel }
+        val limite = info.viewportEndOffset - info.afterContentPadding
+        if (item == null || item.offset.y < 0 || item.offset.y + item.size.height > limite)
+            estado.animateScrollToItem((sel / columnas.coerceAtLeast(1)) * columnas.coerceAtLeast(1))
+    }
     // Pellizcar con dos dedos (vistas Ícono y Grandes): abrir agranda las carpetas (menos por fila), cerrar las achica.
     val columnasAhora = androidx.compose.runtime.rememberUpdatedState(columnas)
     val pellizco = if (vista != "icono" && vista != "grande") Modifier else Modifier.pointerInput(Unit) {

@@ -129,7 +129,7 @@ private fun fraseDippo(e: Estado, j: Juego?): String {
     val d = e.datos[j.clave]
     val dur = e.extra.duraciones[j.clave]
     return when {
-        !d?.paso.isNullOrBlank() -> "Ibas en: ${d!!.paso}"
+        // El próximo paso ya se ve en grande al lado («Tu próximo paso»): DIPPO no lo repite.
         dur?.tiene == true && (d?.tiempo ?: 0L) > 0 -> CuantoDura.teQueda(dur, d!!.tiempo) ?: "¿Seguimos donde quedaste?"
         (d?.tiempo ?: 0L) == 0L -> "Nunca lo has jugado conmigo. ¿Lo probamos?"
         else -> "¿Seguimos donde quedaste?"
