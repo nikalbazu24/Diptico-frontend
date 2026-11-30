@@ -171,8 +171,6 @@ object Integraciones {
         return juegos
     }
 
-    /** La instancia de Biomeria detrás de un juego de Díptico. */
-    fun instanciaDe(clave: String): Instancia? = instancias.firstOrNull { it.clave == clave }
 
     /**
      * El emulador que conviene si nadie eligió uno a mano: los juegos de Pokémon de GB/GBC/GBA/DS con PokeDaisy y los

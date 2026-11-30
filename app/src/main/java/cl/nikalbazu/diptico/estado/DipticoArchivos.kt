@@ -339,3 +339,8 @@ fun Diptico.archivoElegido(uri: Uri) {
         }
     }
 }
+
+internal fun Diptico.accionesCaptura(clave: String, ruta: String) {
+    capturaPara = clave to ruta
+    abrirGaleria("captura_acciones")
+}

@@ -90,7 +90,7 @@ object Teclas {
             if (atajosDisponibles(actual) && code !in presionadas && id == doble.first.id) when (code) {
                 inicio -> Diptico.abrirMenu()
                 KeyEvent.KEYCODE_BUTTON_THUMBL -> Diptico.abrirBuscar()
-                KeyEvent.KEYCODE_BUTTON_THUMBR -> Diptico.abrirGaleria("vistas_juegos")
+                KeyEvent.KEYCODE_BUTTON_THUMBR -> if (actual.enSistemas) Diptico.siguienteVistaCarpetas() else Diptico.siguienteVistaColeccion()
             }
         }
         toquesPendientes[code] = ToquePendiente(ev.eventTime, tarea)
@@ -878,7 +878,7 @@ object Teclas {
                     return true
                 }
                 KeyEvent.KEYCODE_BUTTON_THUMBL -> { if (!hayPanel) Diptico.abrirBuscar(); return true }
-                KeyEvent.KEYCODE_BUTTON_THUMBR -> { if (!hayPanel) Diptico.abrirGaleria("vistas_juegos"); return true }
+                KeyEvent.KEYCODE_BUTTON_THUMBR -> { if (!hayPanel) { if (e.enSistemas) Diptico.siguienteVistaCarpetas() else Diptico.siguienteVistaColeccion() }; return true }
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
                 KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2 -> return true
             }
@@ -924,8 +924,6 @@ object Teclas {
     @Volatile
     var carrilesCarpetas = 3
 
-    @Volatile
-    var columnasMenu = 3
 
     /** Paneles que se recorren en lista o grilla. */
     private fun panelEnGrilla(ev: KeyEvent, e: Estado): Boolean {

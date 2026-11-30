@@ -29,12 +29,12 @@ import java.net.URL
 /** Una versión más nueva de Díptico publicada en GitHub. */
 data class VersionNueva(val numero: Int, val nombre: String, val url: String, val bytes: Long, val notas: String)
 
+    private const val REPO = "Nikalbazu24/diptico-frontend"
 /**
  * Actualizaciones desde la misma app: mira las versiones publicadas en GitHub, avisa cuando hay una nueva,
  * la descarga y le pide a Android que la instale encima (se conservan tus juegos y ajustes).
  */
 object Actualizador {
-    private const val REPO = "Nikalbazu24/diptico-frontend"
     private const val CANAL = "actualizaciones"
     private const val AVISO = 4471
     private const val REVISION = 4472

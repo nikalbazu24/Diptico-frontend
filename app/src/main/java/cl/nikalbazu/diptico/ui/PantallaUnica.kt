@@ -6,8 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import cl.nikalbazu.diptico.estado.Estado
-import cl.nikalbazu.diptico.estado.Panel
+import cl.nikalbazu.diptico.estado.*
 
 /**
  * Modo una pantalla (tele, Odin, teléfono) cuando hay algo abierto encima: el mismo diseño de siempre

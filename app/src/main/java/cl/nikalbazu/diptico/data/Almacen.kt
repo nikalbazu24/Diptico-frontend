@@ -39,6 +39,42 @@ class Almacen(ctx: Context) {
 
     private fun preferencias(clave: String) = if (esCredencial(clave)) credenciales else p
 
+    // ——— Datos grandes (biblioteca y medios) en archivos propios ———
+    // Antes iban dentro del archivo de ajustes: con muchos juegos pesaba varios MB, Android lo cargaba entero al abrir
+    // y lo reescribía completo con cada ajuste que cambiabas. Ahora cada uno es un archivo aparte que se escribe solo
+    // cuando cambia, fuera del hilo de la pantalla.
+    private val carpetaGrandes = java.io.File(ctx.filesDir, "almacen").apply { mkdirs() }
+    private val grandes = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val escritor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "almacen").apply { isDaemon = true } }
+
+    private fun archivoGrande(clave: String) = android.util.AtomicFile(java.io.File(carpetaGrandes, "$clave.json"))
+
+    private fun escribirGrande(clave: String, valor: String) {
+        val f = archivoGrande(clave)
+        val salida = f.startWrite()
+        try { salida.write(valor.toByteArray()); f.finishWrite(salida) } catch (e: Exception) { f.failWrite(salida); throw e }
+    }
+
+    private fun leerGrande(clave: String, defecto: String): String {
+        grandes[clave]?.let { return it }
+        val leido = try { String(archivoGrande(clave).readFully()) } catch (_: java.io.FileNotFoundException) { null } catch (_: Exception) { null }
+        val valor = leido ?: p.getString(clave, null)?.also { viejo ->
+            // Pasa lo que estaba en los ajustes a su archivo (una vez) y lo saca de los ajustes.
+            try { escribirGrande(clave, viejo); p.edit().remove(clave).apply() } catch (_: Exception) {}
+        } ?: defecto
+        grandes[clave] = valor
+        return valor
+    }
+
+    private fun guardarGrande(clave: String, valor: String) {
+        if (grandes[clave] == valor) return
+        grandes[clave] = valor
+        escritor.execute {
+            // Si mientras tanto llegó otra versión, se escribe solo la última.
+            if (grandes[clave] === valor) try { escribirGrande(clave, valor) } catch (_: Exception) {}
+        }
+    }
+
     var carpeta: Uri?
         get() = p.getString("carpeta", null)?.let(Uri::parse)
         set(v) = p.edit().putString("carpeta", v?.toString()).apply()
@@ -151,7 +187,7 @@ class Almacen(ctx: Context) {
     }
 
     fun medios(): Map<String, MediosJuego> {
-        val o = try { JSONObject(p.getString("medios", "{}") ?: "{}") } catch (e: Exception) { JSONObject() }
+        val o = try { JSONObject(leerGrande("medios", "{}")) } catch (e: Exception) { JSONObject() }
         val salida = HashMap<String, MediosJuego>()
         for (k in o.keys()) {
             val d = o.optJSONObject(k) ?: continue
@@ -171,7 +207,7 @@ class Almacen(ctx: Context) {
             d.titulo?.let { j.put("titulo", it) }
             o.put(k, j)
         }
-        p.edit().putString("medios", o.toString()).apply()
+        guardarGrande("medios", o.toString())
     }
 
     fun emuladores(): Map<String, String> {
@@ -248,7 +284,7 @@ class Almacen(ctx: Context) {
     }
 
     fun biblioteca(): List<Juego> {
-        val a = try { JSONArray(p.getString("biblioteca", "[]") ?: "[]") } catch (e: Exception) { JSONArray() }
+        val a = try { JSONArray(leerGrande("biblioteca", "[]")) } catch (e: Exception) { JSONArray() }
         val salida = ArrayList<Juego>(a.length())
         for (i in 0 until a.length()) {
             val o = a.optJSONObject(i) ?: continue
@@ -299,7 +335,7 @@ class Almacen(ctx: Context) {
             if (!j.codigo.isNullOrBlank()) o.put("codigo", j.codigo)
             a.put(o)
         }
-        p.edit().putString("biblioteca", a.toString()).apply()
+        guardarGrande("biblioteca", a.toString())
     }
 }
 

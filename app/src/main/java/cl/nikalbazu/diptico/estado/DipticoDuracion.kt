@@ -415,3 +415,13 @@ fun Diptico.pedirCaras(clave: String, forzar: Boolean = false) {
     }
 }
 
+
+/** Elegir una IA en el selector: si le falta algo (bajarla o la clave), lo pide. */
+fun Diptico.elegirIA(m: String) {
+    val e = estado.value
+    when {
+        m == "local" && !IALocal.listo(app) -> { elegirMotor("local"); descargarIALocal() }
+        m in IA.PROVEEDORES && claveDe(m, e).isBlank() -> { elegirMotor(m); claveVieneDeGaleria = true; abrirTexto(claveTexto(m)) }
+        else -> { elegirMotor(m); avisar("DIPPO ahora usa: ${nombreMotor(m)}") }
+    }
+}

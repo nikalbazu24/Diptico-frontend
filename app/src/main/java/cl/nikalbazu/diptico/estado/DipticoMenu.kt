@@ -427,14 +427,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 actualizar { it.copy(extra = it.extra.copy(dippoSaludo = v)) }
             }
             lista += Opcion(
-                "Trucos y datos escondidos", if (e.extra.dippoDatos) "Sí" else "No", Icono.CHISPA,
-                "De vez en cuando DIPPO te cuenta, en su globito, una función de Díptico que quizás no conocías. Desliza el globito para sacarlo.",
-            ) {
-                val v = !estado.value.extra.dippoDatos
-                almacen.guardarBool("dippoDatos", v)
-                actualizar { it.copy(extra = it.extra.copy(dippoDatos = v)) }
-            }
-            lista += Opcion(
                 "Avisos de DIPPO en la campana", if (e.extra.dippoAvisos) "Sí" else "No", Icono.CAMPANA,
                 "Calor, batería baja y versiones nuevas (de Díptico y de tus emuladores) también quedan guardados en tus notificaciones, arriba, para verlos cuando quieras.",
             ) {
@@ -519,25 +511,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 listOf("apagadas", "suaves", "normales", "intensas"), listOf("Apagadas", "Suaves", "Normales", "Intensas"),
                 e.extra.animaciones, grupo = "Movimiento",
             ) { v -> almacen.guardarTexto("animaciones", v); actualizar { it.copy(extra = it.extra.copy(animaciones = v)) } }
-            lista += opcionLista(
-                "Portada de arriba", Icono.TEMA,
-                "Vitrina de cajas: la caja del juego al centro, con las de al lado asomándose inclinadas. PS5 con caja: el arte del juego de fondo, su logo e información a la izquierda y su caja 3D flotando (abajo quedan los íconos para elegir). Arte del juego: la imagen en grande con su información.",
-                listOf("cajas", "ps5", "arte"), listOf("Vitrina de cajas", "PS5 con caja", "Arte del juego"), e.extra.portada, grupo = "Movimiento",
-            ) { v ->
-                almacen.guardarTexto("portadaArriba", v)
-                actualizar { it.copy(extra = it.extra.copy(portada = v)) }
-                // Con la PS5 arriba, abajo va el selector de íconos (se puede cambiar después en «Vista de juegos»).
-                if (v == "ps5" && estado.value.vista != "iconos") { almacen.guardarTexto("vista", "iconos"); actualizar { it.copy(vista = "iconos") } }
-            }
-            lista += Opcion(
-                "Fondo difuminado con la caja 3D", if (e.extra.fondoDifuminado) "Sí" else "No", Icono.PORTADA,
-                "Aplica un leve desenfoque al arte de fondo cuando arriba se ve la caja 3D, para que la caja destaque. Apágalo si prefieres el arte nítido.",
-                grupo = "Movimiento",
-            ) {
-                val v = !estado.value.extra.fondoDifuminado
-                almacen.guardarBool("fondoDifuminado", v)
-                actualizar { it.copy(extra = it.extra.copy(fondoDifuminado = v)) }
-            }
             lista += Opcion(
                 "Logo de la consola en las cajas", if (e.extra.bandaCaja) "Sí" else "No", Icono.PORTADA,
                 "Una franja arriba del frente con el logo de la consola, como en las cajas de PS2 o Switch. Usa el logo que elijas para la consola (Editar consola › Logo); si no hay, su nombre. Apágalo si tus portadas ya traen la franja.",
@@ -884,7 +857,7 @@ private const val MAX_PRINCIPALES = 6
 
 /** Lo más usado de cada sección de Ajustes, en el orden en que se muestra. */
 private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
-    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Portada de arriba", "Medidor de fluidez"),
+    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Medidor de fluidez"),
     Seccion.G_BIBLIOTECA to listOf("Estilo de las carpetas", "Tono de las carpetas", "Ordenar carpetas", "Carpetas de juegos", "Switch 2 y ports nativos", "Descargar portadas que faltan"),
     Seccion.G_WIDGETS to listOf("Estudio de widgets", "Agregar widgets", "Elegir las apps del dock", "Barra de accesos", "Preguntar dónde quedaste", "Usar el inicio nuevo"),
     Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, "Emuladores al día", TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),

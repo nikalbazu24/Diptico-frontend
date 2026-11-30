@@ -77,10 +77,6 @@ internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
             app.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${app.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) { avisar("No pude abrir el permiso") }
     },
-    Opcion(
-        "Barra de accesos", if (e.barraFija) "Siempre visible" else "Se esconde sola", Icono.APPS,
-        "Siempre visible: la barra queda fija. Se esconde sola: desaparece a los 5 segundos para que luzca el juego, y vuelve deslizando hacia arriba desde el borde de abajo, tocando la pantalla o con B.",
-    ) { cambiarBarraFija(!estado.value.barraFija) },
     Opcion("Tu nombre", e.nombre.ifBlank { "Sin nombre" }, Icono.TEXTO, "Para que DIPPO te salude por tu nombre.") { abrirTexto("nombre", estado.value.nombre) },
     Opcion("Preguntar dónde quedaste", if (e.preguntarQuedaste) "Sí" else "No", Icono.LAPIZ,
         "Al terminar de jugar, una tarjeta para anotar dónde quedaste: escribiendo, con una nota de voz o marcando en el mapa del juego. Siempre se puede pasar de largo.") {

@@ -15,14 +15,6 @@ import cl.nikalbazu.diptico.audio.Vibracion
  * Se llaman como cualquier función de Diptico: Diptico.empezarOrdenCarpetas(), etc.
  */
 
-/** Los estilos de carpeta (id, nombre, descripción). */
-val ESTILOS_CARPETA: List<Triple<String, String, String>> = listOf(
-    Triple("tarjeta", "Tarjeta", "El arte de la consola en una tarjeta con su nombre."),
-    Triple("consola", "Consola", "El dibujo de la consola al centro, sobre su color."),
-    Triple("abanico", "Abanico de portadas", "Tus tres juegos más jugados asomando."),
-    Triple("logo", "Logo grande", "Solo el nombre de la consola, grande y sobrio."),
-)
-
 /** Modo edición de las carpetas: todas tiemblan y se pueden mover (con el dedo o con A + cruceta). */
 fun Diptico.empezarOrdenCarpetas(tomar: String? = null) {
     if (estado.value.consolasConJuegos.size < 2) { avisar("Necesitas al menos dos consolas para ordenarlas"); return }
@@ -74,12 +66,3 @@ fun Diptico.moverCarpetaTomada(dx: Int, dy: Int, carriles: Int) {
     soltarCarpetaEn(id, i + paso, sigueTomada = true)
 }
 
-fun Diptico.elegirEstiloCarpetas(id: String) {
-    almacen.guardarTexto("estiloCarpetas", id)
-    actualizar { it.copy(extra = it.extra.copy(estiloCarpetas = id)) }
-}
-
-fun Diptico.elegirTonoCarpetas(tono: String) {
-    almacen.guardarTexto("carpetasTono", tono)
-    actualizar { it.copy(extra = it.extra.copy(carpetasTono = tono)) }
-}

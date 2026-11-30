@@ -283,3 +283,44 @@ fun Diptico.personalizarTemaElegido() {
 fun Diptico.fijarPreviaTema(i: Int) {
     actualizar { it.copy(extra = it.extra.copy(previaTema = i.coerceIn(0, VISTAS_PREVIA_TEMA.size - 1))) }
 }
+
+internal fun Diptico.itemsDecoraciones(e: Estado): List<ItemGaleria> = buildList {
+    temasDecoracion(e).forEachIndexed { i, tema ->
+        val abierto = e.decoracionAbierta == tema.id
+        val activo = conAdorno(e, tema)
+        val detalle = if (activo.decor == "nada") Temas.nombreDecor(activo.decor)
+        else "${Temas.nombreDecor(activo.decor)} · ${Temas.intensidadNombre(activo.intensidadDecoracion)}"
+        add(ItemGaleria("decor-tema:${tema.id}", tema.nombre, detalle, abierto, activo) {
+            actualizar { it.copy(decoracionAbierta = if (abierto) null else tema.id, indice = i) }
+        })
+        if (abierto) {
+            val estilos = (Temas.decoracionesPara(tema) + activo.decor).distinct()
+            estilos.forEach { decor ->
+                add(ItemGaleria("decor-tipo:$decor", Temas.nombreDecor(decor), "Tipo de decoración",
+                    activo.decor == decor, activo.copy(decor = decor)) {
+                    guardarDecoracion(tema.id, decor, e.intensidadPorTema[tema.id]?.toIntOrNull())
+                })
+            }
+            for (nivel in 1..3) {
+                add(ItemGaleria("decor-intensidad:$nivel", Temas.intensidadNombre(nivel), "Intensidad",
+                    activo.intensidadDecoracion == nivel, activo.copy(intensidadDecoracion = nivel)) {
+                    guardarDecoracion(tema.id, e.adornosPorTema[tema.id], nivel)
+                })
+            }
+            add(ItemGaleria("decor-restaurar", "Restaurar decoración", "Valores originales del tema", false, tema) {
+                guardarDecoracion(tema.id, null, null)
+            })
+        }
+    }
+}
+
+internal fun Diptico.guardarDecoracion(id: String, decor: String?, nivel: Int?) {
+    val e = estado.value
+    val estilos = if (decor == null) e.adornosPorTema - id else e.adornosPorTema + (id to decor)
+    val intensidades = if (nivel == null) e.intensidadPorTema - id else e.intensidadPorTema + (id to nivel.toString())
+    if (estilos == e.adornosPorTema && intensidades == e.intensidadPorTema) return
+    almacen.guardarTexto("adornosPorTema", escribirMapa(estilos))
+    almacen.guardarTexto("intensidadPorTema", escribirMapa(intensidades))
+    actualizar { it.copy(adornosPorTema = estilos, intensidadPorTema = intensidades) }
+    aplicarTema()
+}

@@ -45,7 +45,6 @@ import cl.nikalbazu.diptico.estado.Widgets
 import cl.nikalbazu.diptico.ui.ArrastreWidget
 import cl.nikalbazu.diptico.ui.MedidasEditorWidgets
 import cl.nikalbazu.diptico.ui.editarConDedo
-import cl.nikalbazu.diptico.ui.pellizcoCarpetas
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

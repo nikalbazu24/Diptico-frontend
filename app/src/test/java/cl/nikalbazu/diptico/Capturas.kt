@@ -1542,7 +1542,6 @@ class Capturas {
     @Test fun t417_opciones_submenu() = foto("417_opciones_submenu", base().copy(panel = Panel.RAPIDO, indice = 1, extra = EstadoExtra(rapidoGrupo = 0, rapidoSel = 0)), Rol.INFERIOR, mi = 1)
     @Test fun t418_pantalla_caja_abajo() = foto("418_pantalla_caja_abajo", base().copy(extra = EstadoExtra(cajaJuego = "snes/1", cajaFuentes = listOf("no", "buscando", "sin"), cajaSel = 0)), Rol.INFERIOR, mi = 1)
     @Test fun t419_pantalla_caja_arriba() = foto("419_pantalla_caja_arriba", base().copy(extra = EstadoExtra(cajaJuego = "snes/1", cajaFuentes = listOf("no", "hallada", "sin"))), Rol.SUPERIOR)
-    private val dispPrueba = Disposicion(logo = PiezaVitrina(4, 0, 0.9f), caja = PiezaVitrina(1, 2, 1.2f), fondo = PiezaVitrina(6, 3, 1.1f), conCaja = true, difuminado = true)
     @Test fun t424_inicio_riel() = foto("424_inicio_riel", base().let { it.copy(modoPantallas = "una_negra", dosDisponibles = false, extra = it.extra.copy(equipoTipo = "portatil")) }, Rol.UNICA)
     @Test fun t430_inicio_dock_escondido() = foto("430_inicio_dock_escondido", base().let { it.copy(modoPantallas = "una_negra", dosDisponibles = false, extra = it.extra.copy(equipoTipo = "portatil", dockVisible = false)) }, Rol.UNICA)
     @Test fun t431_ajustes_biblioteca() = foto("431_ajustes_biblioteca", base().let { it.copy(modoPantallas = "una_negra", dosDisponibles = false, panel = Panel.MENU, seccion = Seccion.G_BIBLIOTECA, enOpciones = true, indice = 3, extra = it.extra.copy(equipoTipo = "portatil", equipoNombre = "AYN Odin 2 Portal")) }, Rol.UNICA)

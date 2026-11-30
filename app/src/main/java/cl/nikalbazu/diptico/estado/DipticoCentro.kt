@@ -295,3 +295,12 @@ internal fun Diptico.opcionesConsola(e: Estado): List<Opcion> = listOf(
     Opcion("Archivos", icono = Icono.CARPETA, ayuda = "Abre el administrador de archivos de Android.") { abrirArchivos() },
     Opcion("Ajustes de Android", icono = Icono.AJUSTES, ayuda = "Abre los ajustes de Android.") { abrirIntent(Intent(android.provider.Settings.ACTION_SETTINGS), "No pude abrir los ajustes") },
 )
+
+/** Muestra u oculta un acceso de la cortina. */
+fun Diptico.alternarAcceso(titulo: String) {
+    val todos = opcionesSistema().map { it.titulo }
+    val actual = estado.value.accesosCentro.ifEmpty { todos }
+    val nueva = if (titulo in actual) actual - titulo else actual + titulo
+    if (nueva.isEmpty()) { avisar("Deja al menos un acceso"); return }
+    guardarAccesos(nueva)
+}

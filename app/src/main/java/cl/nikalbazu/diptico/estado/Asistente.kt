@@ -44,14 +44,6 @@ object Asistente {
     /** Juegos que se mandan como contexto (por número, para que la IA proponga botones). */
     private var indice: List<String> = emptyList()
 
-    val sugerencias = listOf(
-        "Estoy atascado en el juego elegido",
-        "¿Qué juego me recomiendas hoy?",
-        "Dame un truco para el juego elegido",
-        "¿Por qué me está costando este juego?",
-        "Quiero algo corto para 20 minutos",
-        "Cámbiame a un tema de Halloween",
-    )
 
     /** Instrucciones con lo que hay en la biblioteca, en pocas líneas. */
     fun sistema(e: Estado): String {

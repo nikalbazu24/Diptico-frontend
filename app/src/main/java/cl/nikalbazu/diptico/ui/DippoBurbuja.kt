@@ -60,7 +60,6 @@ object DippoBurbuja {
     var enLinea by mutableStateOf(false)
 
     fun mostrar(m: Mensaje) { actual = m }
-    fun ocultar() { actual = null }
 }
 
 @Composable

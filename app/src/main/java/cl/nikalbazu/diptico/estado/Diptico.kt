@@ -1344,18 +1344,11 @@ object Diptico {
     val COLORES_DIPPO = listOf("hora", "dia", "noche")
     fun nombreColorDippo(v: String) = when (v) { "dia" -> "Siempre de día"; "noche" -> "Siempre de noche"; else -> "Según la hora" }
 
-    val FORMAS_BARRA = listOf("flotante", "completa")
-    val COLORES_BARRA = listOf("vivos", "pastel", "neon", "tema")
     fun fijarEstiloBarra(arriba: Boolean, v: String) {
         almacen.guardarTexto(if (arriba) "estiloBarraArriba" else "estiloBarraAbajo", v)
         actualizar { it.copy(extra = if (arriba) it.extra.copy(estiloBarraArriba = v) else it.extra.copy(estiloBarraAbajo = v)) }
     }
 
-    fun cambiarBarraFija(v: Boolean) {
-        almacen.guardarBool("barraFija", v)
-        actualizar { it.copy(barraFija = v, barra = true) }
-        if (!v) mostrarBarra()
-    }
 
     /** La pantalla de abajo existe ahora (por ejemplo, si se conecta o desconecta una pantalla). */
     fun revisarPantallas() {
@@ -1859,13 +1852,6 @@ object Diptico {
         }
     }
 
-    /** El siguiente truco escondido que cuenta DIPPO (da la vuelta a la lista sin repetir). */
-    fun siguienteDatoDippo(): String {
-        val lista = DatosDippo.LISTA
-        val i = ((almacen.texto("dippoDato").toIntOrNull() ?: -1) + 1).mod(lista.size)
-        almacen.guardarTexto("dippoDato", i.toString())
-        return lista[i]
-    }
 
     /** Vuelve a mostrar el recorrido de la primera vez. */
     fun verRecorrido() {
@@ -2594,7 +2580,6 @@ object Diptico {
         val i = itemsGaleria().indexOfFirst { it.enUso }
         if (i > 0) actualizar { it.copy(indice = i) }
     }
-
     /** Muestras para "Mis colores": 12 tonos en 5 luces, más grises. */
     val MUESTRAS_COLOR: List<Long> = buildList {
         val tonos = listOf(0f, 18f, 35f, 50f, 90f, 140f, 170f, 195f, 215f, 245f, 270f, 300f, 330f)
@@ -2604,13 +2589,13 @@ object Diptico {
         listOf(0xFFFFFFFF, 0xFFE5E5EA, 0xFFB0B0B8, 0xFF6E6E78, 0xFF3A3A44, 0xFF1C1C24, 0xFF0B0A12, 0xFF000000).forEach { add(it) }
     }
 
+
     fun itemsGaleria(e: Estado = estado.value): List<ItemGaleria> {
         val actual = cl.nikalbazu.diptico.ui.Estilo.tema
         if (e.galeria == "biblioteca") return listOf(
             ItemGaleria("buscar", "Buscar un juego", "Por nombre", false) { abrirBuscar() },
             ItemGaleria("filtros", "Filtrar", nombreFiltro(e.filtro), false) { abrirGaleria("filtros") },
             ItemGaleria("orden", "Ordenar juegos", nombreOrden(e.orden), false) { abrirGaleria("orden") },
-            ItemGaleria("vista", "Vista de juegos", nombreVista(e.vista), false) { abrirGaleria("vistas_juegos") },
         )
         if (e.galeria == "personajes") return PERSONAJES.map { (id, nombre) ->
             ItemGaleria(id, nombre, "Un amigo de Díptico", id == e.extra.perfil.personaje && e.extra.perfil.foto.isBlank()) {
@@ -2829,7 +2814,6 @@ object Diptico {
             }
         }
     }
-
     /** Pone un color en el espacio elegido de "Mi tema" y lo aplica a toda la interfaz. */
     internal fun ponerColor(c: Long) {
         val p = estado.value.galeriaPestana
@@ -2840,6 +2824,7 @@ object Diptico {
             }
         }
     }
+
 
     /** Deja a DIPPO listo para ayudar con el juego en curso (en la pantalla libre o en la burbuja). */
     fun prepararAyuda() {
@@ -3397,24 +3382,13 @@ object Diptico {
             estilosIconos().let { l ->
                 opcionLista(
                     "Íconos de consola", Icono.EMULADOR,
-                    "Los íconos de la fila de consolas, del carrusel de sistemas y de la pantalla de arriba. Estilos de Díptico (formatos, insignias, contornos, píxeles o siglas) o paquetes de RetroArch (se descargan una vez). Las carpetas pueden llevar otro estilo: «Íconos en las carpetas».",
+                    "Los íconos de la fila de consolas, del carrusel de sistemas y de la pantalla de arriba. Estilos de Díptico (formatos, insignias, contornos, píxeles o siglas) o paquetes de RetroArch (se descargan una vez).",
                     l, l.map(::nombreEstiloIconos), e.estiloIconos,
                 ) { s ->
                     almacen.guardarTexto("estiloIconos", s)
                     actualizar { it.copy(estiloIconos = s) }
                     bajarIconosFaltantes()
                 }.copy(muestrasIconos = l)
-            },
-            estilosIconos().let { l ->
-                opcionLista(
-                    "Íconos en las carpetas", Icono.CARPETA,
-                    "El dibujo que va dentro de las carpetas de tus consolas. «Igual que arriba» usa el mismo estilo que «Íconos de consola»; o elige otro solo para las carpetas.",
-                    listOf("igual") + l, listOf("Igual que arriba") + l.map(::nombreEstiloIconos), e.extra.iconosCarpetas,
-                ) { s ->
-                    almacen.guardarTexto("iconosCarpetas", s)
-                    actualizar { it.copy(extra = it.extra.copy(iconosCarpetas = s)) }
-                    bajarIconosFaltantes()
-                }.copy(muestrasIconos = listOf("igual") + l)
             },
         )
         if (c != null) {
@@ -4608,10 +4582,8 @@ object Diptico {
         }
         actualizar { it.copy(marcandoMapa = clave, pinX = m.x, pinY = m.y) }
     }
-
     fun moverPin(dx: Float, dy: Float) = actualizar { it.copy(pinX = (it.pinX + dx).coerceIn(0f, 1f), pinY = (it.pinY + dy).coerceIn(0f, 1f)) }
     fun ponerPin(x: Float, y: Float) = actualizar { it.copy(pinX = x.coerceIn(0f, 1f), pinY = y.coerceIn(0f, 1f)) }
-
     fun guardarPin() {
         val e = estado.value
         val clave = e.marcandoMapa ?: return
@@ -4621,15 +4593,12 @@ object Diptico {
         Sonidos.aviso()
         avisar("Marcado en el mapa")
     }
-
     fun cerrarMapa() = actualizar { it.copy(marcandoMapa = null) }
-
     fun cambiarImagenMapa() {
         val clave = estado.value.marcandoMapa ?: return
         actualizar { it.copy(marcandoMapa = null) }
         pedirArchivoPara("mapa:$clave", "image/*")
     }
-
     fun quitarMapa() {
         val clave = estado.value.marcandoMapa ?: return
         guardarMapas(estado.value.mapas - clave)
@@ -4637,23 +4606,28 @@ object Diptico {
         avisar("Mapa quitado")
     }
 
+
+
+
+
+
     internal fun guardarMapas(m: Map<String, MapaJuego>) {
         val o = org.json.JSONObject()
         m.forEach { (k, v) -> o.put(k, org.json.JSONObject().put("uri", v.uri).put("x", v.x.toDouble()).put("y", v.y.toDouble())) }
         almacen.guardarTexto("mapas", o.toString())
         actualizar { it.copy(mapas = m) }
     }
-
     internal fun leerMapas(s: String): Map<String, MapaJuego> = try {
         val o = org.json.JSONObject(s)
         o.keys().asSequence().associateWith { k -> o.getJSONObject(k).let { MapaJuego(it.getString("uri"), it.optDouble("x", 0.5).toFloat(), it.optDouble("y", 0.5).toFloat()) } }
     } catch (_: Exception) { emptyMap() }
-
     fun nombreSticks(m: String) = when (m) { "invertido" -> "Izquierdo widgets · derecho juegos"; "clasico" -> "Clásico (izquierdo = cruceta)"; else -> "Izquierdo juegos · derecho widgets" }
 
     // ---------- ¿En qué pantalla lo abro? (mantener A sobre un juego o una app) ----------
-
     fun puedeElegirPantalla(e: Estado = estado.value) = !e.unaPantalla && Pantallas.inferior(app) != null
+
+
+
 
     /** [destino]: "juego" (el elegido) o "app:paquete". Con una sola pantalla abre lo de siempre. */
     fun elegirPantalla(destino: String) {
@@ -4697,11 +4671,6 @@ object Diptico {
 
     // ---------- Botón de turbo en el inicio ----------
 
-    /** Tocar: libera memoria ahora (y deja el turbo al jugar encendido). Mantener: enciende o apaga el turbo al jugar. */
-    fun turboAhora() {
-        if (!estado.value.turbo) { almacen.guardarBool("turbo", true); actualizar { it.copy(turbo = true) } }
-        optimizarAhora()
-    }
 
     fun alternarTurbo() {
         val v = !estado.value.turbo
@@ -4947,7 +4916,6 @@ object Diptico {
         avisar("Consolas: ${nombreVistaConsolas(vista)}")
     }
 
-    fun cambiarVistaConsolas(d: Int = 1) = elegirVistaConsolas(VISTAS_CONSOLAS[(VISTAS_CONSOLAS.indexOf(estado.value.vistaConsolas) + d).mod(VISTAS_CONSOLAS.size)])
 
     fun alternarModoCarpeta() {
         val nuevo = if (estado.value.modoCarpeta == "completa") "ventana" else "completa"
@@ -4955,30 +4923,13 @@ object Diptico {
         actualizar { it.copy(modoCarpeta = nuevo) }
     }
 
-    fun alternarRecorridoCarpetas() {
-        val horizontal = !estado.value.carpetasHorizontal
-        almacen.guardarBool("carpetasHorizontal", horizontal)
-        actualizar { it.copy(carpetasHorizontal = horizontal) }
-    }
 
     internal val TAMANOS_CARPETAS = listOf(.65f, 1f, 1.3f, 1.6f, 1.9f)
 
     internal fun limitarTamCarpetas(tam: Float): Float =
         if (tam.isFinite()) tam.coerceIn(TAMANOS_CARPETAS.first(), TAMANOS_CARPETAS.last()) else 1f
 
-    fun guardarTamCarpetas(tam: Float) {
-        val nuevo = Densidades.carpetas.masCercana(tam).escala
-        if (nuevo == estado.value.tamCarpetas) return
-        almacen.guardarTexto("tamCarpetas", nuevo.toString())
-        actualizar { it.copy(tamCarpetas = nuevo) }
-    }
 
-    internal fun cambiarTamCarpetas(agrandar: Boolean) {
-        val actual = estado.value.tamCarpetas
-        val tam = if (agrandar) TAMANOS_CARPETAS.firstOrNull { it > actual + .01f } ?: TAMANOS_CARPETAS.first()
-        else TAMANOS_CARPETAS.lastOrNull { it < actual - .01f } ?: TAMANOS_CARPETAS.last()
-        guardarTamCarpetas(tam)
-    }
 
     /** Modo sistemas: entra a los juegos de la consola elegida. */
     fun entrarSistema() {
@@ -5016,8 +4967,6 @@ object Diptico {
 
     fun cambiarTamJuegos(delta: Int = 1) = elegirTamJuegos(Densidades.juegos.siguiente(estado.value.tamJuegos, delta).escala)
 
-    /** Conserva la vista y la selección. El gesto y el mando usan los mismos tamaños fijos. */
-    fun pellizcar(agrandar: Boolean) = cambiarTamJuegos(if (agrandar) 1 else -1)
 
     val FILTROS = listOf("todos", "favoritos", "recientes", "mas", "sinjugar", "ocultos")
     fun nombreFiltro(f: String) = when (f) {
@@ -5232,30 +5181,13 @@ object Diptico {
             Opcion("Galería de artes", "${e.visibles.count { it.arte != null }} artes", Icono.PORTADA,
                 "Los artes y portadas de los juegos de esta carpeta, en grande en la otra pantalla. Elige uno con A para ir a ese juego.",
             ) { abrirGaleria("artes") },
-            Opcion(
-                "Vista de consolas", nombreVistaConsolas(e.vistaConsolas), Icono.MANDO,
-                "Arriba como pestañas, en una columna al costado, en una rueda que gira, Sistemas (un carrusel grande), Carpetas (cuadrícula de íconos que abren sus juegos) o Discos (cada consola es un vinilo en su funda, y la elegida saca su disco girando). En Sistemas, Carpetas y Discos primero eliges la consola y después entras a sus juegos.",
-                menos = { cambiarVistaConsolas(-1) },
-            ) { abrirGaleria("vistas_consolas") },
-            Opcion("Barra de abajo", if (e.extra.franjaAbajo) "Sí" else "No", Icono.APPS,
-                "La barra fija de la pantalla de abajo con la lupa, tus apps y los ajustes. Apagada, los abres con los botones del mando o desde el menú.") {
-                val v = !estado.value.extra.franjaAbajo
-                almacen.guardarBool("franjaAbajo", v)
-                actualizar { it.copy(extra = it.extra.copy(franjaAbajo = v)) }
-            },
-                        Opcion("Carpeta «Todos los juegos»", if (e.extra.carpetaTodos) "Sí" else "No", Icono.CARPETA,
+            Opcion("Carpeta «Todos los juegos»", if (e.extra.carpetaTodos) "Sí" else "No", Icono.CARPETA,
                 "Agrega a la biblioteca una carpeta con todos tus juegos juntos, además de la de cada consola. Apagada, solo ves una carpeta por consola.") {
                 val v = !estado.value.extra.carpetaTodos
                 almacen.guardarBool("carpetaTodos2", v)
                 actualizar { it.copy(extra = it.extra.copy(carpetaTodos = v)) }
                 actualizar { it.copy(consolaSel = if (v) it.consolaSel else consolaDeCarpeta(it)) }
             },
-            opcionLista("Estilo de las carpetas", Icono.CARPETA,
-                "Cómo se ven las carpetas de tus consolas: tarjeta, el dibujo de la consola, un abanico con tus juegos más jugados o el logo grande.",
-                ESTILOS_CARPETA.map { it.first }, ESTILOS_CARPETA.map { it.second }, e.extra.estiloCarpetas) { elegirEstiloCarpetas(it) },
-            opcionLista("Tono de las carpetas", Icono.CARPETA,
-                "«Vidrio» deja las carpetas transparentes, con el color de la consola difuminado y el fondo asomando. Las otras son opacas: oscuras (cómodas de noche), claras como papel, o «Según el tema».",
-                listOf("vidrio", "auto", "oscuro", "claro"), listOf("Vidrio", "Según el tema", "Oscuras", "Claras"), e.extra.carpetasTono) { elegirTonoCarpetas(it) },
             opcionLista("Detrás de cada consola", Icono.PORTADA,
                 "En el inicio, de fondo detrás de cada consola: su juego emblema (el que hizo historia en esa consola, como God of War en PS2, si lo tienes; si no, tu más jugado) o la consola sola. Cada consola lo puede cambiar en su configuración › Fondo.",
                 listOf("emblema", "consola"), listOf("Su juego emblema", "La consola"), e.extra.fondoConsolas) { elegirFondoConsolas(it) },
@@ -5263,14 +5195,6 @@ object Diptico {
                 "Las carpetas tiemblan y las mueves arrastrando con el dedo, o con A y la cruceta. También se entra manteniendo una carpeta presionada. B o «Listo» termina.") {
                 cerrarPanel(); empezarOrdenCarpetas()
             },
-            Opcion("Abrir carpetas", if (e.modoCarpeta == "completa") "Pantalla completa" else "Ventana con desenfoque", Icono.CARPETA,
-                "Elige cómo se abren los juegos en la vista Carpetas.") { alternarModoCarpeta() },
-            Opcion("Recorrido de carpetas", if (e.carpetasHorizontal) "Horizontal" else "Vertical", Icono.VISTA,
-                "Desplaza la cuadrícula hacia los lados o hacia arriba y abajo.") { alternarRecorridoCarpetas() },
-            Opcion("Tamaño de carpetas", "${(e.tamCarpetas * 100 + .5f).toInt()} %", Icono.FORMA,
-                "También puedes juntar o separar dos dedos sobre la cuadrícula.",
-                menos = { cambiarTamCarpetas(false) }) { cambiarTamCarpetas(true) },
-            Opcion("Vista de juegos", nombreVista(e.vista), Icono.VISTA, "Estante con cajas, carrusel en 3D, abanico (como cartas abiertas en la mano: la elegida sube al centro), lomos (como una repisa de libros: el elegido se abre), cuadrícula de carátulas o lista. Se cambia rápido con R3 (apretar el stick derecho).") { abrirGaleria("vistas_juegos") },
             Opcion("Forma de las cajas", nombreForma(e.formas[consolaParaCajas()]?.forma ?: "original"), Icono.FORMA,
                 "Elige cómo se ven las cajas (cuadrada, póster, horizontal, disco, cartucho o tarjeta) viendo tus portadas en cada forma. Para una consola o para todas.") { abrirCajas() },
             Opcion("Tamaño de los juegos", nombreTamJuegos(e.tamJuegos), Icono.FORMA, "Cuatro espacios predeterminados. Ajusta con dos dedos o con izquierda y derecha; conserva la vista y el juego elegido.", menos = { cambiarTamJuegos(-1) }) { cambiarTamJuegos(1) },
@@ -5826,13 +5750,6 @@ object Diptico {
 
     fun elegirPestanaApps(i: Int) = actualizar { it.copy(navegacion = it.navegacion.copy(appsMenu = null, appsMoviendo = null), appsPestana = i, indice = 0) }
 
-    /** Fija (o suelta) una app: las fijadas tienen su pestaña y su widget en el inicio. */
-    /** Esconde o vuelve a mostrar las apps del dock en la franja de abajo (queda guardado). */
-    fun alternarDockVisible() {
-        val v = !estado.value.extra.dockVisible
-        almacen.guardarBool("dockVisible", v)
-        actualizar { it.copy(extra = it.extra.copy(dockVisible = v)) }
-    }
 
     internal fun opcionesDock(e: Estado): List<Opcion> = listOf(
         Opcion(

@@ -59,7 +59,6 @@ object EstudioCajas {
     private const val SEP = "#v"
 
     fun claveVariante(clave: String, n: Int) = "$clave$SEP$n"
-    fun esVariante(k: String) = SEP in k
 
     fun variantes(caras: Map<String, CarasGuardadas>, clave: String): List<Pair<String, CarasGuardadas>> =
         caras.filterKeys { it.startsWith(clave + SEP) }.toList().sortedBy { it.first.substringAfterLast(SEP).toIntOrNull() ?: 0 }
