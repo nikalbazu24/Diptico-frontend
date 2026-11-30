@@ -15,7 +15,6 @@ fun Estado.espacioVacio(): Boolean = widgets.none { it.visible }
 internal fun Diptico.vaciarEspacioUnaVez() {
     if (almacen.bool("espacioVacio1", false)) return
     almacen.guardarBool("espacioVacio1", true)
-    if (!estado.value.extra.coleccionViva) return
     val l = estado.value.widgets.map { it.copy(visible = false) }
     almacen.guardarTexto("widgets", escribirWidgets(l))
     actualizar { it.copy(widgets = l, paginaInicio = 0) }
@@ -44,7 +43,6 @@ fun Diptico.agregarSugeridos() {
     Sonidos.aceptar()
     avisar("Listo: ya tienes tres widgets")
 }
-
 
 /** Una página más en Tu espacio (también sin entrar al editor). */
 fun Diptico.agregarPaginaEspacio() {
@@ -157,8 +155,6 @@ fun Diptico.ponerEnEspacio(tipo: String) {
     }
 }
 
-
-
 /** Personalizar consola › «Ver sus juegos». */
 fun Diptico.verJuegosConsola(id: String) {
     cerrarPanel()
@@ -250,7 +246,6 @@ fun Diptico.agregarDesdeGaleria() {
     }
     ponerEnEspacio(tipo)
 }
-
 
 // ── Tu espacio abajo · modo edición (boceto S221ptEpUYaNtWFkc4kbQ9): cambia la parte del medio, no abre nada encima. ──
 

@@ -32,12 +32,12 @@ require(reportesUrl.isEmpty() || Regex("""https://script[.]google[.]com/macros/s
 
 android {
     namespace = "cl.nikalbazu.diptico"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "cl.nikalbazu.diptico"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 35
         versionCode = numero
         versionName = nombrePublicacion.ifEmpty { "$versionBase-beta.$numero" }
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
@@ -115,19 +115,19 @@ android {
 }
 
 dependencies {
-    val bom = platform("androidx.compose:compose-bom:2024.09.03")
+    val bom = platform("androidx.compose:compose-bom:2025.06.01")
     implementation(bom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
-    implementation("androidx.activity:activity-compose:1.9.2")
-    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.core:core-ktx:1.15.0")
     // Colección viva: las consolas en 3D de verdad (Filament de Google, sin internet): se giran libres y fluidas.
     // Aplica los perfiles de arranque (de Compose y de Díptico) aunque el APK no venga de Play Store: arranque y listas más fluidos.
     implementation("androidx.profileinstaller:profileinstaller:1.3.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // IA local (Bisa sin internet ni créditos): modelos .task de MediaPipe
     implementation("com.google.mediapipe:tasks-genai:0.10.27")
@@ -139,7 +139,7 @@ dependencies {
 
     // Capturas automáticas de las pantallas (solo para revisar el diseño, no van en la app)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")

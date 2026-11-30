@@ -30,7 +30,6 @@ class DipticoApp : Application() {
             cl.nikalbazu.diptico.ui.FabricaCaras.limpiar(suave)
             if (!suave) {
                 cl.nikalbazu.diptico.ui.ImagenesConsola.limpiar()
-                cl.nikalbazu.diptico.ui.FondosCristal.limpiar()
             }
         }
     }

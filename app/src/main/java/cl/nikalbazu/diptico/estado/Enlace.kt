@@ -45,14 +45,14 @@ object Enlace {
         hilo = Thread {
             while (!s.isClosed) {
                 val c = try { s.accept() } catch (_: Exception) { break }
-                try { atender(c, titulo, paginaOficial, alRecibir) } catch (_: Exception) {} finally { try { c.close() } catch (_: Exception) {} }
+                try { atender(c, titulo, paginaOficial, alRecibir) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } finally { try { c.close() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
             }
         }.apply { isDaemon = true; start() }
         return "http://$ip:${s.localPort}/$codigo"
     }
 
     fun detener() {
-        try { servidor?.close() } catch (_: Exception) {}
+        try { servidor?.close() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         servidor = null
         hilo = null
     }

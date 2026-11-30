@@ -59,7 +59,6 @@ fun Diptico.opcionesBurbuja(e: Estado = estado.value): List<OpcionBurbuja> =
         OpcionBurbuja("Imagen o GIF", Icono.PORTADA, -1, "imagen") + OpcionBurbuja("Video corto", Icono.JUGAR, -1, "video") +
         OpcionBurbuja("Acceso a un juego", Icono.CONTINUAR, -1, "atajo") + OpcionBurbuja("Colección nueva", Icono.CARPETA, -1, "coleccion")
 
-
 /** Abre la burbuja en la celda (x, y): con el dedo (manteniendo) o con el control. */
 fun Diptico.abrirBurbuja(x: Int, y: Int) {
     val e = estado.value
@@ -70,7 +69,6 @@ fun Diptico.abrirBurbuja(x: Int, y: Int) {
     Sonidos.abrir()
 }
 
-
 /** La burbuja junto al widget elegido (con el control). */
 fun Diptico.abrirBurbujaAqui() {
     val e = estado.value
@@ -78,20 +76,17 @@ fun Diptico.abrirBurbujaAqui() {
     abrirBurbuja(w?.x ?: 0, w?.y ?: 0)
 }
 
-
 fun Diptico.cerrarBurbuja() {
     if (estado.value.burbuja == null) return
     actualizar { it.copy(burbuja = null) }
     Sonidos.atras()
 }
 
-
 fun Diptico.moverBurbuja(d: Int) {
     val n = opcionesBurbuja().size
     if (n == 0) return
     actualizar { it.copy(burbujaSel = (it.burbujaSel + d).mod(n)) }
 }
-
 
 /** Agrega lo elegido de la burbuja en su celda; si ahí hay otro widget, se corre para dejarle espacio. */
 fun Diptico.elegirBurbuja(k: Int = estado.value.burbujaSel) {
@@ -110,7 +105,6 @@ fun Diptico.elegirBurbuja(k: Int = estado.value.burbujaSel) {
     }
     ponerEnCelda(o.indice, cx, cy)
 }
-
 
 internal fun Diptico.ponerEnCelda(i: Int, cx: Int, cy: Int) {
     val e = estado.value
@@ -134,7 +128,6 @@ internal fun Diptico.ponerEnCelda(i: Int, cx: Int, cy: Int) {
     }
 }
 
-
 /** Guarda la vista previa del tamaño al soltar la manija. */
 fun Diptico.redimensionarWidget(i: Int, an: Int, al: Int) {
     val w = estado.value.widgets.getOrNull(i)?.takeIf { it.visible } ?: return
@@ -143,21 +136,17 @@ fun Diptico.redimensionarWidget(i: Int, an: Int, al: Int) {
     if (!ubicarWidget(i, c)) avisar("No hay espacio para estirarlo tanto")
 }
 
-
 fun Diptico.abrirCatalogoWidgets(celda: Pair<Int, Int>? = null) {
     if (!estado.value.editandoWidgets) editarWidgets()
     actualizar { it.copy(panel = Panel.ESTUDIO, estudioPestana = 1, indice = 0,
         estudioZona = "panel", estudioMover = false, burbuja = null, celdaCatalogo = celda) }
 }
 
-
 fun Diptico.cambiarPestanaEstudio(d: Int) = actualizar {
     it.copy(estudioPestana = (it.estudioPestana + d).mod(PESTANAS_ESTUDIO.size), indice = 0, estudioMover = false, celdaCatalogo = null)
 }
 
-
 fun Diptico.elegirPestanaEstudio(i: Int) = actualizar { it.copy(estudioPestana = i, indice = 0, estudioMover = false, celdaCatalogo = if (i == 1) it.celdaCatalogo else null) }
-
 
 fun Diptico.alternarMoverWidget() {
     val v = !estado.value.estudioMover
@@ -166,9 +155,7 @@ fun Diptico.alternarMoverWidget() {
     if (v) avisar("Cruceta mueve el widget · L1 R1 ancho · L2 R2 alto · A o B para terminar")
 }
 
-
 internal fun <T> Diptico.ciclar(l: List<T>, v: T, d: Int): T = l[(l.indexOf(v).coerceAtLeast(0) + d).mod(l.size)]
-
 
 /** Pone el widget elegido en una forma lista (si choca, busca dónde cabe en su página). */
 internal fun Diptico.ponerForma(i: Int, an: Int, al: Int) {
@@ -184,7 +171,6 @@ internal fun Diptico.ponerForma(i: Int, an: Int, al: Int) {
     avisar("No cabe en esta página: achica otro widget o cámbialo de página")
 }
 
-
 /** Los controles de la pestaña abierta del estudio. */
 fun Diptico.controlesEstudio(e: Estado = estado.value): List<Control> = when (e.estudioPestana) {
     1 -> controlesAgregar(e).filter { c -> e.navegacion.buscarWidgets.isBlank() ||
@@ -195,16 +181,13 @@ fun Diptico.controlesEstudio(e: Estado = estado.value): List<Control> = when (e.
     }
 }
 
-
 fun Diptico.elegirGrupoEditorWidget(grupo: Int) = actualizar {
     it.copy(navegacion = it.navegacion.copy(grupoEditorWidget = grupo.coerceIn(0, 3)), indice = 1)
 }
 
-
 fun Diptico.buscarEnCatalogoWidgets(texto: String) = actualizar {
     it.copy(navegacion = it.navegacion.copy(buscarWidgets = texto.take(60)), indice = 0)
 }
-
 
 internal fun Diptico.organizarControlesWidget(e: Estado, controles: List<Control>): List<Control> {
     // Los widgets útiles tienen su propio grupo «Contenido» (liga, equipo, ciudad, nombre…), y va primero.
@@ -217,7 +200,6 @@ internal fun Diptico.organizarControlesWidget(e: Estado, controles: List<Control
         elegir = { elegirGrupoEditorWidget(it) }) { elegirGrupoEditorWidget((grupo + 1).mod(grupos.size)) }
     return listOf(controles.first(), selector) + controles.drop(1).filter { it.grupo == grupos[grupo] }
 }
-
 
 internal fun Diptico.controlesWidget(e: Estado): List<Control> {
     val i = e.widgetSel
@@ -283,10 +265,9 @@ internal fun Diptico.controlesWidget(e: Estado): List<Control> {
     return l
 }
 
-
 internal fun Diptico.controlesAgregar(e: Estado): List<Control> {
     val todos = controlesAgregarTodos(e)
-    if (!e.extra.coleccionViva || e.navegacion.buscarWidgets.isNotBlank()) return todos
+    if (e.navegacion.buscarWidgets.isNotBlank()) return todos
     // Colección viva: la tienda por categorías (la primera fila elige la categoría).
     val cat = e.extra.tiendaCat.coerceIn(0, CATEGORIAS_WIDGETS.size - 1)
     val nombre = CATEGORIAS_WIDGETS[cat]
@@ -346,7 +327,6 @@ private fun Diptico.controlesAgregarTodos(e: Estado): List<Control> {
     )
 }
 
-
 internal fun Diptico.controlesPagina(e: Estado): List<Control> = listOf(
     Control("Columnas", "pasos", "${e.gridCols}", "Grilla", Icono.APPS, "De 3 a 10.", menos = { cambiarGrilla(-1, 0, 0) }) { cambiarGrilla(1, 0, 0) },
     Control("Filas", "pasos", "${e.gridFilas}", "Grilla", Icono.APPS, "De 2 a 8. Con más de 4, el inicio se desplaza hacia abajo.", menos = { cambiarGrilla(0, -1, 0) }) { cambiarGrilla(0, 1, 0) },
@@ -376,7 +356,6 @@ internal fun Diptico.controlesPagina(e: Estado): List<Control> = listOf(
     },
 )
 
-
 internal fun Diptico.cambiarGrilla(dc: Int, df: Int, dp: Int) {
     val e = estado.value
     val c = (e.gridCols + dc).coerceIn(3, 10)
@@ -385,7 +364,6 @@ internal fun Diptico.cambiarGrilla(dc: Int, df: Int, dp: Int) {
     if (c == e.gridCols && f == e.gridFilas && pg == e.paginas) return
     guardarGrilla(c, f, pg)
 }
-
 
 /** ← y → en el estudio. */
 fun Diptico.cambiarControl(d: Int) {
@@ -400,7 +378,6 @@ fun Diptico.cambiarControl(d: Int) {
     }
 }
 
-
 /** A en el estudio. */
 fun Diptico.aceptarControl() {
     val c = controlesEstudio().getOrNull(estado.value.indice) ?: return
@@ -409,5 +386,4 @@ fun Diptico.aceptarControl() {
         else -> cambiarControl(1)
     }
 }
-
 

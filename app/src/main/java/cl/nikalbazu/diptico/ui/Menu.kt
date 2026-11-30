@@ -445,7 +445,7 @@ fun FilaOpcion(o: Opcion, activa: Boolean, color: Color, alPulsar: () -> Unit) {
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val fondo by animateColorAsState(if (activa) p.superficie else p.superficie.copy(alpha = 0.45f), label = "fila")
-    if (o.rango != null) { ControlGlass(o, color); return }
+    if (o.rango != null) { ControlRango(o, color); return }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val interruptor = esInterruptor(o)
         val ancho = maxWidth
@@ -561,7 +561,6 @@ fun AyudaMenu(e: Estado) {
     }
 }
 
-
 // ---------- Vistas previas del menú ----------
 
 /** Un inicio en miniatura pintado con los colores del tema. */
@@ -636,8 +635,6 @@ fun PreviaMusica(e: Estado) {
         Detalle(if (!e.musica) "Música apagada" else pista?.estilo ?: "", 12f, lineas = 1)
     }
 }
-
-
 
 /** Hora, batería y avisos en una línea chica, para los paneles de la pantalla de arriba sin barra. */
 @Composable

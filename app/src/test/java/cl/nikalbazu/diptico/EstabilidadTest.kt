@@ -178,13 +178,23 @@ class EstabilidadTest {
 
     @Test fun unRegistroIncompletoNoImpideRecuperarLaBibliotecaGuardada() {
         val juego = Juego("snes/a", "snes", "Árbol", "a.sfc", Uri.parse("content://prueba/a"), "a")
-        val almacen = Almacen(ctx)
-        almacen.guardarBiblioteca(listOf(juego))
-        val cache = org.json.JSONArray(preferencias.getString("biblioteca", "[]") ?: "[]")
-        val incompleto = org.json.JSONArray().put(org.json.JSONObject().put("clave", "snes/b")).put(cache.getJSONObject(0))
-        preferencias.edit().putString("biblioteca", incompleto.toString()).commit()
+        val bueno = org.json.JSONObject().put("clave", "snes/a").put("consola", "snes").put("titulo", "Árbol").put("archivo", "a.sfc")
+            .put("uri", "content://prueba/a").put("doc", "a").put("portada", "").put("arte", "").put("carpeta", false)
+        val incompleto = org.json.JSONArray().put(org.json.JSONObject().put("clave", "snes/b")).put(bueno)
+        java.io.File(ctx.filesDir, "almacen").mkdirs()
+        java.io.File(ctx.filesDir, "almacen/biblioteca.json").writeText(incompleto.toString())
+        assertEquals(listOf(juego), Almacen(ctx).biblioteca())
+    }
 
-        assertEquals(listOf(juego), almacen.biblioteca())
+    @Test fun laBibliotecaViejaPasaDeLosAjustesASuArchivo() {
+        val juego = Juego("snes/c", "snes", "Cumbre", "c.sfc", Uri.parse("content://prueba/c"), "c")
+        java.io.File(ctx.filesDir, "almacen/biblioteca.json").delete()
+        val viejo = org.json.JSONArray().put(org.json.JSONObject().put("clave", "snes/c").put("consola", "snes").put("titulo", "Cumbre")
+            .put("archivo", "c.sfc").put("uri", "content://prueba/c").put("doc", "c").put("portada", "").put("arte", "").put("carpeta", false))
+        preferencias.edit().putString("biblioteca", viejo.toString()).commit()
+        assertEquals(listOf(juego), Almacen(ctx).biblioteca())
+        assertFalse(preferencias.contains("biblioteca"))
+        assertTrue(java.io.File(ctx.filesDir, "almacen/biblioteca.json").exists())
     }
 
     @Test fun perfilConservaWidgetsTransparentesYModoPartida() {

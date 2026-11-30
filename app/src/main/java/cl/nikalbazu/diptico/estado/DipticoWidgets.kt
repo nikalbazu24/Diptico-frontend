@@ -52,16 +52,14 @@ import kotlinx.coroutines.withContext
  * Se llaman igual que antes (Diptico.x()); fuera del paquete estado hay que importar cl.nikalbazu.diptico.estado.*.
  */
 
-
 /** Widgets visibles de la página actual del inicio (índices de la lista). */
 internal fun Diptico.widgetsDePagina(e: Estado = estado.value) = e.widgets.indices.filter { e.widgets[it].visible && e.widgets[it].pagina == e.paginaInicio }
-
 
 /** Entra a los widgets con la cruceta (desde el estante, con ↑): el foco va al de más abajo a la izquierda. */
 fun Diptico.entrarWidgets(): Boolean {
     val e = estado.value
     // Colección viva desactiva el foco antiguo del estante al entrar en Tu espacio.
-    if (e.inicio != "widgets" || e.editandoWidgets || (e.eligiendoConsola && !e.extra.coleccionViva)) return false
+    if (e.inicio != "widgets" || e.editandoWidgets) return false
     val l = widgetsDePagina(e)
     if (l.isEmpty()) return false
     val i = l.maxWithOrNull(compareBy<Int>({ e.widgets[it].y + e.widgets[it].al }, { -e.widgets[it].x })) ?: return false
@@ -70,13 +68,11 @@ fun Diptico.entrarWidgets(): Boolean {
     return true
 }
 
-
 fun Diptico.salirWidgets() {
     if (estado.value.widgetFoco < 0) return
     actualizar { it.copy(widgetFoco = -1) }
     Sonidos.soltar()
 }
-
 
 /** Mueve el foco al widget más cercano en esa dirección. Abajo del todo vuelve al estante; a los lados cambia de página. */
 fun Diptico.moverFocoWidget(dx: Int, dy: Int) {
@@ -98,7 +94,6 @@ fun Diptico.moverFocoWidget(dx: Int, dy: Int) {
     }
 }
 
-
 /** Con el foco en los widgets, L2/R2 cambian de página y el foco pasa al primero de la nueva. */
 fun Diptico.paginaFocoWidget(d: Int) {
     val e = estado.value
@@ -109,7 +104,6 @@ fun Diptico.paginaFocoWidget(d: Int) {
     actualizar { it.copy(widgetFoco = l.minByOrNull { k -> it.widgets[k].y * 100 + it.widgets[k].x } ?: -1) }
     Sonidos.pagina()
 }
-
 
 /** Abre el widget: unos van directo a su lugar (ficha, estadísticas, DIPPO…) y el resto muestra su propio contenido. */
 fun Diptico.abrirWidget(i: Int = estado.value.widgetFoco) {
@@ -132,14 +126,12 @@ fun Diptico.abrirWidget(i: Int = estado.value.widgetFoco) {
     actualizar { it.copy(panel = Panel.WIDGET, widgetAbierto = i, widgetFoco = i, indice = 0) }
 }
 
-
 /** ← → dentro de un widget abierto: cambia las opciones con valor (minutos, pausas…). */
 fun Diptico.ladoWidget(d: Int) {
     val o = opcionesWidget().getOrNull(estado.value.indice) ?: return
     if (o.menos == null) return
     if (d < 0) o.menos.invoke() else o.accion()
 }
-
 
 /** Tres juegos para descubrir (primero los que nunca has jugado). */
 fun Diptico.nuevasSugerencias() {
@@ -150,7 +142,6 @@ fun Diptico.nuevasSugerencias() {
     actualizar { it.copy(sugeridas = l.map { j -> j.clave }) }
 }
 
-
 fun Diptico.jugarDesdeWidget(clave: String) {
     cerrarPanel()
     actualizar { it.copy(widgetFoco = -1) }
@@ -159,7 +150,6 @@ fun Diptico.jugarDesdeWidget(clave: String) {
     jugar()
 }
 
-
 internal fun Diptico.cambiarTemporizador(d: Int) {
     val l = MINUTOS_TEMPORIZADOR
     val i = l.indexOfFirst { it >= estado.value.temporizadorMin }.coerceAtLeast(0)
@@ -167,7 +157,6 @@ internal fun Diptico.cambiarTemporizador(d: Int) {
     almacen.guardarTexto("temporizadorMin", v.toString())
     actualizar { it.copy(temporizadorMin = v) }
 }
-
 
 fun Diptico.alternarTemporizador() {
     val e = estado.value
@@ -191,7 +180,6 @@ fun Diptico.alternarTemporizador() {
     }
 }
 
-
 fun Diptico.alternarCrono() {
     val e = estado.value
     val ahora = System.currentTimeMillis()
@@ -200,9 +188,7 @@ fun Diptico.alternarCrono() {
     Sonidos.interruptor(e.cronoInicio == 0L)
 }
 
-
 fun Diptico.reiniciarCrono() = actualizar { it.copy(cronoInicio = 0L, cronoAcumulado = 0L) }
-
 
 internal fun Diptico.cambiarPausa(d: Int) {
     val l = PAUSAS
@@ -210,7 +196,6 @@ internal fun Diptico.cambiarPausa(d: Int) {
     almacen.guardarTexto("pausaCada", v.toString())
     actualizar { it.copy(pausaCada = v) }
 }
-
 
 /** Mientras juegas: cada [Estado.pausaCada] minutos un cartel amable para descansar la vista y estirarse. */
 internal fun Diptico.vigilarPausas() {
@@ -236,7 +221,6 @@ internal fun Diptico.vigilarPausas() {
     }
 }
 
-
 fun Diptico.elegirVistaPartida(clave: String, vista: VistaPartida) {
     val datos = estado.value.datos.toMutableMap()
     datos[clave] = (datos[clave] ?: DatosJuego()).copy(vistaPartida = vista.name)
@@ -244,7 +228,6 @@ fun Diptico.elegirVistaPartida(clave: String, vista: VistaPartida) {
     actualizar { it.copy(datos = datos) }
     if (estado.value.sesion != null) despertar()
 }
-
 
 fun Diptico.cambiarAvance(clave: String) {
     cambiarDatos(clave) { d ->
@@ -254,25 +237,21 @@ fun Diptico.cambiarAvance(clave: String) {
     }
 }
 
-
 fun Diptico.priorizarJuego(clave: String) {
     val primero = estado.value.datos.values.mapNotNull { it.puestoCola }.minOrNull() ?: 0L
     cambiarDatos(clave) { it.copy(puestoCola = (primero.coerceAtLeast(Long.MIN_VALUE + 1)) - 1) }
     avisar("Juego al comienzo de la cola")
 }
 
-
 internal fun Diptico.opcionesTemporizador(e: Estado) = listOf(
     Opcion("Temporizador", "${e.temporizadorMin} min", Icono.RELOJ, "Elige los minutos con ← →. Te aviso con un cartel aunque estés jugando.", menos = { cambiarTemporizador(-1) }) { cambiarTemporizador(1) },
     Opcion(if (e.temporizadorFin > 0L) "Detener el temporizador" else "Empezar el temporizador", icono = if (e.temporizadorFin > 0L) Icono.CERRAR else Icono.JUGAR, ayuda = "Un temporizador para avisarte cuando sea hora de dejar de jugar.") { alternarTemporizador() },
 )
 
-
 internal fun Diptico.opcionesCronometro(e: Estado) = listOf(
     Opcion(if (e.cronoInicio > 0L) "Pausar el cronómetro" else if (e.cronoAcumulado > 0L) "Seguir el cronómetro" else "Empezar el cronómetro", icono = Icono.RELOJ, ayuda = "Para medir una partida, un speedrun o lo que quieras.") { alternarCrono() },
     Opcion("Reiniciar el cronómetro", icono = Icono.BORRAR, apagada = e.cronoInicio == 0L && e.cronoAcumulado == 0L, ayuda = "Vuelve el cronómetro a cero.") { reiniciarCrono() },
 )
-
 
 /** Lo que se puede hacer dentro de cada widget abierto (la lista del panel). */
 fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
@@ -390,7 +369,6 @@ fun Diptico.opcionesWidget(e: Estado = estado.value): List<Opcion> {
         ) else emptyList()
     }
 }
-
 
 fun Diptico.infoBateria(): InfoBateria {
     val i = app.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))

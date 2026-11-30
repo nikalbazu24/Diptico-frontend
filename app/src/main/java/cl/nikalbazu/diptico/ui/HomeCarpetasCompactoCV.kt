@@ -317,7 +317,7 @@ private fun DippoConsejosEsquinaCV(e: Estado, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(esc.d(10)),
                 ) {
-                    TB("Dippo:", 19f, color = col.acento, peso = FontWeight.ExtraBold)
+                    TB("DIPPO", 19f, color = col.acento, peso = FontWeight.ExtraBold)
                     TB(consejos[indice], 20f, modifier = Modifier.weight(1f), lineas = 2, traducir = false)
                 }
             }

@@ -211,8 +211,6 @@ object Consolas {
     const val ANDROID = "androidgames"
     const val RPGMAKER = "rpgmaker"
 
-    /** Dónde descargar Gahvoria, la app de fan games de RPG Maker y Pokémon Essentials. */
-    const val URL_GAHVORIA = "https://github.com/Nikalbazu24/gahvoria/releases"
     const val PAQUETE_GAHVORIA = "io.github.nikalbazu24.gahvoria"
 
     /** Reglas de ES-DE: nombre del emulador -> "paquete/actividad" en orden de preferencia. */

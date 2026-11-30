@@ -76,8 +76,6 @@ import cl.nikalbazu.diptico.estado.Idioma
  * van al lado de lo que explica, en la pantalla donde está. Funciona con una pantalla o con dos.
  */
 
-/** Lo que se ilumina: en qué pantalla y un rectángulo en fracciones del lienzo (x, y, ancho, alto). */
-private data class Foco(val abajo: Boolean, val x: Float, val y: Float, val w: Float, val h: Float)
 private data class MarcoTour(val x: Float, val y: Float, val ancho: Float, val alto: Float)
 
 /** Destinos del tour: la ubicación se obtiene del componente real, no de coordenadas fijas. */
@@ -146,12 +144,12 @@ private fun pistaReto(id: String) = when (id) {
     "vistaCarpetas", "vistaJuegos" -> "Pulsa Select"
     "dippo" -> "Toca a DIPPO o pulsa A"
     "abrirConsola" -> "Pulsa A"
-    "apps" -> "Start + R3"
+    "apps" -> "Toca Apps o pulsa A"
     "buscar" -> "Pulsa L3"
     "opcionesJuego", "galeria" -> "Pulsa Y"
     "volver" -> "Pulsa B"
     "ajustes" -> "Pulsa Start"
-    "perfil" -> "Start + A"
+    "perfil" -> "Toca tu foto o pulsa A"
     else -> "Pruébalo"
 }
 
@@ -393,7 +391,7 @@ fun RecorridoDippo(e: Estado, rol: Rol = Rol.UNICA) {
                         .padding(horizontal = esc.d(16), vertical = esc.d(12)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        TB("Saltar", 20f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold)
+                        TB("Saltar · mantén B", 20f, color = Color(0xFF4A4B63), peso = FontWeight.ExtraBold, lineas = 1)
                     }
                 }
             }

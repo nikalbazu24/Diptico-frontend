@@ -29,12 +29,12 @@ import java.net.URL
 /** Una versión más nueva de Díptico publicada en GitHub. */
 data class VersionNueva(val numero: Int, val nombre: String, val url: String, val bytes: Long, val notas: String)
 
+    private const val REPO = "Nikalbazu24/diptico-frontend"
 /**
  * Actualizaciones desde la misma app: mira las versiones publicadas en GitHub, avisa cuando hay una nueva,
  * la descarga y le pide a Android que la instale encima (se conservan tus juegos y ajustes).
  */
 object Actualizador {
-    private const val REPO = "Nikalbazu24/diptico-frontend"
     private const val CANAL = "actualizaciones"
     private const val AVISO = 4471
     private const val REVISION = 4472
@@ -139,13 +139,15 @@ object Actualizador {
                 destino.outputStream().use { salida ->
                     val buf = ByteArray(64 * 1024)
                     var leidos = 0L
-                    var ultimo = 0L
+                    var ultimoAviso = 0L
                     while (true) {
                         val n = entrada.read(buf)
                         if (n < 0) break
                         salida.write(buf, 0, n)
                         leidos += n
-                        if (total > 0 && leidos - ultimo > 256 * 1024) { ultimo = leidos; avance((leidos.toFloat() / total).coerceIn(0f, 1f)) }
+                        // El avance se avisa como mucho 5 veces por segundo: cada aviso redibuja la pantalla.
+                        val ahora = android.os.SystemClock.uptimeMillis()
+                        if (total > 0 && ahora - ultimoAviso >= 200L) { ultimoAviso = ahora; avance((leidos.toFloat() / total).coerceIn(0f, 1f)) }
                     }
                 }
             }
@@ -162,7 +164,7 @@ object Actualizador {
             ctx.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 
     /** Le entrega el APK a Android para instalarlo encima. Android muestra su propia ventana para confirmar. */
@@ -253,7 +255,7 @@ class ReceptorInstalacion : BroadcastReceiver() {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val confirmar = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java) else intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                confirmar?.let { try { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+                confirmar?.let { try { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
             }
             PackageInstaller.STATUS_SUCCESS -> intent.getStringExtra("paquete")?.takeIf { it != ctx.packageName }?.let { runCatching { Diptico.emuladorInstalado(it) } }
             else -> {

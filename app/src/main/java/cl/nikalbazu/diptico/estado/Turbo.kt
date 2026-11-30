@@ -47,12 +47,12 @@ object Turbo {
                 val pkg = ai.packageName
                 val sistema = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 || (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
                 if (sistema || pkg == ctx.packageName || pkg == teclado || pkg in protegidos) continue
-                try { am?.killBackgroundProcesses(pkg); n++ } catch (_: Exception) {}
+                try { am?.killBackgroundProcesses(pkg); n++ } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             }
         }
         System.gc()
         // Android tarda un poquito en devolver la memoria.
-        try { Thread.sleep(450) } catch (_: Exception) {}
+        try { Thread.sleep(450) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         val despues = memoriaLibreMb(ctx)
         return Resultado(n, (despues - antes).coerceAtLeast(0), despues)
     }
@@ -65,7 +65,7 @@ object Turbo {
         ctx.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
 
     fun pedirNoMolestar(ctx: Context) {
-        try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+        try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 
     /** Activa "No molestar" al jugar (solo alarmas y prioritarias) y lo devuelve como estaba al terminar. */
@@ -80,6 +80,6 @@ object Turbo {
                 filtroAntes?.let { nm.setInterruptionFilter(it) }
                 filtroAntes = null
             }
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
 }

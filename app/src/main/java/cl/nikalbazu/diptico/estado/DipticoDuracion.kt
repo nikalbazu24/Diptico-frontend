@@ -69,55 +69,6 @@ fun Diptico.pedirDuracion(clave: String, alTerminar: ((CuantoDura.Duracion?) -> 
     }
 }
 
-
-/**
- * Busca la caja real del juego (comunidad, después ScreenScraper o TheGamesDB) y la deja guardada en el equipo.
- * Automática: nunca toca una caja armada por la persona, y si la caja ya tiene caras espera 30 días para volver a
- * mirar (2 días si nunca se encontró nada). [forzar] = la persona lo pidió: busca igual y, si no encuentra, conserva la de antes.
- */
-fun Diptico.pedirCaras(clave: String, forzar: Boolean = false) {
-    val e = estado.value
-    val c = e.raspadores
-    val conRaspadores = c.screenscraper || c.conTgdb
-    if (!conRaspadores && !CajasComunidad.disponible) return
-    if (e.juegosPorClave[clave] == null) return
-    val ya = e.extra.caras[clave]
-    if (!forzar && ya != null) {
-        if (ya.propia) return
-        val completa = ya.reverso != null && ya.frente != null
-        val espera = if (ya.tiene) 30L * 86_400_000L else 2L * 86_400_000L
-        if (completa || System.currentTimeMillis() - ya.buscado < espera) return
-    }
-    if (!buscandoCaras.add(clave)) return
-    scope.launch {
-        try {
-            // Primero la comunidad (cajas armadas o escaneadas por otras personas), después ScreenScraper y TheGamesDB.
-            if (runCatching { cajaDeLaComunidad(clave, respetarPropia = !forzar) }.getOrDefault(false)) {
-                if (forzar) avisar("¡Encontré la caja en la comunidad!")
-                return@launch
-            }
-            if (!conRaspadores) {
-                val ahora = System.currentTimeMillis()
-                guardarCaras(clave, (estado.value.extra.caras[clave] ?: CarasGuardadas(null, null, ahora)).copy(buscado = ahora))
-                if (forzar) avisar(
-                    if (estado.value.extra.caras[clave]?.tiene == true) "No está en la comunidad. Conservé la caja que tenías"
-                    else "No está en la comunidad todavía. Puedes armarla tú con «Armar la caja con una imagen»"
-                )
-                return@launch
-            }
-            val hallada = cajaDeInternet(clave, explicito = forzar)
-            if (forzar) avisar(when {
-                hallada -> "Listo, encontré la caja"
-                estado.value.extra.caras[clave]?.tiene == true -> "No encontré otra caja. Conservé la que tenías"
-                else -> "No encontré la caja de este juego"
-            })
-        } finally {
-            buscandoCaras.remove(clave)
-        }
-    }
-}
-
-
 /** DIPPO responde cuánto dura el juego y cuánto te queda, sin IA. */
 internal fun Diptico.responderDuracion(clave: String) {
     val j = estado.value.juegosPorClave[clave] ?: return
@@ -140,7 +91,6 @@ internal fun Diptico.responderDuracion(clave: String) {
     }
 }
 
-
 /**
  * Abre a DIPPO. Si es la primera vez o pasó un rato, él habla primero: te cuenta qué notó (lo último que
  * jugaste, tu nota, un juego olvidado) y te deja botones listos, así no tienes que escribir nada.
@@ -155,22 +105,18 @@ fun Diptico.abrirAsistente() {
     ultimaCharla = ahora
 }
 
-
 internal fun Diptico.leerSiHablo(texto: String) {
     if (porVoz && estado.value.extra.dippoVoz && !texto.startsWith("⚠")) cl.nikalbazu.diptico.audio.VozDippo.decir(app, texto, estado.value.idioma)
     porVoz = false
 }
 
-
 fun Diptico.escribirAlAsistente() {
     abrirTexto("asistente")
 }
 
-
 fun Diptico.borrarChat() {
     actualizar { it.copy(chat = emptyList(), indice = 0) }
 }
-
 
 /** Lo que se puede elegir con la cruceta en el asistente: escribir, los botones de la última respuesta o las sugerencias. */
 fun Diptico.elementosAsistente(e: Estado = estado.value): List<Opcion> = buildList {
@@ -192,12 +138,10 @@ fun Diptico.elementosAsistente(e: Estado = estado.value): List<Opcion> = buildLi
     }
 }
 
-
 fun Diptico.hablarConBisa() {
     if (estado.value.panel != Panel.ASISTENTE) abrirAsistente()
     dictar("bisa")
 }
-
 
 internal fun Diptico.respuestaBisa(mensaje: MensajeChat, pregunta: String? = null) {
     leerSiHablo(mensaje.texto)
@@ -207,10 +151,8 @@ internal fun Diptico.respuestaBisa(mensaje: MensajeChat, pregunta: String? = nul
     }
 }
 
-
 /** La clave guardada para una IA en la nube. */
 fun Diptico.claveDe(p: String, e: Estado = estado.value) = when (p) { "gemini" -> e.claveGemini; "openai" -> e.claveOpenAI; else -> "" }
-
 
 /** Qué IA usa DIPPO ahora: local (en la consola), gemini, openai o "ninguno". */
 fun Diptico.motorEfectivo(e: Estado = estado.value): String = when (e.motorIA) {
@@ -221,11 +163,9 @@ fun Diptico.motorEfectivo(e: Estado = estado.value): String = when (e.motorIA) {
     }
 }
 
-
 fun Diptico.nombreMotor(m: String) = when (m) {
     "local" -> "En tu consola"; "gemini" -> "Gemini"; "openai" -> "ChatGPT"; "ninguno" -> "Sin IA aún"; else -> "Automático"
 }
-
 
 /** Valor que se muestra en el menú: el motor elegido (y, en automático, cuál está usando). */
 fun Diptico.textoMotor(e: Estado = estado.value): String = when {
@@ -234,7 +174,6 @@ fun Diptico.textoMotor(e: Estado = estado.value): String = when {
     else -> "Auto · " + nombreMotor(motorEfectivo(e))
 }
 
-
 /** Una IA en la nube con clave, para temas y nombres: la de DIPPO si es de la nube, si no la primera con clave. */
 fun Diptico.llaveNube(e: Estado = estado.value): Llave? {
     val m = motorEfectivo(e)
@@ -242,33 +181,18 @@ fun Diptico.llaveNube(e: Estado = estado.value): Llave? {
     return IA.PROVEEDORES.firstOrNull { claveDe(it, e).isNotBlank() }?.let { Llave(it, claveDe(it, e)) }
 }
 
-
 /** Para algo que necesita IA en la nube y no hay ninguna clave: abre el selector de IA con una explicación. */
 internal fun Diptico.pedirIANube(para: String) {
     abrirGaleria("ia")
     avisar("$para necesita una IA en la nube. Gemini tiene un nivel gratis: elígela y pega tu clave.")
 }
 
-
 fun Diptico.elegirMotor(m: String) {
     almacen.guardarTexto("motorIA", m)
     actualizar { it.copy(motorIA = m) }
 }
 
-
-/** Elegir una IA en el selector: si le falta algo (bajarla o la clave), lo pide. */
-fun Diptico.elegirIA(m: String) {
-    val e = estado.value
-    when {
-        m == "local" && !IALocal.listo(app) -> { elegirMotor("local"); descargarIALocal() }
-        m in IA.PROVEEDORES && claveDe(m, e).isBlank() -> { elegirMotor(m); claveVieneDeGaleria = true; abrirTexto(claveTexto(m)) }
-        else -> { elegirMotor(m); avisar("DIPPO ahora usa: ${nombreMotor(m)}") }
-    }
-}
-
-
 fun Diptico.claveTexto(p: String) = if (p == "gemini") "ia_clave_gemini" else "ia_clave_openai"
-
 
 fun Diptico.preguntar(texto: String, forzarWeb: Boolean = false) {
     val e = estado.value
@@ -330,7 +254,6 @@ fun Diptico.preguntar(texto: String, forzarWeb: Boolean = false) {
     }
 }
 
-
 /** Baja la IA local (unos 1,6 GB). Se puede cortar y seguir después. */
 fun Diptico.descargarIALocal() {
     if (IALocal.listo(app)) { avisar("La IA local ya está lista"); return }
@@ -349,7 +272,6 @@ fun Diptico.descargarIALocal() {
         actualizar { it.copy(iaLocalLista = IALocal.listo(app)) }
     }
 }
-
 
 /** Las acciones sensibles al juego comprueban de nuevo el contexto al pulsarlas. */
 fun Diptico.ejecutarAccion(a: AccionChat) {
@@ -424,5 +346,62 @@ fun Diptico.ejecutarAccion(a: AccionChat) {
         }
         "buscar" -> actualizar { it.copy(panel = Panel.BUSCAR, busqueda = a.valor.take(40), indice = 0) }
         "menu" -> Seccion.values().firstOrNull { it.name.equals(a.valor, true) }?.let { abrirMenu(it) }
+    }
+}
+
+/**
+ * Busca la caja real del juego (comunidad, después ScreenScraper o TheGamesDB) y la deja guardada en el equipo.
+ * Automática: nunca toca una caja armada por la persona, y si la caja ya tiene caras espera 30 días para volver a
+ * mirar (2 días si nunca se encontró nada). [forzar] = la persona lo pidió: busca igual y, si no encuentra, conserva la de antes.
+ */
+fun Diptico.pedirCaras(clave: String, forzar: Boolean = false) {
+    val e = estado.value
+    val c = e.raspadores
+    val conRaspadores = c.screenscraper || c.conTgdb
+    if (!conRaspadores && !CajasComunidad.disponible) return
+    if (e.juegosPorClave[clave] == null) return
+    val ya = e.extra.caras[clave]
+    if (!forzar && ya != null) {
+        if (ya.propia) return
+        val completa = ya.reverso != null && ya.frente != null
+        val espera = if (ya.tiene) 30L * 86_400_000L else 2L * 86_400_000L
+        if (completa || System.currentTimeMillis() - ya.buscado < espera) return
+    }
+    if (!buscandoCaras.add(clave)) return
+    scope.launch {
+        try {
+            // Primero la comunidad (cajas armadas o escaneadas por otras personas), después ScreenScraper y TheGamesDB.
+            if (runCatching { cajaDeLaComunidad(clave, respetarPropia = !forzar) }.getOrDefault(false)) {
+                if (forzar) avisar("¡Encontré la caja en la comunidad!")
+                return@launch
+            }
+            if (!conRaspadores) {
+                val ahora = System.currentTimeMillis()
+                guardarCaras(clave, (estado.value.extra.caras[clave] ?: CarasGuardadas(null, null, ahora)).copy(buscado = ahora))
+                if (forzar) avisar(
+                    if (estado.value.extra.caras[clave]?.tiene == true) "No está en la comunidad. Conservé la caja que tenías"
+                    else "No está en la comunidad todavía. Puedes armarla tú con «Armar la caja con una imagen»"
+                )
+                return@launch
+            }
+            val hallada = cajaDeInternet(clave, explicito = forzar)
+            if (forzar) avisar(when {
+                hallada -> "Listo, encontré la caja"
+                estado.value.extra.caras[clave]?.tiene == true -> "No encontré otra caja. Conservé la que tenías"
+                else -> "No encontré la caja de este juego"
+            })
+        } finally {
+            buscandoCaras.remove(clave)
+        }
+    }
+}
+
+/** Elegir una IA en el selector: si le falta algo (bajarla o la clave), lo pide. */
+fun Diptico.elegirIA(m: String) {
+    val e = estado.value
+    when {
+        m == "local" && !IALocal.listo(app) -> { elegirMotor("local"); descargarIALocal() }
+        m in IA.PROVEEDORES && claveDe(m, e).isBlank() -> { elegirMotor(m); claveVieneDeGaleria = true; abrirTexto(claveTexto(m)) }
+        else -> { elegirMotor(m); avisar("DIPPO ahora usa: ${nombreMotor(m)}") }
     }
 }

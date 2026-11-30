@@ -54,11 +54,10 @@ import kotlinx.coroutines.withContext
 
 fun Diptico.esGrupoAjustes(s: Seccion) = s in GRUPOS_AJUSTES
 
-
 /** El menú ahora muestra solo las seis secciones nuevas; las de antes siguen abriéndose por dentro y con Buscar. */
 @Suppress("UNUSED_PARAMETER")
-fun Diptico.seccionesMenu(simple: Boolean = estado.value.menuSimple): List<Seccion> = GRUPOS_AJUSTES.keys.toList()
-
+/** «Lo esencial» va primero (lo de todos los días, en una sola lista); después las ocho secciones completas. */
+fun Diptico.seccionesMenu(simple: Boolean = estado.value.menuSimple): List<Seccion> = listOf(Seccion.ESENCIAL) + GRUPOS_AJUSTES.keys.toList()
 
 /** L1/R1 y la cruceta en la columna de secciones: la anterior o la siguiente de las que se ven. */
 fun Diptico.saltarSeccion(delta: Int, envolver: Boolean) {
@@ -70,7 +69,6 @@ fun Diptico.saltarSeccion(delta: Int, envolver: Boolean) {
     if (envolver) elegirSeccion(s[n]) else actualizar { it.copy(seccion = s[n], indice = 0) }
 }
 
-
 fun Diptico.cambiarMenuSimple(v: Boolean) {
     almacen.guardarBool("menuSimple", v)
     val visibles = seccionesMenu(v)
@@ -78,12 +76,10 @@ fun Diptico.cambiarMenuSimple(v: Boolean) {
     avisar(if (v) "Menú simple: lo avanzado está en «Más ajustes»" else "Menú completo: todas las secciones a la vista")
 }
 
-
 internal fun Diptico.opcionMenuSimple(e: Estado) = Opcion(
     "Menú simple", if (e.menuSimple) "Sí" else "No", Icono.VISTA,
     "Sí: solo las secciones de todos los días y las avanzadas juntas en «Más ajustes». No: todas las secciones en la columna. Buscar encuentra cualquier ajuste igual.",
 ) { cambiarMenuSimple(!estado.value.menuSimple) }
-
 
 /** «Más ajustes»: cada sección avanzada con lo que trae, para abrirla de un toque. */
 internal fun Diptico.opcionesMas(e: Estado): List<Opcion> {
@@ -95,12 +91,10 @@ internal fun Diptico.opcionesMas(e: Estado): List<Opcion> {
     return lista
 }
 
-
 /** Las opciones de una sección. Se arman una vez por cada cambio de estado (las dos pantallas las comparten). */
 /** Subtítulo que agrupa las opciones largas de algunas secciones (así es más fácil encontrar algo). "" = sin grupo. */
 /** El subtítulo de [o] en la sección [s]: el que trae la opción, o el que se deduce de su título. */
 fun Diptico.grupoOpcion(s: Seccion, o: Opcion): String = o.grupo ?: grupoOpcion(s, o.titulo)
-
 
 fun Diptico.grupoOpcion(s: Seccion, t: String): String = when (s) {
     Seccion.BIBLIOTECA -> when {
@@ -162,7 +156,6 @@ fun Diptico.grupoOpcion(s: Seccion, t: String): String = when (s) {
     else -> ""
 }
 
-
 fun Diptico.opcionesSeccion(s: Seccion): List<Opcion> {
     val e = estado.value
     // Moverse por la lista (indice) no cambia las opciones: no se vuelven a armar en cada paso.
@@ -171,10 +164,8 @@ fun Diptico.opcionesSeccion(s: Seccion): List<Opcion> {
     return c.getOrPut(s) { condensar(s, filtrarPorEquipo(armarOpciones(s))) }
 }
 
-
 /** Lo que cambia las opciones del menú (moverse por las listas no las cambia). */
 fun Diptico.claveMenu(e: Estado): Estado = e.copy(indice = 0, enOpciones = false, extra = e.extra.copy(subSel = 0, subOpcion = -1, desplegableSel = 0))
-
 
 /**
  * Ajustes condensados: en una sección larga, cada grupo muestra sus 3 primeras opciones y el resto queda
@@ -205,7 +196,6 @@ internal fun Diptico.condensar(s: Seccion, l: List<Opcion>): List<Opcion> {
     return salida
 }
 
-
 fun Diptico.abrirSubOpciones(titulo: String) {
     val e = estado.value
     val i = opcionesSeccion(e.seccion).indexOfFirst { it.titulo == titulo && it.sub != null }
@@ -213,21 +203,17 @@ fun Diptico.abrirSubOpciones(titulo: String) {
     actualizar { it.copy(indice = i, extra = it.extra.copy(subOpcion = i, subSel = 0)) }
 }
 
-
 fun Diptico.cerrarSubOpciones() {
     if (estado.value.extra.subOpcion >= 0) actualizar { it.copy(extra = it.extra.copy(subOpcion = -1, subSel = 0)) }
 }
-
 
 /** Las opciones de la ventana abierta (null = no hay ventana). */
 fun Diptico.subOpciones(e: Estado): List<Opcion>? =
     if (e.panel == Panel.MENU && e.extra.subOpcion >= 0) opcionesSeccion(e.seccion).getOrNull(e.extra.subOpcion)?.sub else null
 
-
 /** La opción que se explica arriba: la marcada en la ventana, o la de la lista. */
 fun Diptico.opcionEnFoco(e: Estado): Opcion? =
     subOpciones(e)?.getOrNull(e.extra.subSel) ?: if (e.enOpciones) opcionesSeccion(e.seccion).getOrNull(e.indice) else null
-
 
 /** Usa la opción [i] de la ventana (A o →; con [menos], ←). Si abre otra cosa, la ventana se cierra. */
 fun Diptico.usarSubOpcion(i: Int = estado.value.extra.subSel, menos: Boolean = false) {
@@ -240,7 +226,6 @@ fun Diptico.usarSubOpcion(i: Int = estado.value.extra.subSel, menos: Boolean = f
     if (estado.value.panel != Panel.MENU) actualizar { it.copy(extra = it.extra.copy(subOpcion = -1, subSel = 0)) }
 }
 
-
 /** Ajustes que más se usan, sacados de todas las secciones. O, si se buscó algo, lo que coincide. */
 internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
     val todas = Seccion.values().filter { it != Seccion.ESENCIAL && it != Seccion.MAS && it != Seccion.PERFIL && !esGrupoAjustes(it) }.flatMap { s -> armarOpciones(s).map { s to it } }
@@ -252,12 +237,11 @@ internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
         return listOf(Opcion("Quitar la búsqueda", "\"${e.buscarAjuste}\" · ${res.size}", Icono.CERRAR) { actualizar { it.copy(buscarAjuste = "", indice = 0) } }) + res
     }
     val elegidos = listOf(
-        "Tienda de temas", "Modo", "Tamaño de letra", "Modo de pantallas", "Intercambiar pantallas", "Teclado", "Música de fondo",
-        "Sonidos al moverte", "Fechas especiales", "Efecto de los botones", "Fluidez", "DIPPO mientras juegas",
+        "Tienda de temas", "Modo", "Tamaño de letra", "Escala de la interfaz", "Modo de pantallas", "Intercambiar pantallas",
+        "Música de fondo", "Sonidos al moverte", "Volver a buscar juegos", "Guía de botones",
     )
     val lista = mutableListOf(
         Opcion("Buscar un ajuste", "Y", Icono.BUSCAR, "Escribe una palabra (música, tema, teclado…) y te muestro dónde está, aunque esté en una sección avanzada.") { abrirTexto("buscar_ajuste") },
-        opcionMenuSimple(e),
         Opcion("Idioma", (Idioma.IDIOMAS.firstOrNull { it.first == e.idioma }?.second ?: e.idioma), Icono.IDIOMA) { abrirMenu(Seccion.IDIOMA) },
         Opcion("Acomodar el inicio", icono = Icono.EDITAR, ayuda = "Mueve, agranda y cambia el estilo de tus widgets. También manteniendo apretado el inicio.") { cerrarPanel(); editarWidgets() },
         Opcion("Hablar con DIPPO", icono = Icono.BISA) { abrirAsistente() },
@@ -265,7 +249,6 @@ internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
     for (t in elegidos) todas.firstOrNull { it.second.titulo == t }?.let { lista += it.second }
     return lista
 }
-
 
 internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
     GRUPOS_AJUSTES[s]?.let { partes -> return submenus(s, partes) }
@@ -359,10 +342,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 }
             }
             lista += Opcion(
-                "Diseño Colección viva", if (e.extra.coleccionViva) "Sí" else "No", Icono.TEMA,
-                "El diseño nuevo: arte del juego en grande, cajas en 3D, carpetas con la historia de cada consola y widgets que toman tu tema. Apágalo para volver al de antes.",
-            ) { alternarColeccionViva(!estado.value.extra.coleccionViva) }
-            lista += Opcion(
                 "Tamaño de letra", nombreTam(e.tamTexto), Icono.TEXTO,
                 "Agranda todas las letras de Díptico. Se nota al instante.",
             ) {
@@ -429,14 +408,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 val v = !estado.value.extra.dippoSaludo
                 almacen.guardarBool("dippoSaludo", v)
                 actualizar { it.copy(extra = it.extra.copy(dippoSaludo = v)) }
-            }
-            lista += Opcion(
-                "Trucos y datos escondidos", if (e.extra.dippoDatos) "Sí" else "No", Icono.CHISPA,
-                "De vez en cuando DIPPO te cuenta, en su globito, una función de Díptico que quizás no conocías. Desliza el globito para sacarlo.",
-            ) {
-                val v = !estado.value.extra.dippoDatos
-                almacen.guardarBool("dippoDatos", v)
-                actualizar { it.copy(extra = it.extra.copy(dippoDatos = v)) }
             }
             lista += Opcion(
                 "Avisos de DIPPO en la campana", if (e.extra.dippoAvisos) "Sí" else "No", Icono.CAMPANA,
@@ -523,25 +494,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 listOf("apagadas", "suaves", "normales", "intensas"), listOf("Apagadas", "Suaves", "Normales", "Intensas"),
                 e.extra.animaciones, grupo = "Movimiento",
             ) { v -> almacen.guardarTexto("animaciones", v); actualizar { it.copy(extra = it.extra.copy(animaciones = v)) } }
-            lista += opcionLista(
-                "Portada de arriba", Icono.TEMA,
-                "Vitrina de cajas: la caja del juego al centro, con las de al lado asomándose inclinadas. PS5 con caja: el arte del juego de fondo, su logo e información a la izquierda y su caja 3D flotando (abajo quedan los íconos para elegir). Arte del juego: la imagen en grande con su información.",
-                listOf("cajas", "ps5", "arte"), listOf("Vitrina de cajas", "PS5 con caja", "Arte del juego"), e.extra.portada, grupo = "Movimiento",
-            ) { v ->
-                almacen.guardarTexto("portadaArriba", v)
-                actualizar { it.copy(extra = it.extra.copy(portada = v)) }
-                // Con la PS5 arriba, abajo va el selector de íconos (se puede cambiar después en «Vista de juegos»).
-                if (v == "ps5" && estado.value.vista != "iconos") { almacen.guardarTexto("vista", "iconos"); actualizar { it.copy(vista = "iconos") } }
-            }
-            lista += Opcion(
-                "Fondo difuminado con la caja 3D", if (e.extra.fondoDifuminado) "Sí" else "No", Icono.PORTADA,
-                "Aplica un leve desenfoque al arte de fondo cuando arriba se ve la caja 3D, para que la caja destaque. Apágalo si prefieres el arte nítido.",
-                grupo = "Movimiento",
-            ) {
-                val v = !estado.value.extra.fondoDifuminado
-                almacen.guardarBool("fondoDifuminado", v)
-                actualizar { it.copy(extra = it.extra.copy(fondoDifuminado = v)) }
-            }
             lista += Opcion(
                 "Logo de la consola en las cajas", if (e.extra.bandaCaja) "Sí" else "No", Icono.PORTADA,
                 "Una franja arriba del frente con el logo de la consola, como en las cajas de PS2 o Switch. Usa el logo que elijas para la consola (Editar consola › Logo); si no hay, su nombre. Apágalo si tus portadas ya traen la franja.",
@@ -808,7 +760,6 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
     return lista.groupBy { grupoOpcion(s, it) }.values.flatten()
 }
 
-
 /** Partes que van enteras en un solo submenú (sus grupos internos son muy chicos para separarlos). */
 private val PARTES_ENTERAS = setOf(Seccion.SOBREMESA, Seccion.RENDIMIENTO, Seccion.CONSOLAS, Seccion.IDIOMA, Seccion.CONSOLA, Seccion.DECORACIONES, Seccion.EMULADORES)
 
@@ -888,7 +839,7 @@ private const val MAX_PRINCIPALES = 6
 
 /** Lo más usado de cada sección de Ajustes, en el orden en que se muestra. */
 private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
-    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Portada de arriba", "Medidor de fluidez"),
+    Seccion.G_ESTILO to listOf("Tienda de temas", "Modo", "Tamaño en la pantalla de arriba", "Escala de la interfaz", "Íconos de consola", "Medidor de fluidez"),
     Seccion.G_BIBLIOTECA to listOf("Estilo de las carpetas", "Tono de las carpetas", "Ordenar carpetas", "Carpetas de juegos", "Switch 2 y ports nativos", "Descargar portadas que faltan"),
     Seccion.G_WIDGETS to listOf("Estudio de widgets", "Agregar widgets", "Elegir las apps del dock", "Barra de accesos", "Preguntar dónde quedaste", "Usar el inicio nuevo"),
     Seccion.G_JUEGOS to listOf(TITULO_EMU_CONSOLAS, "Emuladores al día", TITULO_EMU_JUEGOS, "Modo turbo al jugar", "Optimizar ahora"),
@@ -896,7 +847,6 @@ private val PRINCIPALES: Map<Seccion, List<String>> = mapOf(
     Seccion.G_CONTROLES to listOf("Sticks", "Música de fondo", "Volumen", "Sonidos al moverte"),
     Seccion.G_SISTEMA to listOf("Respaldo en Google Drive", "Respaldar ahora", "Idioma", "Buscar actualizaciones", "Ver las novedades de esta versión", "Recorrido por Díptico"),
 )
-
 
 /** Qué hace una opción y cómo se cambia: su ayuda, o una explicación armada con su valor si no tiene. */
 fun explicacion(o: Opcion): String = o.ayuda.ifBlank {
@@ -908,7 +858,6 @@ fun explicacion(o: Opcion): String = o.ayuda.ifBlank {
     }
 }
 
-
 /** La opción cuyo menú desplegable está abierto: la del submenú si hay uno abierto, si no la de la sección. */
 fun Diptico.opcionDesplegada(e: Estado): Opcion? =
     if (e.extra.desplegable < 0) null
@@ -916,7 +865,6 @@ fun Diptico.opcionDesplegada(e: Estado): Opcion? =
         if (e.extra.rapidoGrupo >= 0) opcionesGrupoRapido(e.extra.rapidoGrupo).getOrNull(e.extra.desplegable)
         else opcionesRapido().getOrNull(e.extra.desplegable)
     } else subOpciones(e)?.getOrNull(e.extra.desplegable) ?: opcionesSeccion(e.seccion).getOrNull(e.extra.desplegable)
-
 
 /** Manda el informe de fluidez por el mismo camino que el reporte de fallas (con su confirmación). */
 fun Diptico.enviarInformeFluidez() {
@@ -926,7 +874,6 @@ fun Diptico.enviarInformeFluidez() {
     reportePendiente = Fallas.Reporte(detalle, false)
     confirmarReporte("Informe de fluidez (medidor de fps)")
 }
-
 
 /**
  * ◀ ▶ en Ajustes: cambia el valor de la opción marcada sin abrir nada. Una lista pasa a la alternativa anterior o
@@ -948,7 +895,6 @@ fun Diptico.cambiarEnFila(d: Int): Boolean {
     }
     return false
 }
-
 
 /** El servicio de una opción de Cuentas por su título (las de un solo paso se llaman como el servicio). */
 private fun servicioDe(titulo: String): String = when {

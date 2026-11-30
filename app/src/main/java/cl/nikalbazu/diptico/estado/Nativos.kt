@@ -138,7 +138,7 @@ object Nativos {
 
     fun equipo(ctx: Context): Equipo {
         val mem = ActivityManager.MemoryInfo()
-        try { ctx.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mem) } catch (_: Exception) {}
+        try { ctx.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mem) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         val chip = if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}".trim() else Build.HARDWARE
         val qualcomm = listOf(chip, Build.HARDWARE, Build.BOARD).any { s ->
             val x = s.lowercase()
@@ -361,13 +361,6 @@ fun Diptico.elegirEmuladorConsola(consolaId: String, orden: String) {
     almacen.guardarEmuladores(m)
     actualizar { it.copy(emuladores = m) }
 }
-
-/** ¿Tiene algo que mostrar el centro en esta consola? (para ofrecerlo desde la carpeta de Switch, Switch 2 o Ports). */
-fun esConsolaNativa(consolaId: String) = consolaId == "switch2" || consolaId == "switch" || consolaId == Consolas.PORTS
-
-/** La pestaña del centro que corresponde a la consola: Switch 2 (0) o Ports nativos (1, donde está Peanuts Native). */
-fun pestanaNativaDe(consolaId: String) = if (consolaId == "switch2") 0 else 1
-
 
 /** Baja la última versión de un port desde su página de GitHub y la instala (si no publica APK, abre su página). */
 fun Diptico.instalarPort(p: PortNativo) = instalarDesdeGitHub(p.nombre, p.paquete, p.enlace)

@@ -1,3 +1,24 @@
+# Díptico 2.0.3 beta — más limpio, simple y fluido
+
+- **Cambiado · Un solo diseño:** Colección viva es el único diseño de Díptico. Se quitó el interruptor para volver al diseño viejo y todas sus pantallas. Con una ventana abierta (búsqueda, opciones, ficha…), la pantalla de arriba ya no salta a la portada vieja.
+- **Quitado · Lo que ya no se usaba:** Liquid Glass (estaba apagado de por vida), la vitrina de cajas vieja, el editor «Lugar en la vitrina», los inicios viejos de una pantalla y la tele, y unas 4.700 líneas de código sin uso.
+- **Quitado · Ajustes sin efecto:** Vista de consolas, Barra de abajo, Estilo, Tono, Tamaño y Recorrido de las carpetas, Abrir carpetas, Portada de arriba, Fondo difuminado con la caja 3D, Barra de accesos, Íconos en las carpetas y Trucos de DIPPO. Ninguna cambiaba nada en el diseño actual.
+- **Mejorado · Fluidez:** la biblioteca y sus imágenes viven en archivos propios (antes iban dentro del archivo de ajustes, que Android cargaba entero al abrir y reescribía con cada ajuste). Se migra sola. Las descargas avisan su avance como mucho 4–5 veces por segundo (antes redibujaban las dos pantallas decenas de veces por segundo).
+- **Mejorado · Al día:** Android 15 (SDK 35), Compose 1.8 y AGP 8.7: interfaz más fluida y lista para equipos nuevos.
+- **Agregado · Guía de botones:** Ajustes › Controles › «Guía de botones» muestra todo lo que hace el mando.
+- **Agregado · Saltar el recorrido con el mando:** mantener B un segundo (el botón «Saltar» sigue para el dedo).
+- **Quitado · Combinaciones de botones:** se acabaron Start + R3, Start + L3, Start + A, los dobles toques y los botones extra «con Start». Cada botón hace una sola cosa: Start abre Ajustes (mantenerlo, el centro de control), L3 busca y R3 cambia la vista; tus apps y tu perfil se abren con sus botones en pantalla. Bonus: L3, R3 y Start responden al instante (antes esperaban un tercio de segundo por si venía un doble toque).
+- **Agregado · «Lo esencial» en Ajustes:** es la primera sección y junta lo de todos los días (tema, modo, letra, pantallas, música, buscar juegos, guía de botones, idioma y DIPPO). Las ocho secciones completas siguen debajo.
+- **Mejorado · Reportes más útiles:** 52 errores que Díptico se tragaba en silencio ahora quedan anotados (uno igual como mucho por minuto) y viajan en el próximo reporte a tu Drive.
+- **Agregado · Android TV:** Díptico aparece en el inicio de la tele (con su banner). En teléfonos (APK -movil) se usa siempre acostado.
+- **Agregado · Cuentas cifradas:** las claves de RetroAchievements, IA, Discord y raspadores se guardan cifradas con el Keystore del equipo (las viejas se cifran solas).
+- **Corregido · Carpetas abajo:** la carpeta elegida ya no queda cortada ni tapada por los botones flotantes.
+- **Corregido · Repetidos:** DIPPO ya no repite «Ibas en…» cuando el próximo paso está al lado; en Tu espacio, si hay un reloj grande, la hora no se repite arriba.
+- **Traducido:** 230 textos más (Ajustes, avisos y botones) en inglés, portugués, chino y japonés.
+- **Qué probar en la consola:** abrir Díptico (la biblioteca debe aparecer igual que antes); moverse por carpetas hasta la última fila; L3, R3 y Start (ahora responden al instante); abrir Ajustes (parte en «Lo esencial»); Ajustes › Controles › Guía de botones; abrir una búsqueda o la ficha y mirar que arriba no cambie el estilo; mantener B en el recorrido («Volver a configurar»); si usas RetroAchievements o la IA, comprobar que sigue conectada.
+
+---
+
 # Díptico 2.0.2 beta — ports en su consola
 
 - **Agregado · Elegir consola al agregar un port:** al marcar una app en **Ajustes › Biblioteca › Ports y apps**, Díptico ahora pregunta a qué consola corresponde (sugiriendo automáticamente la consola original cuando la reconoce, por ejemplo PS4, N64, GameCube o Xbox 360).

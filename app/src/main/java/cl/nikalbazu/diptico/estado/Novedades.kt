@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "ports-por-consola-2.0-82"
-    const val NOMBRE = "2.0.2 · Ports en su consola"
+    const val ID = "limpieza-total-2.0-83"
+    const val NOMBRE = "2.0.3 · Más limpio, simple y fluido"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -624,9 +624,15 @@ object Novedades {
             Pagina("Ports en carpetas de Switch 2", "Díptico reconoce los ports nativos de Banana Native (Switch 2) y Peanuts Native (Switch 1) aunque estén en carpetas sin .nup y los abre directo al juego.", Icono.MANDO, 0xFF00C3E3, "Switch 2"),
             Pagina("Biblioteca más limpia y tour pulido", "Ya no aparecen carpetas temporales WORK- ni carpetas de Boxshelf como si fueran juegos. El recorrido de DIPPO quedó corregido en los pasos 11 al 17, con botones Anterior y Saltar.", Icono.BISA, 0xFFFF7A59, "Tour"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("ports-por-consola-2.0-82", "2.0.2 · Ports en su consola", listOf(
             Pagina("Ports en su propia consola", "Al agregar un port, Díptico pregunta a qué consola corresponde (por ejemplo PS4, N64 o GameCube). Aunque no tengas carpeta de ROMs de esa consola, crea una carpeta interna con su identificador propio para mostrarla en tu parrilla.", Icono.APPS, 0xFF003791, "Ports"),
             Pagina("Directo al juego y vuelta limpia", "Los ports se abren directo al juego limpiando tareas previas para que al salir vuelvas directo a Díptico.", Icono.JUGAR, 0xFF2EC4A6, "A"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Un solo Díptico", "Colección viva es ahora el único diseño: se fueron el diseño viejo, Liquid Glass y la vitrina antigua. Con una ventana abierta, la pantalla de arriba ya no salta a otro estilo.", Icono.ESTRELLA, 0xFF6B4EFF, "Inicio"),
+            Pagina("Más rápido y liviano", "Tu biblioteca vive en su propio archivo (antes se cargaba entera con cada ajuste) y las descargas ya no redibujan las pantallas a cada rato. Díptico usa Android 15 y Compose al día.", Icono.CHISPA, 0xFF2EC4A6, "Fluidez"),
+            Pagina("Ajustes que sí hacen algo", "Ajustes parte en «Lo esencial» y quitamos más de diez opciones sin efecto. Se acabaron las combinaciones: cada botón hace una sola cosa (mira la «Guía de botones» en Ajustes › Controles).", Icono.AJUSTES, 0xFFFF7A59, "Start"),
+            Pagina("Tus cuentas, cifradas", "Las claves de RetroAchievements, la IA, Discord y las fuentes de imágenes quedan cifradas con una llave de tu equipo.", Icono.MUNDO, 0xFF00C3E3, "Cuentas"),
         )),
     )
 
@@ -675,10 +681,10 @@ object Novedades {
         Pagina("De vuelta a tus widgets", "Desliza hacia el lado (o pulsa L2) para volver a tus widgets. Puedes seguir deslizando sin fin.", Icono.APPS, 0xFF3BA8FF, "Deslizar · L2"),
         Pagina("Galería de widgets", "Pulsa Y para abrir la galería: reloj, clima, música, tus juegos y más.", Icono.APPS, 0xFFFF9B54, "Y"),
         Pagina("Arma tu espacio", "Pulsa X para editar: mueve los widgets, cambia su tamaño, agrega páginas y elige el fondo.", Icono.EDITAR, 0xFF2EC4A6, "X"),
-        Pagina("Tus aplicaciones", "Pulsa Start + R3 (o el botón Apps) para abrir todas tus aplicaciones. Las favoritas se fijan en el dock.", Icono.APPS, 0xFFFF9B54, "Start + R3"),
+        Pagina("Tus aplicaciones", "Toca el botón Apps (o pulsa A) para abrir todas tus aplicaciones. Las favoritas se fijan en el dock.", Icono.APPS, 0xFFFF9B54, "Apps"),
         Pagina("Busca tus juegos", "Pulsa L3 para buscar cualquier juego de tu colección al instante.", Icono.BUSCAR, 0xFF3BA8FF, "L3"),
         Pagina("Ajustes", "Pulsa Start para abrir los ajustes: temas, pantallas, controles, emuladores y más.", Icono.AJUSTES, 0xFF6B4EFF, "Start"),
-        Pagina("Tu perfil", "Mantén Start y pulsa A para abrir tu perfil, con tus horas de juego y tus logros.", Icono.MANDO, 0xFF2EC4A6, "Start + A"),
+        Pagina("Tu perfil", "Toca tu foto (o pulsa A) para abrir tu perfil, con tus horas de juego y tus logros.", Icono.MANDO, 0xFF2EC4A6, "A"),
         Pagina("¡Díptico es tuyo!", "Ya sabes moverte. Puedes repetir este recorrido cuando quieras desde Ajustes. ¡A jugar!", Icono.BISA, 0xFFFF7A59, "A"),
     )
 

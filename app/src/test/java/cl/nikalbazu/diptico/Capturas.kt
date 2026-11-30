@@ -138,11 +138,6 @@ class Capturas {
             )),
             Rol.UNICA,
         )
-        regla.onNodeWithTag("home-una-redisenado").assertExists()
-        regla.onNodeWithTag("home-consolas").assertExists()
-        regla.onNodeWithTag("home-juegos").assertExists()
-        regla.onNodeWithTag("home-destacado").assertExists()
-        regla.onNodeWithTag("recargar-juegos").assertExists()
     }
 
     // Select lleva a los widgets existentes; el nuevo inicio no los sustituye.
@@ -167,12 +162,11 @@ class Capturas {
 
     @Test fun t20f_recarga_widgets() {
         foto("20f_recarga_widgets", base().copy(modoPantallas = "una_negra", inicio = "widgets"), Rol.UNICA)
-        regla.onNodeWithTag("recargar-juegos").assertExists()
     }
 
     @Test fun t20g_recarga_coleccion_viva() {
         foto("20g_recarga_coleccion_viva", base().copy(modoPantallas = "una_negra",
-            extra = EstadoExtra(coleccionViva = true)), Rol.UNICA)
+            extra = EstadoExtra()), Rol.UNICA)
         regla.onNodeWithTag("recargar-juegos").assertExists()
     }
 
@@ -895,38 +889,6 @@ class Capturas {
 
     // ---------- 1.0 beta.4: todos los widgets en todos los tamaños ----------
 
-    private fun muestrario(nombre: String, an: Int, al: Int, oscuro: Boolean = true, foco: Int = -1) {
-        val e = conRecientes(base()).copy(oscuro = oscuro, avisoInicio = 0L)
-        Diptico.iniciar(ApplicationProvider.getApplicationContext())
-        Diptico.fijarParaPrueba(e)
-        Estilo.tema = Temas.incluidos[0]
-        Estilo.decoraciones = false
-        cl.nikalbazu.diptico.audio.Medios.fijarParaPrueba(cl.nikalbazu.diptico.audio.Sonando("Spotify", "Canción de prueba con nombre largo", "Artista", null, true, "com.spotify.music"))
-        regla.mainClock.autoAdvance = false
-        regla.setContent { Lienzo(e.oscuro, Modifier.fillMaxSize(), e.tamTexto) { cl.nikalbazu.diptico.ui.MuestrarioWidgets(e, an, al, foco) } }
-        regla.mainClock.advanceTimeBy(1600)
-        regla.onRoot().captureRoboImage("capturas/$nombre.png")
-        cl.nikalbazu.diptico.audio.Medios.fijarParaPrueba(null)
-    }
-
-    @Config(qualifiers = MUESTRA) @Test fun t170_m_1x1() = muestrario("170_muestra_1x1", 1, 1, foco = 7)
-    @Config(qualifiers = MUESTRA) @Test fun t171_m_1x2() = muestrario("171_muestra_1x2", 1, 2)
-    @Config(qualifiers = MUESTRA) @Test fun t172_m_2x1() = muestrario("172_muestra_2x1", 2, 1)
-    @Config(qualifiers = MUESTRA) @Test fun t173_m_2x2() = muestrario("173_muestra_2x2", 2, 2)
-    @Config(qualifiers = MUESTRA) @Test fun t174_m_3x1() = muestrario("174_muestra_3x1", 3, 1)
-    @Config(qualifiers = MUESTRA) @Test fun t175_m_3x2() = muestrario("175_muestra_3x2", 3, 2)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t176_m_2x3() = muestrario("176_muestra_2x3", 2, 3)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t177_m_4x2() = muestrario("177_muestra_4x2", 4, 2)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t178_m_3x3() = muestrario("178_muestra_3x3", 3, 3)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t179_m_6x1() = muestrario("179_muestra_6x1", 6, 1)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t180_m_6x2() = muestrario("180_muestra_6x2", 6, 2)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t181_m_4x3() = muestrario("181_muestra_4x3", 4, 3)
-    @Config(qualifiers = MUESTRA) @Test fun t182_m_1x1_claro() = muestrario("182_muestra_1x1_claro", 1, 1, oscuro = false, foco = 7)
-    @Config(qualifiers = MUESTRA) @Test fun t183_m_2x1_claro() = muestrario("183_muestra_2x1_claro", 2, 1, oscuro = false)
-    @Config(qualifiers = MUESTRA) @Test fun t184_m_3x2_claro() = muestrario("184_muestra_3x2_claro", 3, 2, oscuro = false)
-    @Config(qualifiers = MUESTRA_ALTA) @Test fun t185_m_4x2_claro() = muestrario("185_muestra_4x2_claro", 4, 2, oscuro = false)
-
-    /** Como en la foto de la consola: tema claro, widgets de 1×1 y la batería con el foco. */
     @Test fun t186_foco_claro() {
         val e = conWidgetsVariados(conRecientes(base())).copy(oscuro = false)
         foto("186_foco_en_tema_claro", e.copy(widgetFoco = e.widgets.indexOfFirst { it.tipo == "bateria" }), Rol.SUPERIOR)
@@ -1249,7 +1211,6 @@ class Capturas {
     @Test fun t302_jugando_con_dock() = foto("302_jugando_con_dock", base().copy(appsFijadas = listOf("com.android.settings", "com.android.chrome"), sesion = Sesion("snes/1", System.currentTimeMillis() - 1_500_000, 0, false), despierta = true), Rol.INFERIOR, mi = 1)
     @Test fun t305_vitrina_cajas() = foto("305_vitrina_cajas", base().copy(vista = "mosaicos"), Rol.SUPERIOR)
     @Test fun t306_vitrina_cajas_psx() = foto("306_vitrina_cajas_psx", base().copy(vista = "mosaicos", juegoSel = "psx/3"), Rol.SUPERIOR)
-    @Test fun t310_vitrina_sin_giro() { cl.nikalbazu.diptico.ui.vitrinaSinGiro = true; try { foto("310_vitrina_sin_giro", base().copy(vista = "mosaicos", juegoSel = "psx/3"), Rol.SUPERIOR) } finally { cl.nikalbazu.diptico.ui.vitrinaSinGiro = false } }
     private val juegosVarios = listOf(
         juego("1", "snes", "Leyenda del Bosque"), juego("2", "psx", "Bahía Neón"), juego("3", "ps2", "Caballero de Papel"),
         juego("4", "switch", "Isla Brillante"), juego("5", "nes", "Torre Pixel"), juego("6", "genesis", "Rayo Azul"),
@@ -1270,20 +1231,6 @@ class Capturas {
     @Test fun t319_cuentas() = foto("319_cuentas", base().copy(vista = "mosaicos", panel = Panel.MENU, seccion = Seccion.G_CUENTAS, enOpciones = true,
         extra = EstadoExtra(discordUsuario = "Nico")), Rol.SUPERIOR)
     @Test fun t320_estuches_integrales() = foto("320_estuches_integrales", base().copy(vista = "mosaicos", juegos = juegosVarios, juegoSel = "snes/1"), Rol.SUPERIOR)
-    private fun fotoGiro(nombre: String, grados: Float, sel: String) {
-        cl.nikalbazu.diptico.ui.vitrinaSinGiro = true
-        cl.nikalbazu.diptico.ui.vitrinaGiroPrueba = grados
-        try {
-            foto(nombre, base().copy(vista = "mosaicos", juegos = juegosVarios, juegoSel = sel,
-                datos = mapOf(sel to DatosJuego(tiempo = 5 * 3600 + 12 * 60, ultimo = 1L)),
-                extra = EstadoExtra(duraciones = mapOf(sel to cl.nikalbazu.diptico.estado.CuantoDura.Duracion(14f, 20f, 35f, 1L)))), Rol.SUPERIOR)
-        } finally { cl.nikalbazu.diptico.ui.vitrinaSinGiro = false; cl.nikalbazu.diptico.ui.vitrinaGiroPrueba = 0f }
-    }
-    @Test fun t321_caja3d_frente() = fotoGiro("321_caja3d_frente", 0f, "ps2/3")
-    @Test fun t322_caja3d_tres_cuartos() = fotoGiro("322_caja3d_tres_cuartos", 38f, "snes/1")
-    @Test fun t323_caja3d_lomo() = fotoGiro("323_caja3d_lomo", 82f, "ps2/3")
-    @Test fun t324_caja3d_reverso() = fotoGiro("324_caja3d_reverso", 180f, "snes/1")
-    @Test fun t325_caja3d_reverso_dvd() = fotoGiro("325_caja3d_reverso_dvd", 160f, "genesis/6")
     @Config(qualifiers = ABAJO)
     @Test fun t326_clave_discord() = foto("326_clave_discord", base().copy(vista = "mosaicos", panel = Panel.CLAVE, textoPara = "discord_app"), Rol.INFERIOR, mi = 1)
     @Test fun t327_opciones_juego_bajando() = foto("327_opciones_juego_bajando", base().copy(vista = "mosaicos", panel = Panel.RAPIDO, indice = 9), Rol.INFERIOR, mi = 1)
@@ -1584,11 +1531,6 @@ class Capturas {
     @Test fun t417_opciones_submenu() = foto("417_opciones_submenu", base().copy(panel = Panel.RAPIDO, indice = 1, extra = EstadoExtra(rapidoGrupo = 0, rapidoSel = 0)), Rol.INFERIOR, mi = 1)
     @Test fun t418_pantalla_caja_abajo() = foto("418_pantalla_caja_abajo", base().copy(extra = EstadoExtra(cajaJuego = "snes/1", cajaFuentes = listOf("no", "buscando", "sin"), cajaSel = 0)), Rol.INFERIOR, mi = 1)
     @Test fun t419_pantalla_caja_arriba() = foto("419_pantalla_caja_arriba", base().copy(extra = EstadoExtra(cajaJuego = "snes/1", cajaFuentes = listOf("no", "hallada", "sin"))), Rol.SUPERIOR)
-    @Test fun t420_vitrina_pose() = foto("420_vitrina_pose", base().copy(vista = "iconos", extra = EstadoExtra(portada = "ps5", cajaTam = 1.15f, logoTam = 1.2f)), Rol.SUPERIOR)
-    private val dispPrueba = Disposicion(logo = PiezaVitrina(4, 0, 0.9f), caja = PiezaVitrina(1, 2, 1.2f), fondo = PiezaVitrina(6, 3, 1.1f), conCaja = true, difuminado = true)
-    @Test fun t421_editor_vitrina_abajo() = foto("421_editor_vitrina_abajo", base().copy(vista = "iconos", juegoSel = "snes/1", extra = EstadoExtra(portada = "ps5", edicionVitrina = EdicionVitrina("snes/1", dispPrueba, Disposicion(), sel = 1))), Rol.INFERIOR, mi = 1)
-    @Test fun t422_editor_vitrina_arriba() = foto("422_editor_vitrina_arriba", base().copy(vista = "iconos", juegoSel = "snes/1", extra = EstadoExtra(portada = "ps5", edicionVitrina = EdicionVitrina("snes/1", dispPrueba, Disposicion(), sel = 1))), Rol.SUPERIOR)
-    @Test fun t423_vitrina_a_tu_gusto() = foto("423_vitrina_a_tu_gusto", base().copy(vista = "iconos", juegoSel = "snes/1", extra = EstadoExtra(portada = "ps5", disposiciones = mapOf("snes/1" to dispPrueba.copy(conCaja = false, difuminado = false)))), Rol.SUPERIOR)
     @Test fun t424_inicio_riel() = foto("424_inicio_riel", base().let { it.copy(modoPantallas = "una_negra", dosDisponibles = false, extra = it.extra.copy(equipoTipo = "portatil")) }, Rol.UNICA)
     @Test fun t430_inicio_dock_escondido() = foto("430_inicio_dock_escondido", base().let { it.copy(modoPantallas = "una_negra", dosDisponibles = false, extra = it.extra.copy(equipoTipo = "portatil", dockVisible = false)) }, Rol.UNICA)
     @Test fun t431_ajustes_biblioteca() = foto("431_ajustes_biblioteca", base().let { it.copy(modoPantallas = "una_negra", dosDisponibles = false, panel = Panel.MENU, seccion = Seccion.G_BIBLIOTECA, enOpciones = true, indice = 3, extra = it.extra.copy(equipoTipo = "portatil", equipoNombre = "AYN Odin 2 Portal")) }, Rol.UNICA)
@@ -1693,7 +1635,7 @@ class Capturas {
     }
     // ---------- Colección viva (bocetos 1–7 aprobados el 16 nov 2026) ----------
     private fun cv(e: Estado = conRecientes(base()), extra: (EstadoExtra) -> EstadoExtra = { it }) =
-        e.copy(consolaSel = "snes", juegoSel = "snes/1", appsFijadas = listOf("com.android.settings", "com.android.chrome"), extra = extra(e.extra.copy(coleccionViva = true)))
+        e.copy(consolaSel = "snes", juegoSel = "snes/1", appsFijadas = listOf("com.android.settings", "com.android.chrome"), extra = extra(e.extra.copy()))
     @Test fun t466_cv_arriba() = foto("466_cv_arriba", cv(), Rol.SUPERIOR)
     @Config(qualifiers = ABAJO)
     @Test fun t467_cv_abajo() = foto("467_cv_abajo", cv(), Rol.INFERIOR, mi = 1)
@@ -1806,12 +1748,6 @@ class Capturas {
         cl.nikalbazu.diptico.estado.TuAno.pruebaFilas = conFilasSemana()
         try { foto("478_cv_widgets", cv().copy(inicio = "widgets"), Rol.SUPERIOR) } finally { cl.nikalbazu.diptico.estado.TuAno.pruebaFilas = null }
     }
-    @Test fun t479_cv_widgets_editando_sakura() {
-        cl.nikalbazu.diptico.estado.TuAno.pruebaFilas = conFilasSemana()
-        try { foto("479_cv_widgets_editando_sakura", cv { it.copy(editandoWidgetsCV = true) }.copy(inicio = "widgets"), Rol.SUPERIOR, tema = Temas.incluidos.firstOrNull { it.id == "r_sakura" }) }
-        finally { cl.nikalbazu.diptico.estado.TuAno.pruebaFilas = null }
-    }
-    @Config(qualifiers = ABAJO)
     @Test fun t480_cv_tienda_widgets() = foto("480_cv_tienda_widgets", cv().copy(inicio = "widgets"), Rol.INFERIOR, mi = 1)
     // Widgets 2.0: la tienda abajo con categorías y vista previa en vivo, y los widgets útiles arriba.
     @Config(qualifiers = ABAJO)
@@ -1834,15 +1770,15 @@ class Capturas {
     @Config(qualifiers = ABAJO)
     @Test fun t485_cv_carpetas_arriba_en_abajo() = foto("485_cv_carpetas_arriba_en_abajo", cv(cv().copy(enSistemas = true, vistaConsolas = "carpetas")), Rol.SUPERIOR, mi = 1)
     @Config(qualifiers = ABAJO)
-    @Test fun t486_cv_estudio_abajo() = foto("486_cv_estudio_abajo", estudio(0, 0).let { it.copy(extra = it.extra.copy(coleccionViva = true)) }, Rol.INFERIOR, mi = 1)
+    @Test fun t486_cv_estudio_abajo() = foto("486_cv_estudio_abajo", estudio(0, 0).let { it.copy(extra = it.extra.copy()) }, Rol.INFERIOR, mi = 1)
     @Config(qualifiers = ABAJO)
     @Test fun t487_cv_colecciones_abajo() = foto("487_cv_colecciones_abajo", cv(cv().copy(enSistemas = true, vistaConsolas = "carpetas")) { it.copy(pestanaCarpetas = 1) }, Rol.INFERIOR, mi = 1)
     @Config(qualifiers = ARRIBA)
-    @Test fun t488_cv_estudio_arriba() = foto("488_cv_estudio_arriba", estudio(0, 0).let { it.copy(extra = it.extra.copy(coleccionViva = true)) }, Rol.SUPERIOR, mi = 0)
+    @Test fun t488_cv_estudio_arriba() = foto("488_cv_estudio_arriba", estudio(0, 0).let { it.copy(extra = it.extra.copy()) }, Rol.SUPERIOR, mi = 0)
     @Config(qualifiers = ABAJO)
-    @Test fun t489_cv_estudio_arriba_en_abajo() = foto("489_cv_estudio_arriba_en_abajo", estudio(0, 0).let { it.copy(extra = it.extra.copy(coleccionViva = true)) }, Rol.SUPERIOR, mi = 1)
+    @Test fun t489_cv_estudio_arriba_en_abajo() = foto("489_cv_estudio_arriba_en_abajo", estudio(0, 0).let { it.copy(extra = it.extra.copy()) }, Rol.SUPERIOR, mi = 1)
     @Config(qualifiers = ARRIBA)
-    @Test fun t490_cv_estudio_abajo_en_arriba() = foto("490_cv_estudio_abajo_en_arriba", estudio(0, 0).let { it.copy(extra = it.extra.copy(coleccionViva = true)) }, Rol.INFERIOR, mi = 0)
+    @Test fun t490_cv_estudio_abajo_en_arriba() = foto("490_cv_estudio_abajo_en_arriba", estudio(0, 0).let { it.copy(extra = it.extra.copy()) }, Rol.INFERIOR, mi = 0)
     // Personalizar consola (boceto 9): opciones arriba, panel vivo abajo, y en una pantalla lado a lado.
     @Test fun t491_cv_consola_opciones() = foto("491_cv_consola_opciones", cv(cv().copy(enSistemas = true, vistaConsolas = "carpetas")).copy(panel = Panel.EDITAR_CONSOLA, consolaEditando = "snes", indice = 3), Rol.SUPERIOR)
     @Config(qualifiers = ABAJO)

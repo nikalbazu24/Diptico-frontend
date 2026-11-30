@@ -26,7 +26,7 @@ class TourInteractivoTest {
             modoPantallas = "dos", modoElegido = true, dosDisponibles = true,
             enSistemas = true, vistaConsolas = "carpetas", consolaSel = "snes",
             paginas = 3, paginaInicio = 1,
-        ).let { it.copy(extra = it.extra.copy(coleccionViva = true)) })
+        ).let { it.copy(extra = it.extra.copy()) })
     }
 
     private fun pulsar(tecla: Int) {
@@ -111,7 +111,7 @@ class TourInteractivoTest {
             modoPantallas = if (unaPantalla) "una_negra" else "dos",
             dosDisponibles = !unaPantalla, inicio = "heroe",
             paginas = 3, paginaInicio = 1, novedades = -1, recorrido = false,
-            extra = Diptico.estado.value.extra.copy(coleccionViva = true, vistaColeccion = "estante"),
+            extra = Diptico.estado.value.extra.copy(vistaColeccion = "estante"),
         ))
         assertTrue("La carpeta debe ser una ventana para reproducir el error", Diptico.estado.value.carpetaEnVentana)
         assertTrue("Se necesitan varias consolas para detectar cambios ocultos",
@@ -264,7 +264,7 @@ class TourInteractivoTest {
     @Test fun mantenerSelectEnModoAnteriorNoIntercambiaDosVeces() {
         prepararCarpetaCV()
         val e = Diptico.estado.value
-        Diptico.fijarParaPrueba(e.copy(modoCarpeta = "completa", extra = e.extra.copy(coleccionViva = false)))
+        Diptico.fijarParaPrueba(e.copy(modoCarpeta = "completa", extra = e.extra.copy()))
         val anterior = Diptico.estado.value.intercambiar
         Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_SELECT, 0))
         Teclas.manejar(KeyEvent(0L, 620L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_SELECT, 11))
@@ -322,13 +322,11 @@ class TourInteractivoTest {
         assertEquals(consola, Diptico.estado.value.consolaSel)
     }
 
-    @Test fun startMasAEnPasoPerfilNoAbreEditorAlSoltar() {
+    @Test fun aSolaEnPasoPerfilAbreElPerfilSinEditor() {
         val k = RecorridoVivo.indiceDe("perfil")
         Diptico.fijarParaPrueba(Diptico.estado.value.copy(inicio = "widgets", novedades = k, recorrido = true))
-        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_START, 0))
         Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_A, 0))
         Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_A, 0))
-        Teclas.manejar(KeyEvent(0L, 0L, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_START, 0))
         assertTrue("Debe abrir el perfil", Diptico.estado.value.extra.perfilEn >= 0)
         assertEquals("Al soltar A no debe disparar el editor de perfil", null, Diptico.estado.value.extra.edicionPerfil)
     }

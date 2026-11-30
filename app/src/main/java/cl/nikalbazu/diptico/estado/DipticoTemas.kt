@@ -52,22 +52,18 @@ import kotlinx.coroutines.withContext
  * Se llaman igual que antes (Diptico.x()); fuera del paquete estado hay que importar cl.nikalbazu.diptico.estado.*.
  */
 
-
 internal fun Diptico.temasPersonales(e: Estado): List<Tema> {
     val temaAnterior = Temas.incluidos.firstOrNull { it.id == e.tema && Temas.iniciales.none { t -> t.id == it.id } }
     return (e.temasPropios + listOfNotNull(temaAnterior)).distinctBy { it.id }
 }
 
-
 fun Diptico.todosLosTemas(e: Estado = estado.value): List<Tema> = (Temas.iniciales + Temas.nuevos + Temas.remasterizados + temasPersonales(e) + temasExclusivosGanados() + Temas.clasicos).distinctBy { it.id }
-
 
 /** Los temas exclusivos cuyo logro de DIPPO ya ganaste. */
 fun Diptico.temasExclusivosGanados(): List<Tema> {
     val hechos = hechosDippo()
     return Temas.exclusivos.filter { it.logro in hechos }.map { it.tema }
 }
-
 
 internal fun Diptico.conAdorno(e: Estado, tema: Tema): Tema {
     val decor = e.adornosPorTema[tema.id]?.takeIf { it in Temas.DECORACIONES } ?: tema.decor
@@ -76,56 +72,11 @@ internal fun Diptico.conAdorno(e: Estado, tema: Tema): Tema {
     else tema.copy(decor = decor, intensidadDecoracion = intensidad)
 }
 
-
 internal fun Diptico.temasDecoracion(e: Estado): List<Tema> = when (e.galeriaPestana) {
     1 -> catalogoOficial.orEmpty().map { it.tema }
     2 -> Temas.fiestas.map { it.tema }
     else -> todosLosTemas(e)
 }
-
-
-internal fun Diptico.itemsDecoraciones(e: Estado): List<ItemGaleria> = buildList {
-    temasDecoracion(e).forEachIndexed { i, tema ->
-        val abierto = e.decoracionAbierta == tema.id
-        val activo = conAdorno(e, tema)
-        val detalle = if (activo.decor == "nada") Temas.nombreDecor(activo.decor)
-        else "${Temas.nombreDecor(activo.decor)} · ${Temas.intensidadNombre(activo.intensidadDecoracion)}"
-        add(ItemGaleria("decor-tema:${tema.id}", tema.nombre, detalle, abierto, activo) {
-            actualizar { it.copy(decoracionAbierta = if (abierto) null else tema.id, indice = i) }
-        })
-        if (abierto) {
-            val estilos = (Temas.decoracionesPara(tema) + activo.decor).distinct()
-            estilos.forEach { decor ->
-                add(ItemGaleria("decor-tipo:$decor", Temas.nombreDecor(decor), "Tipo de decoración",
-                    activo.decor == decor, activo.copy(decor = decor)) {
-                    guardarDecoracion(tema.id, decor, e.intensidadPorTema[tema.id]?.toIntOrNull())
-                })
-            }
-            for (nivel in 1..3) {
-                add(ItemGaleria("decor-intensidad:$nivel", Temas.intensidadNombre(nivel), "Intensidad",
-                    activo.intensidadDecoracion == nivel, activo.copy(intensidadDecoracion = nivel)) {
-                    guardarDecoracion(tema.id, e.adornosPorTema[tema.id], nivel)
-                })
-            }
-            add(ItemGaleria("decor-restaurar", "Restaurar decoración", "Valores originales del tema", false, tema) {
-                guardarDecoracion(tema.id, null, null)
-            })
-        }
-    }
-}
-
-
-internal fun Diptico.guardarDecoracion(id: String, decor: String?, nivel: Int?) {
-    val e = estado.value
-    val estilos = if (decor == null) e.adornosPorTema - id else e.adornosPorTema + (id to decor)
-    val intensidades = if (nivel == null) e.intensidadPorTema - id else e.intensidadPorTema + (id to nivel.toString())
-    if (estilos == e.adornosPorTema && intensidades == e.intensidadPorTema) return
-    almacen.guardarTexto("adornosPorTema", escribirMapa(estilos))
-    almacen.guardarTexto("intensidadPorTema", escribirMapa(intensidades))
-    actualizar { it.copy(adornosPorTema = estilos, intensidadPorTema = intensidades) }
-    aplicarTema()
-}
-
 
 /** Aplica el tema elegido, o el de la fiesta de hoy si está activado. */
 fun Diptico.aplicarTema() {
@@ -140,14 +91,12 @@ fun Diptico.aplicarTema() {
     // al entrar a una consola con color propio, y por eso solo se veían en algunas carpetas).
     val activo = if (e.experiencia.universo && e.colorUniverso != 0L) baseVisual.copy(acento = e.colorUniverso, acento2 = e.colorUniverso) else baseVisual
     cl.nikalbazu.diptico.ui.Estilo.tema = activo
-    cl.nikalbazu.diptico.ui.Estilo.materialInterfaz = e.experiencia.materialInterfaz
     cl.nikalbazu.diptico.ui.Estilo.efecto = activo.acabado.ifBlank { if (e.experiencia.vidrio) "vidrio" else e.efecto }
     aplicarFluidez()
     Sonidos.cambiarJuego(activo.sonidos, activo.tonoSonidos)
     val pista = musicaDeTema(activo)
     if (fiesta?.id != e.fiesta?.id || pista != e.pistaTema) actualizar { it.copy(fiesta = fiesta, pistaTema = pista) }
 }
-
 
 fun Diptico.elegirTema(id: String) {
     if (estado.value.extra.temaPrueba != null) {
@@ -162,12 +111,10 @@ fun Diptico.elegirTema(id: String) {
     if (e.fiesta != null) avisar("Hoy manda el tema de ${e.fiesta.nombre}. Apaga \"Fechas especiales\" para usar este.")
 }
 
-
 internal fun Diptico.guardarTemasPropios(l: List<Tema>) {
     almacen.guardarTexto("temasPropios", escribirTemas(l))
     actualizar { it.copy(temasPropios = l) }
 }
-
 
 internal fun Diptico.temaParaMezclar(e: Estado): Tema {
     e.temasPropios.firstOrNull { it.id == "mio" }?.let { return it }
@@ -178,14 +125,12 @@ internal fun Diptico.temaParaMezclar(e: Estado): Tema {
     )
 }
 
-
 internal fun Diptico.editarMiTema(f: (Tema) -> Tema) {
     val e = estado.value
     val nuevo = f(temaParaMezclar(e))
     guardarTemasPropios(listOf(nuevo) + e.temasPropios.filter { it.id != "mio" })
     if (e.tema != "mio") elegirTema("mio") else aplicarTema()
 }
-
 
 internal fun Diptico.importarTemas(leer: () -> List<TemaComunidad>) {
     if (trabajosMapa.containsKey("catalogo_temas")) return
@@ -203,14 +148,12 @@ internal fun Diptico.importarTemas(leer: () -> List<TemaComunidad>) {
     }
 }
 
-
 internal fun Diptico.confirmarTemaImportado(entrada: TemaComunidad) {
     val tema = entrada.tema
     val detalle = tema.descripcion.ifBlank { "Tema de ${entrada.autor.ifBlank { "la comunidad" }}" }
     mostrarDialogo(Dialogo("instalar_tema", "Instalar ${tema.nombre}", detalle, Icono.PALETA,
         si = "Instalar y usar", no = "Cancelar")) { instalarTemaComunidad(entrada) }
 }
-
 
 internal fun Diptico.instalarTemaComunidad(entrada: TemaComunidad) {
     if (trabajosMapa.containsKey("instalar_tema")) return
@@ -227,7 +170,6 @@ internal fun Diptico.instalarTemaComunidad(entrada: TemaComunidad) {
         }.onFailure { avisar(it.message ?: "No pude instalar este tema.") }
     }
 }
-
 
 internal fun Diptico.opcionesTemas(e: Estado): List<Opcion> {
     val lista = mutableListOf<Opcion>()
@@ -266,7 +208,6 @@ internal fun Diptico.opcionesTemas(e: Estado): List<Opcion> {
     }
     return lista
 }
-
 
 /** Busca un tema por su id en todas partes: nuevos, incluidos, los tuyos, el calendario y los exclusivos. */
 internal fun Diptico.temaPorId(e: Estado, id: String): Tema? =
@@ -326,4 +267,45 @@ fun Diptico.personalizarTemaElegido() {
 
 fun Diptico.fijarPreviaTema(i: Int) {
     actualizar { it.copy(extra = it.extra.copy(previaTema = i.coerceIn(0, VISTAS_PREVIA_TEMA.size - 1))) }
+}
+
+internal fun Diptico.itemsDecoraciones(e: Estado): List<ItemGaleria> = buildList {
+    temasDecoracion(e).forEachIndexed { i, tema ->
+        val abierto = e.decoracionAbierta == tema.id
+        val activo = conAdorno(e, tema)
+        val detalle = if (activo.decor == "nada") Temas.nombreDecor(activo.decor)
+        else "${Temas.nombreDecor(activo.decor)} · ${Temas.intensidadNombre(activo.intensidadDecoracion)}"
+        add(ItemGaleria("decor-tema:${tema.id}", tema.nombre, detalle, abierto, activo) {
+            actualizar { it.copy(decoracionAbierta = if (abierto) null else tema.id, indice = i) }
+        })
+        if (abierto) {
+            val estilos = (Temas.decoracionesPara(tema) + activo.decor).distinct()
+            estilos.forEach { decor ->
+                add(ItemGaleria("decor-tipo:$decor", Temas.nombreDecor(decor), "Tipo de decoración",
+                    activo.decor == decor, activo.copy(decor = decor)) {
+                    guardarDecoracion(tema.id, decor, e.intensidadPorTema[tema.id]?.toIntOrNull())
+                })
+            }
+            for (nivel in 1..3) {
+                add(ItemGaleria("decor-intensidad:$nivel", Temas.intensidadNombre(nivel), "Intensidad",
+                    activo.intensidadDecoracion == nivel, activo.copy(intensidadDecoracion = nivel)) {
+                    guardarDecoracion(tema.id, e.adornosPorTema[tema.id], nivel)
+                })
+            }
+            add(ItemGaleria("decor-restaurar", "Restaurar decoración", "Valores originales del tema", false, tema) {
+                guardarDecoracion(tema.id, null, null)
+            })
+        }
+    }
+}
+
+internal fun Diptico.guardarDecoracion(id: String, decor: String?, nivel: Int?) {
+    val e = estado.value
+    val estilos = if (decor == null) e.adornosPorTema - id else e.adornosPorTema + (id to decor)
+    val intensidades = if (nivel == null) e.intensidadPorTema - id else e.intensidadPorTema + (id to nivel.toString())
+    if (estilos == e.adornosPorTema && intensidades == e.intensidadPorTema) return
+    almacen.guardarTexto("adornosPorTema", escribirMapa(estilos))
+    almacen.guardarTexto("intensidadPorTema", escribirMapa(intensidades))
+    actualizar { it.copy(adornosPorTema = estilos, intensidadPorTema = intensidades) }
+    aplicarTema()
 }

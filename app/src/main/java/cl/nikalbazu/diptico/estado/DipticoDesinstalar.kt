@@ -154,7 +154,7 @@ internal fun Diptico.tamanoCarpeta(arbol: Uri, docId: String, profundidad: Int =
                 total += if (c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) tamanoCarpeta(arbol, c.getString(0), profundidad + 1) else c.getLong(1)
             }
         }
-    } catch (_: Exception) {}
+    } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     return total
 }
 
@@ -180,10 +180,10 @@ internal fun Diptico.borrarJuego(j: Juego, lista: List<PorBorrar>) {
         }
         // Lo de Díptico: imágenes descargadas, notas, nota de voz, mapa y su lugar en widgets y colecciones.
         withContext(Dispatchers.IO) {
-            medios[j.clave]?.let { m -> listOfNotNull(m.portada, m.arte, m.logo).forEach { try { java.io.File(it).delete() } catch (_: Exception) {} } }
+            medios[j.clave]?.let { m -> listOfNotNull(m.portada, m.arte, m.logo).forEach { try { java.io.File(it).delete() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } } }
             medios = medios - j.clave
             almacen.guardarMedios(medios)
-            try { Notas.borrar(app, j.clave) } catch (_: Exception) {}
+            try { Notas.borrar(app, j.clave) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             crudos = crudos.filter { it.clave != j.clave }
             almacen.guardarBiblioteca(crudos)
         }

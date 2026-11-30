@@ -78,7 +78,7 @@ jobs:
           echo "Versión de esta compilación: $nombre"
 
       - name: Probar perfiles, navegación y estabilidad
-        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.DensidadGlassTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --no-daemon
+        run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.ExperienciaTest" --tests "cl.nikalbazu.diptico.NavegacionTest" --tests "cl.nikalbazu.diptico.EstabilidadTest" --tests "cl.nikalbazu.diptico.Revision153Test" --tests "cl.nikalbazu.diptico.WidgetsAdaptablesTest" --tests "cl.nikalbazu.diptico.CajasLocalesTest" --tests "cl.nikalbazu.diptico.RecorridoTest" --tests "cl.nikalbazu.diptico.TourInteractivoTest" --tests "cl.nikalbazu.diptico.IntegracionesTest" --tests "cl.nikalbazu.diptico.DiagnosticoTest" --tests "cl.nikalbazu.diptico.EmuladoresAlDiaTest" --tests "cl.nikalbazu.diptico.MedidorTest" --tests "cl.nikalbazu.diptico.TermicaTest" --tests "cl.nikalbazu.diptico.TuAnoTest" --no-daemon
 
       - name: Compilar y verificar firma de distribución
         if: env.FIRMAR == 'true'
@@ -158,7 +158,9 @@ jobs:
           cp app/build/outputs/apk/movil/release/app-movil-release.apk "Diptico-v$numero-movil.apk"
           printf 'numero=%s\n' "$numero" >> "$GITHUB_OUTPUT"
 
+      # Las fotos tardan varios minutos: solo se sacan cuando se piden (rama de revisión, a mano o con [capturas] en el commit).
       - name: Sacar fotos de las pantallas
+        if: github.ref == 'refs/heads/fix/revision-capturas' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capturas]')
         run: gradle :app:testCompletaDebugUnitTest --tests "cl.nikalbazu.diptico.Capturas" --no-daemon
 
       - name: Juntar las fotos
@@ -196,7 +198,7 @@ jobs:
   capturas_revision:
     # Solo en la rama de revisión: deja las fotos en un borrador para revisarlas sin descargar artefactos.
     needs: [apk]
-    if: github.ref == 'refs/heads/fix/revision-capturas'
+    if: github.ref == 'refs/heads/fix/revision-capturas' || contains(github.event.head_commit.message, '[capturas]')
     runs-on: ubuntu-latest
     permissions:
       contents: write

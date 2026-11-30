@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Versión para teléfonos: sin el oyente de notificaciones (Play Protect bloquea las apps instaladas fuera de Play Store que lo piden). -->
+<!-- Versión para teléfonos: sin el oyente de notificaciones (Play Protect bloquea las apps instaladas fuera de Play Store que lo piden).
+     Díptico está diseñado a lo ancho (como una consola): en el teléfono se usa siempre acostado. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
         <service android:name=".audio.OyenteMedios" tools:node="remove" />
+        <activity
+            android:name=".MainActivity"
+            android:screenOrientation="sensorLandscape"
+            tools:node="merge" />
     </application>
 </manifest>

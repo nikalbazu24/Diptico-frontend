@@ -198,7 +198,7 @@ fun BotonGrande(texto: String, fondo: Color, tinta: Color, modifier: Modifier = 
  * Va después de clip(forma).
  */
 @Composable
-fun Modifier.fondoBoton(color: Color): Modifier = if (Estilo.glass) this.tinteCristal(color) else if (Estilo.tema.forma == "pixel") this.background(color).drawWithContent {
+fun Modifier.fondoBoton(color: Color): Modifier = if (Estilo.tema.forma == "pixel") this.background(color).drawWithContent {
     // Botón de bloque: color parejo con borde claro arriba-izquierda y oscuro abajo-derecha.
     drawContent()
     val b = 2.5f * density
@@ -609,7 +609,6 @@ suspend fun androidx.compose.foundation.lazy.grid.LazyGridState.mostrar(i: Int, 
     animateScrollToItem(destino * porLinea)
 }
 
-
 /**
  * Desenfoque que se anima sin recomponer: [radio] se lee solo al dibujar la capa, así la pantalla entera no se vuelve
  * a armar en cada cuadro del difuminado (antes eso trababa al abrir menús y carpetas).
@@ -619,7 +618,6 @@ fun Modifier.desenfoqueAnimado(radio: () -> androidx.compose.ui.unit.Dp): Modifi
     renderEffect = if (px > 0.5f) androidx.compose.ui.graphics.BlurEffect(px, px, androidx.compose.ui.graphics.TileMode.Clamp) else null
     clip = px > 0.5f
 }
-
 
 /** Formas de los temas nuevos que traen su propia manera de marcar lo elegido. */
 internal val FORMAS_CON_ELEGIDO = setOf("recorte", "burbuja", "neon", "estelar")
@@ -673,3 +671,7 @@ internal fun Modifier.fondoElegidoTema(color: Color, forma: String): Modifier = 
         }
     }
 }
+
+/** Fondo liso de una ventana o tarjeta, recortado a su forma. */
+internal fun Modifier.superficieApp(normal: Color, forma: androidx.compose.ui.graphics.Shape): Modifier =
+    clip(forma).background(normal)

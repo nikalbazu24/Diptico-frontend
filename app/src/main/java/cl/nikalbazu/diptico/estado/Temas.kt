@@ -79,13 +79,11 @@ object Temas {
         AdornosFestivos("Navidad", "fiesta_navidad", listOf("muerdago", "campanas", "nieve", "nada")),
         AdornosFestivos("Fiestas Patrias", "fiesta_fiestaspatrias", listOf("chupallas", "volantines", "confeti", "nada")),
     )
-
     fun intensidadNombre(nivel: Int) = when (nivel) {
         1 -> "Baja"
         3 -> "Alta"
         else -> "Media"
     }
-
     fun decoracionesPara(tema: Tema): List<String> {
         adornosFestivos.firstOrNull { it.temaId == tema.id }?.let { return it.opciones }
         if (tema.id == "mio") return DECORACIONES
@@ -119,7 +117,6 @@ object Temas {
         }
         return (listOf(tema.decor) + alternativas + "nada").distinct()
     }
-
     fun nombreDecor(d: String) = when (d) {
         "nieve" -> "Nieve"; "hojas" -> "Hojas"; "murcielagos" -> "Murciélagos"; "petalos" -> "Pétalos"
         "confeti" -> "Confeti"; "corazones" -> "Corazones"; "estrellas" -> "Estrellas"; "faroles" -> "Faroles"

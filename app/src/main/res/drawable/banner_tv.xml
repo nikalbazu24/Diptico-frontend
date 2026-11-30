@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner de Android TV (320 × 180): el logo de Díptico sobre su color de fondo. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/icono_fondo" />
+        </shape>
+    </item>
+    <item
+        android:width="170dp"
+        android:height="170dp"
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:gravity="center" />
+</layer-list>

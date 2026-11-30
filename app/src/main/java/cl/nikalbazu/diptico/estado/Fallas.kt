@@ -39,8 +39,26 @@ object Fallas {
     )
 
     /** Se instala al arrancar la app: anota la caída y deja que Android cierre como siempre. */
+    private var contexto: Context? = null
+    private val vistos = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /**
+     * Un error que antes se tragaba en silencio: queda anotado para el próximo reporte (sin molestar a la persona).
+     * El mismo error se anota como mucho una vez por minuto, así un bucle que falla no llena el registro.
+     */
+    fun anotar(error: Throwable) {
+        if (error is kotlinx.coroutines.CancellationException || error is InterruptedException) return
+        val ctx = contexto ?: return
+        val clave = error.javaClass.name + (error.stackTrace.firstOrNull()?.toString() ?: "")
+        val ahora = android.os.SystemClock.uptimeMillis()
+        val antes = vistos.put(clave, ahora)
+        if (antes != null && ahora - antes < 60_000L) return
+        anotar(ctx, error)
+    }
+
     fun instalar(ctx: Context) {
         val app = ctx.applicationContext
+        contexto = app
         val previo = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { hilo, error ->
             try { File(app.filesDir, ARCHIVO).writeText(depurar(informe(app, "Díptico se cerró de golpe (hilo ${hilo.name})", error))) } catch (_: Throwable) {}

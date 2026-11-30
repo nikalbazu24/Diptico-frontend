@@ -63,7 +63,7 @@ internal object RespaldoPartidas {
             }
             for (id in carpetas) recorrer(id, nivel + 1)
         }
-        try { recorrer(DocumentsContract.getTreeDocumentId(arbol), 0) } catch (_: Exception) {}
+        try { recorrer(DocumentsContract.getTreeDocumentId(arbol), 0) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         return salida
     }
 

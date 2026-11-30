@@ -96,12 +96,6 @@ object Modelos3D {
     fun todos(): List<Pair<String, Modelo>> = modelos.toList()
 }
 
-fun Diptico.alternarColeccionViva(v: Boolean) {
-    almacen.guardarBool("coleccionViva", v)
-    if (v) almacen.guardarTexto("vistaConsolas", "carpetas")
-    actualizar { if (v) it.copy(vistaConsolas = "carpetas", enSistemas = true, extra = it.extra.copy(coleccionViva = true)) else it.copy(extra = it.extra.copy(coleccionViva = false)) }
-}
-
 /** Toca la caja (o R3): gira al reverso y abajo pasa al carrete; de nuevo, vuelve. */
 fun Diptico.girarCaja(v: Boolean = !estado.value.extra.cajaGirada) {
     actualizar { it.copy(extra = it.extra.copy(cajaGirada = v, carreteSel = 0)) }
@@ -155,16 +149,6 @@ fun columnasCarpetasCV(v: String, unaPantalla: Boolean): Int = when (v) {
     else -> if (unaPantalla) 2 else 1
 }
 
-fun Diptico.elegirJuegosCarpeta(modo: String) {
-    almacen.guardarTexto("juegosCarpeta", modo)
-    actualizar { it.copy(extra = it.extra.copy(juegosCarpeta = modo)) }
-}
-
-fun Diptico.elegirCuantosCarpeta(n: Int) {
-    almacen.guardarTexto("cuantosCarpeta", n.coerceIn(1, 5).toString())
-    actualizar { it.copy(extra = it.extra.copy(cuantosCarpeta = n.coerceIn(1, 5))) }
-}
-
 /** Ícono de las carpetas: cuántas por fila (2–6), se ajusta pellizcando con dos dedos. */
 fun Diptico.ajustarColumnasIcono(n: Int) {
     val v = n.coerceIn(2, 6)
@@ -188,7 +172,6 @@ fun Diptico.alternarLogoConsola(id: String) {
 }
 
 fun Diptico.elegirPestanaCarpetas(i: Int) = actualizar { it.copy(extra = it.extra.copy(pestanaCarpetas = i)) }
-
 
 /**
  * Los juegos que van junto al ícono de una carpeta: los últimos jugados, los favoritos o los que eligió la persona
@@ -225,11 +208,4 @@ fun Diptico.seguirCon(j: cl.nikalbazu.diptico.data.Juego) {
     actualizar { it.copy(consolaSel = j.consolaId, juegoSel = j.clave, enSistemas = false) }
     jugar()
 }
-
-fun Diptico.quitarWidgetCV(id: String) {
-    val s = estado.value.extra.widgetsCVOcultos + id
-    almacen.guardarTexto("widgetsCVOcultos", s.joinToString("|"))
-    actualizar { it.copy(extra = it.extra.copy(widgetsCVOcultos = s)) }
-}
-
 

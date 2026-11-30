@@ -110,58 +110,10 @@ fun PantallaInferior(e: Estado, miDisplay: Int) {
         Box(Modifier.fillMaxSize().then(if (conLupa) Modifier else Modifier.difuminar(e))) {
             when {
                 s != null && s.displayId != miDisplay && !s.dosPantallas -> EnJuego(e)
-                coleccionVivaActiva(e) && (!e.editandoWidgets || (e.extra.espacioEdita >= 0 && e.panel == Panel.NINGUNO)) -> when {
-                    // Tu espacio arriba: aquí van los accesos, las páginas y la tienda de widgets.
-                    e.inicio == "widgets" -> EspacioAbajoCV(e)
-                    e.enSistemas -> CarpetasAbajoCV(e)
-                    else -> ColeccionAbajo(e)
-                }
-                else -> Box(Modifier.fillMaxSize()) {
-                // La barra de abajo flota encima: el contenido corre por detrás y solo deja el aire que pide [LocalAireAbajo].
-                val conFranja = e.extra.franjaAbajo
-                val aire = if (!conFranja) 0.dp else esc.d(ALTO_FRANJA_ABIERTA)
-                androidx.compose.runtime.CompositionLocalProvider(LocalAireAbajo provides aire) {
-                Column(Modifier.fillMaxSize()) {
-                    val escalaEstante = if (esc.angosta) 1.08f else 1.18f
-                    when (e.vistaConsolas) {
-                        "lado", "rueda" -> Row(Modifier.fillMaxWidth().weight(1f)) {
-                            if (e.vistaConsolas == "lado") RielConsolas(e) else RuedaConsolas(e)
-                            Box(Modifier.padding(vertical = esc.d(14)).width(esc.d(1)).fillMaxHeight().background(p.linea))
-                            VistaJuegos(e, Modifier.weight(1f).fillMaxHeight(), escalaEstante * 0.9f)
-                        }
-                        "carpetas" -> {
-                            VistaCarpetas(e, Modifier.fillMaxWidth().weight(1f), escalaEstante)
-                        }
-                        "sistemas", "mosaico", "vitrina", "discos" -> {
-                        AnimatedContent(
-                            targetState = e.enSistemas,
-                            transitionSpec = {
-                                (fadeIn(tween(260)) + scaleIn(tween(320), initialScale = if (targetState) 1.06f else 0.94f)) togetherWith fadeOut(tween(160))
-                            },
-                            label = "sistemas", modifier = Modifier.fillMaxWidth().weight(1f),
-                        ) { eligiendo ->
-                            if (eligiendo) when (e.vistaConsolas) {
-                                "mosaico", "vitrina" -> CarpetasConsolas(e, Modifier.fillMaxSize())
-                                "discos" -> DiscosConsolas(e, Modifier.fillMaxSize())
-                                else -> SistemasCarrusel(e, Modifier.fillMaxSize())
-                            }
-                            else Column(Modifier.fillMaxSize()) {
-                                CabeceraSistema(e)
-                                VistaJuegos(e, Modifier.fillMaxWidth().weight(1f).padding(bottom = aire), escalaEstante)
-                            }
-                        }
-                        }
-                        else -> {
-                            Cinta(e)
-                            Box(Modifier.padding(horizontal = esc.d(16)).fillMaxWidth().height(esc.d(1)).background(p.linea))
-                            // Los mosaicos corren de lado: aquí sí se deja el alto de la barra para no tapar la fila de abajo.
-                            VistaJuegos(e, Modifier.fillMaxWidth().weight(1f).padding(bottom = aire), escalaEstante)
-                        }
-                    }
-                }
-                }
-                if (conFranja) FranjaAccesos(e, Modifier.align(Alignment.BottomCenter))
-                }
+                // Un solo diseño (Colección viva): Tu espacio, las carpetas o la colección de la consola elegida.
+                e.inicio == "widgets" -> EspacioAbajoCV(e)
+                e.enSistemas -> CarpetasAbajoCV(e)
+                else -> ColeccionAbajo(e)
             }
         }
         Paneles(e, conAyuda = false)
@@ -254,179 +206,7 @@ fun ventanaEncima(e: Estado): Boolean = when (e.panel) {
     Panel.ASISTENTE -> e.sesion == null
     Panel.WIDGET -> e.intercambiar
     else -> true
-} || e.extra.amigosEn >= 0 || e.extra.perfilEn >= 0 || e.extra.anioEn >= 0 || e.extra.nativosEn >= 0 || e.extra.cajaJuego.isNotEmpty() || e.extra.edicionVitrina != null
-
-/** Los juegos según la vista elegida: estante (con la info del juego), cuadrícula o lista. */
-@Composable
-fun VistaJuegos(e: Estado, modifier: Modifier, escalaEstante: Float) {
-    androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("VistaJuegos") }
-    val esc = LocalEscala.current
-    val animar = LocalMovimiento.current
-    var borrador by remember(e.tamJuegos) { androidx.compose.runtime.mutableFloatStateOf(e.tamJuegos) }
-    var ajustando by remember { androidx.compose.runtime.mutableStateOf(false) }
-    val t by animateFloatAsState(borrador, tween(duracionMovimiento(if (ajustando) 60 else 220)), label = "densidad juegos")
-    Column(modifier) {
-        ControlesBiblioteca(e)
-        androidx.compose.animation.AnimatedVisibility(ajustando, enter = fadeIn(tween(duracionMovimiento(100))), exit = fadeOut(tween(duracionMovimiento(180)))) {
-            ParadasDensidad(cl.nikalbazu.diptico.estado.Densidades.juegos, borrador, { Diptico.elegirTamJuegos(it) })
-        }
-        androidx.compose.runtime.CompositionLocalProvider(LocalTamJuegos provides t) {
-    AnimatedContent(
-        targetState = e.vista,
-        transitionSpec = { (fadeIn(tween(if (animar) 200 else 0)) + scaleIn(tween(if (animar) 260 else 0), initialScale = 0.98f)) togetherWith fadeOut(tween(if (animar) 160 else 0)) },
-        label = "vista",
-        modifier = Modifier.fillMaxWidth().weight(1f).testTag("zona-juegos").ajustarDensidad(
-            iniciar = { ajustando = true },
-            ajustar = { borrador = cl.nikalbazu.diptico.estado.Densidades.juegos.limitar(borrador * it) },
-            terminar = { guardar ->
-                if (guardar) Diptico.elegirTamJuegos(borrador)
-                borrador = if (guardar) cl.nikalbazu.diptico.estado.Densidades.juegos.masCercana(borrador).escala else e.tamJuegos
-                ajustando = false
-            }),
-    ) { vista ->
-        when (vista) {
-            "mosaicos", "xbox" -> Mosaicos(e, Modifier.fillMaxSize())
-            "cuadricula" -> Cuadricula(e, Modifier.fillMaxSize())
-            "iconos" -> IconosJuegos(e, Modifier.fillMaxSize())
-            "lista" -> ListaJuegos(e, Modifier.fillMaxSize())
-            "carrusel" -> CarruselJuegos(e, Modifier.fillMaxSize())
-            // Vistas que ya no existen (estante, abanico, lomos…): se ven como mosaicos.
-            else -> Mosaicos(e, Modifier.fillMaxSize())
-        }
-    }
-    }
-    }
-}
-
-/** Las consolas, como pestañas con el ícono de su formato. */
-@Composable
-fun Cinta(e: Estado) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val estado = rememberLazyListState()
-    val sel = e.pestanas.indexOf(e.consolaSel).coerceAtLeast(0)
-    LaunchedEffect(sel) { estado.animateScrollToItem((sel - 2).coerceAtLeast(0)) }
-    LazyRow(
-        state = estado,
-        modifier = Modifier.fillMaxWidth().padding(top = esc.d(8)),
-        contentPadding = PaddingValues(horizontal = esc.d(10)),
-        horizontalArrangement = Arrangement.spacedBy(esc.d(2)),
-    ) {
-        itemsIndexed(e.pestanas, key = { _, id -> id }) { _, id ->
-            val c = Consolas.porId(id)
-            val activa = id == e.consolaSel
-            val nuevo = true
-            val tono = c?.color ?: Coral
-            val escala by animateFloatAsState(if (activa) (if (nuevo) 1.06f else 1.14f) else 1f, spring(dampingRatio = 0.5f), label = "icono")
-            val forma = RoundedCornerShape(esc.d(14))
-            Column(
-                // Mantener apretada una consola abre su personalización.
-                Modifier.width(esc.d(64))
-                    .then(if (nuevo && activa) Modifier.shadow(esc.d(14), forma, ambientColor = tono, spotColor = tono).clip(forma)
-                        .background(p.superficie).border(esc.d(1), Color.White.copy(alpha = 0.22f), forma) else Modifier)
-                    .padding(vertical = if (nuevo) esc.d(4) else esc.d(0))
-                    .combinedClickable(onLongClick = { Diptico.abrirEditarConsola(id) }) { Diptico.elegirConsola(id) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(Modifier.height(esc.d(36)), contentAlignment = Alignment.Center) {
-                    IconoConsola(c, 32f, p.fondo2, Modifier.graphicsLayer { scaleX = escala; scaleY = escala })
-                }
-                Texto(
-                    c?.nombre ?: "Todo", 12f, color = if (activa) p.tinta else p.tenue,
-                    familia = Nunito, peso = FontWeight.ExtraBold, lineas = 1,
-                )
-                Spacer(Modifier.height(esc.d(4)))
-                val ancho by animateDpAsState(if (activa) esc.d(22) else esc.d(0), label = "barra")
-                Box(Modifier.width(ancho).height(esc.d(3)).clip(RoundedCornerShape(50)).background(if (nuevo) tono else Coral))
-            }
-        }
-    }
-}
-
-/** El estante: cada juego con la forma real de su caja. */
-@Composable
-fun Estante(e: Estado, alto: Float = 184f, escala: Float = 1f) {
-    // Al cambiar de consola, el estante se desliza hacia el lado que corresponde.
-    AnimatedContent(
-        targetState = e.consolaSel,
-        transitionSpec = {
-            val ida = e.pestanas.indexOf(targetState) >= e.pestanas.indexOf(initialState)
-            val d = if (ida) 1 else -1
-            (slideInHorizontally(tween(380, easing = FastOutSlowInEasing)) { d * it / 3 } + fadeIn(tween(300)))
-                .togetherWith(slideOutHorizontally(tween(320)) { -d * it / 3 } + fadeOut(tween(200)))
-        },
-        label = "estante",
-    ) { consola ->
-        EstanteDe(e, consola, alto, escala)
-    }
-}
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun EstanteDe(e: Estado, consola: String, alto: Float, escala: Float) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val lista = if (consola == e.consolaSel) e.visibles else if (consola == "todo") e.juegos else e.juegos.filter { it.consolaId == consola }
-    val estado = rememberLazyListState()
-    val sel = lista.indexOfFirst { it.clave == e.seleccionado?.clave }
-    LaunchedEffect(sel, lista.size) {
-        if (lista.isNotEmpty() && sel >= 0) estado.animateScrollToItem((sel - 1).coerceAtLeast(0))
-    }
-    Box(Modifier.fillMaxWidth().height(esc.d(alto))) {
-        Box(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = esc.d(30)).fillMaxWidth().height(esc.d(3)).background(p.estante),
-        )
-        if (lista.isEmpty()) {
-            Detalle(
-                if (e.escaneando) "Buscando tus juegos…" else "Aquí aparecerán tus juegos",
-                15f, modifier = Modifier.align(Alignment.Center),
-            )
-        }
-        LazyRow(
-            state = estado,
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(esc.d(14)),
-            verticalAlignment = Alignment.Bottom,
-            contentPadding = PaddingValues(horizontal = esc.d(18)),
-        ) {
-            itemsIndexed(lista, key = { _, j -> j.clave }) { i, j ->
-                val c = Consolas.porId(j.consolaId) ?: return@itemsIndexed
-                val elegido = i == sel
-                val alza by animateFloatAsState(if (elegido) -12f else 0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow), label = "alza")
-                val tam by animateFloatAsState(if (elegido) 1.06f else 1f, spring(dampingRatio = 0.5f), label = "tam")
-                val u = with(LocalDensity.current) { esc.d(1f).toPx() }
-                val color = colorDe(j.clave)
-                val caja = cajaDe(c, escala)
-                val disco = LocalFormas.current[c.id]?.forma == "disco"
-                val forma = if (disco) CircleShape else RoundedCornerShape(esc.d(caja.radio))
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        // Mantener presionado abre la ventana del juego (personalizar, ficha, favoritos…).
-                        onLongClick = { Diptico.elegirJuego(j.clave); Diptico.elegirPantalla("juego") },
-                    ) { if (elegido) Diptico.jugar() else Diptico.elegirJuego(j.clave) },
-                ) {
-                    Box(
-                        Modifier
-                            .graphicsLayer { translationY = alza * u; scaleX = tam; scaleY = tam }
-                            .then(
-                                if (elegido) Modifier
-                                    .shadow(esc.d(16), forma, ambientColor = color, spotColor = color)
-                                    .border(esc.d(3), if (p == PaletaOscura) Color.White else Uva, forma)
-                                else Modifier,
-                            ),
-                    ) { CajaJuego(j, c, escala = escala, vivo = elegido) }
-                    Box(
-                        Modifier.padding(top = esc.d(7)).width(esc.d(caja.ancho)).height(esc.d(22)).clip(RoundedCornerShape(esc.d(caja.radio.coerceAtMost(12f))))
-                            .background(Brush.verticalGradient(listOf(color.copy(alpha = if (elegido) 0.33f else 0.16f), Color.Transparent))),
-                    )
-                }
-            }
-        }
-    }
-}
+} || e.extra.amigosEn >= 0 || e.extra.perfilEn >= 0 || e.extra.anioEn >= 0 || e.extra.nativosEn >= 0 || e.extra.cajaJuego.isNotEmpty()
 
 /** Cronómetro aislado de la sesión: recompone solo esta pastilla cada segundo, no toda la pantalla auxiliar. */
 @Composable
@@ -763,7 +543,7 @@ private fun CampoTexto(valor: String, ejemplo: String, alListo: () -> Unit, nume
     val foco = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         delay(150)
-        try { foco.requestFocus() } catch (_: Exception) {}
+        try { foco.requestFocus() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
     BasicTextField(
         value = valor,
@@ -1014,5 +794,4 @@ internal fun PanelClave(e: Estado) {
         }
     }
 }
-
 

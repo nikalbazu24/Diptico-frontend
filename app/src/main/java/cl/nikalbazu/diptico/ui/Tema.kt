@@ -68,9 +68,6 @@ val PaletaClara = Paleta(
 /** Tema elegido y si se dibujan sus decoraciones. Al cambiarlos, toda la app se repinta sola. */
 object Estilo {
     var tema by mutableStateOf(Temas.incluidos[0])
-    var materialInterfaz by mutableStateOf("glass")
-    /** Liquid Glass quedó apagado mientras se rediseña junto con el nuevo Díptico (9 nov 2026). */
-    val glass: Boolean get() = false
     var decoraciones by mutableStateOf(true)
     /** Mientras juegas los adornos se quedan quietos: se ven, pero no le quitan cuadros al juego. */
     var decorQuieta by mutableStateOf(false)

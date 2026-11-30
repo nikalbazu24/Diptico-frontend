@@ -20,10 +20,6 @@ object IA {
         "gemini" -> "Gemini"; "openai" -> "ChatGPT"; else -> p
     }
 
-    fun empresa(p: String) = when (p) {
-        "gemini" -> "Google"; "openai" -> "OpenAI"; else -> ""
-    }
-
     /** Dónde se saca la clave de cada uno. */
     fun dondeClave(p: String) = when (p) {
         "gemini" -> "aistudio.google.com/apikey"

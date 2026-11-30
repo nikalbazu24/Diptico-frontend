@@ -82,7 +82,9 @@ internal fun EncabezadoEspacioCV(e: Estado) {
                 if (e.extra.galeria) Diptico.cerrarGaleriaWidgets() else Diptico.abrirGaleriaWidgets()
             }
         }
-        Box(Modifier.anclaRecorrido("perfil")) { PerfilArriba(50f, conReloj = true) }
+        // Si en esta página ya hay un reloj grande, la hora no se repite arriba.
+        val conReloj = e.widgets.none { it.tipo == "reloj" && it.visible && it.pagina == e.paginaInicio }
+        Box(Modifier.anclaRecorrido("perfil")) { PerfilArriba(50f, conReloj = conReloj) }
     }
 }
 

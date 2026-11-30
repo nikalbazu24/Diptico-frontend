@@ -102,11 +102,7 @@ fun PantallaInicio(e: Estado) {
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     Box(Modifier.fillMaxSize().background(p.fondo)) {
-        val uri = e.fondoInicio?.let(android.net.Uri::parse) ?: e.seleccionado?.arte ?: e.seleccionado?.portada
-        val imagen = rememberImagen(uri, 480, memoriaGrafica = false)
-        val fondo = remember(uri, imagen, e.editandoWidgets, Estilo.tema, e.oscuro) { FondoVentanaCristal() }
-        Box(Modifier.fillMaxSize().then(if (Estilo.glass && LocalCristal.current.efectos && !e.editandoWidgets)
-            Modifier.fondoDeVentana(fondo, e.nivelesGlass.widgets, mostrarDifuminado = false) else Modifier)) {
+        Box(Modifier.fillMaxSize()) {
         // Fondo: el arte del juego elegido, difuminado, con un brillo del color del tema.
         if (e.editandoWidgets && e.extra.espacioEdita < 0) {
             Box(Modifier.fillMaxSize().background(p.fondo))
@@ -123,16 +119,15 @@ fun PantallaInicio(e: Estado) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.fondo.copy(alpha = 0.45f), p.fondo.copy(alpha = 0.92f)))))
         }
         // Brillo del tema arriba a la derecha (solo en temas oscuros: en los claros el degradado se ve "punteado" a través de las tarjetas).
-        if (!e.editandoWidgets && !Estilo.glass && p.fondo.luminance() < 0.4f) Box(Modifier.align(Alignment.TopEnd).size(esc.d(420)).background(Brush.radialGradient(listOf(Uva.copy(alpha = 0.18f), Color.Transparent))))
+        if (!e.editandoWidgets && p.fondo.luminance() < 0.4f) Box(Modifier.align(Alignment.TopEnd).size(esc.d(420)).background(Brush.radialGradient(listOf(Uva.copy(alpha = 0.18f), Color.Transparent))))
         if (!e.editandoWidgets) TramaTema()
         // Colección viva: la decoración del tema va aquí, detrás de los widgets.
         if (Estilo.decorEnFondo && Estilo.decoraciones && Estilo.tema.decor != "nada") Decoracion(Estilo.tema, animada = !Estilo.decorQuieta)
         }
-        CompositionLocalProvider(LocalFondoVentanaCristal provides fondo) {
         Column(Modifier.fillMaxSize().padding(start = esc.d(14), end = esc.d(14), top = esc.d(if (e.editandoWidgets) 18 else 10), bottom = esc.d(8))) {
             if (e.editandoWidgets) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    val enEdicion = e.widgets.getOrNull(e.widgetSel)?.takeIf { e.extra.coleccionViva && it.visible && ((e.panel == Panel.ESTUDIO && e.estudioPestana == 0) || e.extra.espacioEdita == 0) }
+                    val enEdicion = e.widgets.getOrNull(e.widgetSel)?.takeIf { it.visible && ((e.panel == Panel.ESTUDIO && e.estudioPestana == 0) || e.extra.espacioEdita == 0) }
                     Box(Modifier.weight(1f)) { Texto(if (enEdicion != null) "Editando: " + Widgets.nombre(enEdicion.tipo) else "Organizar widgets", 20f, lineas = 1) }
                     Box(
                         Modifier.clip(RoundedCornerShape(50)).fondoBoton(Uva).clickable { Diptico.terminarEdicion() }
@@ -142,22 +137,19 @@ fun PantallaInicio(e: Estado) {
                 Spacer(Modifier.height(esc.d(2)))
                 Detalle(
                     if (e.extra.espacioEdita >= 0) "Editando en la pantalla de abajo · arrastra para mover · estira desde la esquina"
-                    else if (e.extra.coleccionViva && e.panel == Panel.ESTUDIO && e.estudioPestana == 0)
+                    else if (e.panel == Panel.ESTUDIO && e.estudioPestana == 0)
                         (if (e.unaPantalla) "El menú está al costado · arrastra para mover · estira desde la esquina" else "El menú está en la otra pantalla · arrastra para mover · estira desde la esquina")
                     else if (e.unaPantalla) "Arrastra para mover o quitar · estira desde la esquina"
                     else "Arrastra para mover o quitar · agrega desde la otra pantalla",
                     12f, lineas = 1,
                 )
                 Spacer(Modifier.height(esc.d(10)))
-            } else if (e.extra.coleccionViva) {
+            } else {
                 EncabezadoEspacioCV(e)
-                Spacer(Modifier.height(esc.d(8)))
-            } else if (e.saludoInicio || e.sesion == null) {
-                EncabezadoWidgets(e)
                 Spacer(Modifier.height(esc.d(8)))
             }
             // Tu espacio (Colección viva): vacío, DIPPO propone; con una pantalla la tienda entra por el costado.
-            val cv = e.extra.coleccionViva && !e.editandoWidgets
+            val cv = !e.editandoWidgets
             Row(Modifier.fillMaxWidth().weight(1f)) {
                 if (cv && e.extra.galeria && !e.unaPantalla) GaleriaArribaCV(e, Modifier.weight(1f).fillMaxHeight())
                 else if (cv && e.espacioVacio()) EspacioVacioCV(e, Modifier.weight(1f).fillMaxHeight())
@@ -167,49 +159,6 @@ fun PantallaInicio(e: Estado) {
                     enter = androidx.compose.animation.slideInHorizontally { it } + androidx.compose.animation.fadeIn(),
                     exit = androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut(),
                 ) { TiendaLadoCV(e, Modifier.width(esc.d(300)).fillMaxHeight()) }
-            }
-        }
-    }
-    }
-}
-
-@Composable
-private fun EncabezadoWidgets(e: Estado) {
-    val esc = LocalEscala.current
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val anchoBarra = if (e.saludoInicio) maxWidth * 0.66f else maxWidth
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            if (e.saludoInicio) {
-                Column(Modifier.weight(1f).padding(end = esc.d(8))) {
-                    val nombre = e.nombre.takeIf { it.isNotBlank() && esc.ancho >= 650f }
-                    Texto(if (nombre == null) saludo() else "${saludo()}, $nombre", 22f, lineas = 1)
-                    val formato = if (esc.angosta) "dMMM" else "EEEEdMMMM"
-                    val fecha = cl.nikalbazu.diptico.estado.Idioma.fecha(formato).replaceFirstChar { it.uppercase() }
-                    Detalle(fecha + (e.fiesta?.let { " · ${it.nombre}" } ?: ""), 13f, lineas = 1)
-                }
-            }
-            if (paginaEnCabecera(e, esc)) {
-                val p = LocalPaleta.current
-                val pagina = e.paginaInicio + 1
-                Box(
-                    Modifier.padding(end = esc.d(8)).clip(RoundedCornerShape(50))
-                        .background(p.superficie.copy(alpha = 0.8f))
-                        .semantics { contentDescription = "Página $pagina de ${e.paginas}. Ir a la siguiente página." }
-                        .clickable { Diptico.irAPagina((e.paginaInicio + 1) % e.paginas) }
-                        .padding(horizontal = esc.d(10), vertical = esc.d(7)),
-                ) { Texto("$pagina/${e.paginas}", 12f, color = p.tenue, lineas = 1, traducir = false) }
-            }
-            if (e.sesion == null && !e.editandoWidgets) {
-                BotonRecargarJuegos(e, 30f)
-                Spacer(Modifier.width(esc.d(8)))
-            }
-            if (e.sesion == null) BarraFlotante(e, null, Modifier.widthIn(max = anchoBarra), arriba = true)
-            // Con el diseño nuevo arriba no hay barra de la hora: la hora y la batería van aquí, chiquitas.
-            if (nuevoDisenoDosPantallas(e)) {
-                BotonPerfil(32f)
-                androidx.compose.foundation.layout.Spacer(Modifier.width(esc.d(8)))
-                val bat = rememberBateria()
-                Texto(rememberHora() + if (bat >= 0) " · $bat%" else "", 13f, color = LocalPaleta.current.tenue, lineas = 1, traducir = false)
             }
         }
     }
@@ -578,7 +527,7 @@ internal fun Tarjeta(modifier: Modifier = Modifier, alPulsar: (() -> Unit)? = nu
     val propio = w?.color?.takeIf { it != 0L }?.let { Color(it) }
     val base = propio ?: p.superficie
     val acento = propio ?: Uva
-    val fondo = if (Estilo.glass && estilo in setOf("tarjeta", "vidrio")) Modifier.superficieCristal(forma, CapaCristal.WIDGET, tinte = propio, opacidadFondo = op) else when (estilo) {
+    val fondo = when (estilo) {
         "vidrio" -> Modifier.background(Brush.linearGradient(listOf((propio ?: Color.White).copy(alpha = 0.16f * op), (propio ?: Color.White).copy(alpha = 0.05f * op))))
             .border(esc.d(1.2f), Color.White.copy(alpha = 0.22f), forma)
         "solido" -> Modifier.background(Brush.linearGradient(listOf(acento.copy(alpha = 0.9f * op), acento.copy(alpha = 0.65f * op))))
@@ -598,7 +547,7 @@ internal fun Tarjeta(modifier: Modifier = Modifier, alPulsar: (() -> Unit)? = nu
             .combinedClickable(onClick = { if (alPulsar != null) alPulsar() else w?.let { Diptico.abrirWidgetTipo(it.tipo) } }, onLongClick = alMantenerWidget())
             .padding(esc.d(12)),
     ) {
-        CompositionLocalProvider(LocalPaleta provides (if (Estilo.glass) paletaLecturaCristal(p, LocalCristal.current.niveles.widgets) else p)) { contenido() }
+        contenido()
     }
 }
 
@@ -1323,11 +1272,11 @@ internal fun WidgetVideo(w: cl.nikalbazu.diptico.estado.Widget, activo: Boolean)
     val reproductor = remember(uri) { android.media.MediaPlayer() }
     var listo by remember(uri) { mutableStateOf(false) }
     androidx.compose.runtime.DisposableEffect(uri) {
-        onDispose { try { reproductor.release() } catch (_: Exception) {} }
+        onDispose { try { reproductor.release() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
     }
     LaunchedEffect(activo, listo) {
         if (!listo) return@LaunchedEffect
-        try { if (activo) reproductor.start() else reproductor.pause() } catch (_: Exception) {}
+        try { if (activo) reproductor.start() else reproductor.pause() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
     }
     Box(Modifier.fillMaxSize().clip(forma).combinedClickable(onClick = { Diptico.abrirWidgetTipo(w.tipo) }, onLongClick = alMantenerWidget())) {
         androidx.compose.ui.viewinterop.AndroidView(
@@ -1355,10 +1304,10 @@ internal fun WidgetVideo(w: cl.nikalbazu.diptico.estado.Widget, activo: Boolean)
                                     if (activo) mp.start()
                                 }
                                 reproductor.prepareAsync()
-                            } catch (_: Exception) {}
+                            } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
                         }
                         override fun onSurfaceTextureSizeChanged(st: android.graphics.SurfaceTexture, ancho: Int, alto: Int) {}
-                        override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { try { reproductor.pause() } catch (_: Exception) {}; return true }
+                        override fun onSurfaceTextureDestroyed(st: android.graphics.SurfaceTexture): Boolean { try { reproductor.pause() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }; return true }
                         override fun onSurfaceTextureUpdated(st: android.graphics.SurfaceTexture) {}
                     }
                 }
@@ -1421,7 +1370,6 @@ private fun WidgetMini(e: Estado, tipo: String, al: Int) {
         }
     }
 }
-
 
 // ---------- Widgets con vida ----------
 
@@ -1671,52 +1619,6 @@ fun LecturaWidget(e: Estado) {
     }
 }
 
-/**
- * Muestrario para revisar el diseño: todos los widgets con el mismo tamaño ([an] × [al] celdas), uno al lado del otro,
- * con el tamaño de celda real de la pantalla de arriba. Solo lo usan las capturas de prueba.
- */
-@Composable
-internal fun MuestrarioWidgets(e: Estado, an: Int, al: Int, foco: Int = -1) {
-    // La misma escala de la pantalla de arriba de la Thor (411 dp de alto), aunque la foto sea más grande.
-    val e0 = LocalEscala.current
-    CompositionLocalProvider(LocalEscala provides Escala(411f / ALTO_DISENO, e0.ancho, e0.texto)) { MuestrarioWidgets0(e, an, al, foco) }
-}
-
-@Composable
-private fun MuestrarioWidgets0(e: Estado, an: Int, al: Int, foco: Int) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val hueco = e.huecoInicio.toFloat()
-    val celdaAn = 102f
-    val celdaAl = 63f
-    val ancho = an * celdaAn + (an - 1) * hueco
-    val alto = al * celdaAl + (al - 1) * hueco
-    val tipos = Widgets.porDefecto.map { it.tipo } + listOf("imagen1")
-    BoxWithConstraints(Modifier.fillMaxSize().background(p.fondo).padding(esc.d(16))) {
-        val porFila = ((maxWidth.value / esc.factor + 18f) / (ancho + 18f)).toInt().coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(esc.d(18))) {
-            Texto("Widgets de $an × $al", 18f, lineas = 1, traducir = false)
-            tipos.chunked(porFila).forEachIndexed { f, fila ->
-                Row(horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
-                    fila.forEachIndexed { c, tipo ->
-                        val k = f * porFila + c
-                        val w = (Widgets.porDefecto.firstOrNull { it.tipo == tipo } ?: Widget(tipo, 0, 0, an, al)).copy(an = an, al = al, visible = true)
-                        Column {
-                            Detalle(tipo, 10f, lineas = 1)
-                            Box(Modifier.size(esc.d(ancho), esc.d(alto)).then(if (k == foco) Modifier.anilloFoco(w.radio.toFloat(), if (p.fondo.luminance() < 0.4f) Color.White else Uva) else Modifier)) {
-                                CompositionLocalProvider(LocalWidget provides w) {
-                                    WidgetAdaptable(w) { columnas, filas -> ContenidoWidget(e, w, columnas, filas) }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-
 /** Acceso directo a un juego: su portada llena el widget, con el título abajo. Un toque y a jugar. */
 @Composable
 private fun WidgetAtajo(e: Estado, clave: String, al: Int) {
@@ -1802,9 +1704,6 @@ private fun WidgetColeccion(e: Estado, id: String, an: Int, al: Int) {
         }
     }
 }
-
-
-
 
 /**
  * Tu progreso: cuánto te queda en el último juego (HowLongToBeat), tu racha de días y el logro de DIPPO más cerca.

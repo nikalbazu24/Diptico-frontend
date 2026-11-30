@@ -215,7 +215,7 @@ object Raspadores {
                 lomo = una("box-2D-side")
                 frente = una("box-2D")
             }
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         if ((reverso == null || frente == null) && c.conTgdb) try {
             val k = cod(c.tgdb.trim())
             // Primero en su consola (así no aparece la caja de otra versión); si no hay, en todas.
@@ -243,7 +243,7 @@ object Raspadores {
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         return Caras(reverso, lomo, frente)
     }
 

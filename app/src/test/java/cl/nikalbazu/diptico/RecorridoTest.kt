@@ -56,7 +56,7 @@ class RecorridoTest {
         modoPantallas = if (dos) "dos" else "una_negra", modoElegido = true, dosDisponibles = dos, intro = false,
         enSistemas = true, vistaConsolas = "carpetas", appsFijadas = listOf("com.android.settings"),
         datos = mapOf("snes/1" to DatosJuego(tiempo = 3600, paso = "Buscar la llave", ultimo = 1L)),
-    ).let { it.copy(extra = it.extra.copy(coleccionViva = true)) }
+    ).let { it.copy(extra = it.extra.copy()) }
 
     private val historial = ArrayDeque<String>()
     private var pasos = 0
@@ -131,7 +131,7 @@ class RecorridoTest {
     private fun caminos() {
         // Carpetas: cambiar de consola y de vista, entrar y salir.
         repeat(6) { tecla(R1) }; repeat(3) { tecla(L1) }
-        repeat(4) { Diptico.elegirCuantosCarpeta(5); tecla(SEL); repeat(3) { tecla(R1) } }
+        repeat(4) { tecla(SEL); repeat(3) { tecla(R1) } }
         repeat(4) { tecla(DER) }; tecla(ABA); tecla(IZQ)
         tecla(A); repeat(3) { tecla(DER) }; tecla(SEL); tecla(SEL); tecla(R3); tecla(DER); tecla(R3); tecla(B)
         tecla(X); tecla(ABA); tecla(B); volverAlInicio()

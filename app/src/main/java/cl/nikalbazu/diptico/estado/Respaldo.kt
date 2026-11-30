@@ -261,7 +261,7 @@ object Respaldo {
             intentoAjustes = true
             check(reemplazar(prefs, previos.filterKeys { !portable(it) } + valores))
             // Copias de partida y música de temas: se suman a lo que ya hay (nunca se borra nada local).
-            try { extras.copyRecursively(ctx.filesDir, overwrite = true) } catch (_: Exception) {}
+            try { extras.copyRecursively(ctx.filesDir, overwrite = true) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
             return valores.size
         } catch (_: Exception) {
             if (intentoAjustes) reemplazar(prefs, previos)

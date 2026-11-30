@@ -134,7 +134,7 @@ object IALocal {
 
     fun liberarAhora() {
         liberar?.cancel()
-        try { motor?.close() } catch (_: Exception) {}
+        try { motor?.close() } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) }
         motor = null
         rutaCargada = null
     }
