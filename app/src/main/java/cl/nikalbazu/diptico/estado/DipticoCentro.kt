@@ -52,7 +52,6 @@ import kotlinx.coroutines.withContext
  * Se llaman igual que antes (Diptico.x()); fuera del paquete estado hay que importar cl.nikalbazu.diptico.estado.*.
  */
 
-
 /**
  * Abre la cortina de arriba: [cual] "avisos" (notificaciones) o "ajustes" (ajustes rápidos), como en los
  * teléfonos Samsung o Xiaomi. Sin [cual], la de ajustes. Si ya estaba abierta en esa misma, se cierra.
@@ -65,7 +64,6 @@ fun Diptico.abrirCentro(cual: String = "ajustes") {
     Sonidos.deslizar()
 }
 
-
 /** L1/R1 (o tocar la pestaña): pasa de notificaciones a ajustes y al revés. */
 fun Diptico.cambiarCortina(cual: String? = null) {
     val e = estado.value
@@ -75,7 +73,6 @@ fun Diptico.cambiarCortina(cual: String? = null) {
     Sonidos.pagina()
 }
 
-
 internal fun Diptico.abrirIntent(i: Intent, error: String) {
     try {
         app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -83,7 +80,6 @@ internal fun Diptico.abrirIntent(i: Intent, error: String) {
         avisar(error)
     }
 }
-
 
 /** Abre el administrador de archivos de Android. */
 fun Diptico.abrirArchivos() {
@@ -106,7 +102,6 @@ fun Diptico.abrirArchivos() {
     avisar("No encontré un administrador de archivos")
 }
 
-
 fun Diptico.appsDeConsola(): List<App> = appsConsola ?: run {
     val pm = app.packageManager
     val lista = try {
@@ -125,10 +120,8 @@ fun Diptico.appsDeConsola(): List<App> = appsConsola ?: run {
     lista
 }
 
-
 /** Spotify y YouTube Music, si están instalados. */
 fun Diptico.appsMusica(): List<App> = MUSICA_APPS.filter { (p, _) -> Lanzador.instalado(app, p) }.map { (p, n) -> App(p, n) }
-
 
 /** Abre una app en la pantalla [displayId] (la del dock que tocaste); si no se puede, como siempre. */
 fun Diptico.abrirPaqueteAqui(paquete: String, displayId: Int?) {
@@ -141,7 +134,6 @@ fun Diptico.abrirPaqueteAqui(paquete: String, displayId: Int?) {
     } catch (_: Exception) { abrirPaquete(paquete) }
 }
 
-
 fun Diptico.abrirPaquete(paquete: String) {
     val i = app.packageManager.getLaunchIntentForPackage(paquete)
     if (i == null) avisar("Esa app no está instalada") else {
@@ -149,7 +141,6 @@ fun Diptico.abrirPaquete(paquete: String) {
         abrirIntent(i, "No pude abrir la app")
     }
 }
-
 
 /** Mueve la selección del centro: grilla de accesos arriba, lista de notificaciones abajo. */
 fun Diptico.moverCentro(dx: Int, dy: Int) {
@@ -174,7 +165,6 @@ fun Diptico.moverCentro(dx: Int, dy: Int) {
     if (nuevo != i) actualizar { it.copy(indice = nuevo) }
 }
 
-
 /** Los accesos de la cortina en el orden y la selección de la persona (vacío = todos, como vienen). */
 internal fun Diptico.accesosElegidos(): List<Opcion> {
     val todos = opcionesSistema()
@@ -183,12 +173,10 @@ internal fun Diptico.accesosElegidos(): List<Opcion> {
     return orden.mapNotNull { t -> todos.firstOrNull { it.titulo == t } }
 }
 
-
 internal fun Diptico.guardarAccesos(lista: List<String>) {
     almacen.guardarTexto("accesosCentro", lista.joinToString("|"))
     actualizar { it.copy(extra = it.extra.copy(accesosCentro = lista), centroVersion = it.centroVersion + 1) }
 }
-
 
 /** Sube un acceso un lugar en la cortina (X en la lista de accesos). */
 fun Diptico.subirAcceso(titulo: String) {
@@ -200,13 +188,11 @@ fun Diptico.subirAcceso(titulo: String) {
     actualizar { it.copy(indice = (it.indice - 1).coerceAtLeast(0)) }
 }
 
-
 fun Diptico.opcionesCentro(): List<Opcion> = accesosElegidos() +
     appsDeConsola().map { a -> Opcion(a.nombre, "Consola", Icono.MANDO, paquete = a.paquete) { abrirPaquete(a.paquete) } } +
     appsMusica().map { a -> Opcion(a.nombre, "Música", Icono.MUSICA, paquete = a.paquete) { abrirPaquete(a.paquete) } } +
     // Siempre al final: el lápiz para elegir y ordenar los accesos, como en los teléfonos.
     Opcion("Editar accesos", icono = Icono.EDITAR) { abrirGaleria("accesos_cortina") }
-
 
 /** Cómo están ahora los accesos que se encienden y apagan (para que se note cuáles están activos). */
 internal fun Diptico.wifiEncendido(): Boolean? = try { (app.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager)?.isWifiEnabled } catch (_: Exception) { null }
@@ -221,7 +207,6 @@ internal fun Diptico.noMolestarActivo(): Boolean = try {
     (app.getSystemService(android.app.NotificationManager::class.java)?.currentInterruptionFilter ?: 1) > android.app.NotificationManager.INTERRUPTION_FILTER_ALL
 } catch (_: Exception) { false }
 
-
 fun Diptico.alternarNoMolestar() {
     if (!Turbo.puedeNoMolestar(app)) { Turbo.pedirNoMolestar(app); avisar("Activa Díptico en la lista y vuelve"); return }
     val nm = app.getSystemService(android.app.NotificationManager::class.java) ?: return
@@ -230,7 +215,6 @@ fun Diptico.alternarNoMolestar() {
     avisar(if (activar) "No molestar: encendido" else "No molestar: apagado")
     actualizar { it.copy(centroVersion = it.centroVersion + 1) }
 }
-
 
 internal fun Diptico.opcionesSistema(): List<Opcion> = listOf(
     Opcion("Wi-Fi", icono = Icono.WIFI, activa = wifiEncendido()) {
@@ -250,12 +234,10 @@ internal fun Diptico.opcionesSistema(): List<Opcion> = listOf(
     Opcion("Ajustes", icono = Icono.AJUSTES) { abrirIntent(Intent(android.provider.Settings.ACTION_SETTINGS), "No pude abrir los ajustes") },
 ) + (if (!estado.value.unaPantalla) listOf(Opcion("Intercambiar", icono = Icono.INTERCAMBIAR) { cerrarPanel(); intercambiar() }) else emptyList())
 
-
 fun Diptico.abrirAviso(a: Aviso) {
     cerrarPanel()
     Avisos.abrir(a)
 }
-
 
 fun Diptico.descartarAvisoSel() {
     val e = estado.value
@@ -264,7 +246,6 @@ fun Diptico.descartarAvisoSel() {
     val quedan = Avisos.lista.value.size
     if (e.indice >= quedan && quedan > 0) actualizar { it.copy(indice = quedan - 1) }
 }
-
 
 internal fun Diptico.opcionesConsola(e: Estado): List<Opcion> = listOf(
     Opcion(

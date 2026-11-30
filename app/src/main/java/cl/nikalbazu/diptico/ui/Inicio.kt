@@ -1371,7 +1371,6 @@ private fun WidgetMini(e: Estado, tipo: String, al: Int) {
     }
 }
 
-
 // ---------- Widgets con vida ----------
 
 /** "mm:ss" (o "h:mm:ss") que falta para [fin]. */
@@ -1705,9 +1704,6 @@ private fun WidgetColeccion(e: Estado, id: String, an: Int, al: Int) {
         }
     }
 }
-
-
-
 
 /**
  * Tu progreso: cuánto te queda en el último juego (HowLongToBeat), tu racha de días y el logro de DIPPO más cerca.

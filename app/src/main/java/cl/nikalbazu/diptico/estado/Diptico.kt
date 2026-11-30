@@ -1349,7 +1349,6 @@ object Diptico {
         actualizar { it.copy(extra = if (arriba) it.extra.copy(estiloBarraArriba = v) else it.extra.copy(estiloBarraAbajo = v)) }
     }
 
-
     /** La pantalla de abajo existe ahora (por ejemplo, si se conecta o desconecta una pantalla). */
     fun revisarPantallas() {
         val hay = Pantallas.inferior(app) != null
@@ -1851,7 +1850,6 @@ object Diptico {
             if (Inicio.esPredeterminado(app)) avisar("¡Listo! Díptico es tu inicio: el botón Inicio siempre te trae aquí")
         }
     }
-
 
     /** Vuelve a mostrar el recorrido de la primera vez. */
     fun verRecorrido() {
@@ -2589,7 +2587,6 @@ object Diptico {
         listOf(0xFFFFFFFF, 0xFFE5E5EA, 0xFFB0B0B8, 0xFF6E6E78, 0xFF3A3A44, 0xFF1C1C24, 0xFF0B0A12, 0xFF000000).forEach { add(it) }
     }
 
-
     fun itemsGaleria(e: Estado = estado.value): List<ItemGaleria> {
         val actual = cl.nikalbazu.diptico.ui.Estilo.tema
         if (e.galeria == "biblioteca") return listOf(
@@ -2824,7 +2821,6 @@ object Diptico {
             }
         }
     }
-
 
     /** Deja a DIPPO listo para ayudar con el juego en curso (en la pantalla libre o en la burbuja). */
     fun prepararAyuda() {
@@ -4621,11 +4617,6 @@ object Diptico {
         avisar("Mapa quitado")
     }
 
-
-
-
-
-
     internal fun guardarMapas(m: Map<String, MapaJuego>) {
         val o = org.json.JSONObject()
         m.forEach { (k, v) -> o.put(k, org.json.JSONObject().put("uri", v.uri).put("x", v.x.toDouble()).put("y", v.y.toDouble())) }
@@ -4640,9 +4631,6 @@ object Diptico {
 
     // ---------- ¿En qué pantalla lo abro? (mantener A sobre un juego o una app) ----------
     fun puedeElegirPantalla(e: Estado = estado.value) = !e.unaPantalla && Pantallas.inferior(app) != null
-
-
-
 
     /** [destino]: "juego" (el elegido) o "app:paquete". Con una sola pantalla abre lo de siempre. */
     fun elegirPantalla(destino: String) {
@@ -4685,7 +4673,6 @@ object Diptico {
     }
 
     // ---------- Botón de turbo en el inicio ----------
-
 
     fun alternarTurbo() {
         val v = !estado.value.turbo
@@ -4931,15 +4918,10 @@ object Diptico {
         avisar("Consolas: ${nombreVistaConsolas(vista)}")
     }
 
-
-
-
     internal val TAMANOS_CARPETAS = listOf(.65f, 1f, 1.3f, 1.6f, 1.9f)
 
     internal fun limitarTamCarpetas(tam: Float): Float =
         if (tam.isFinite()) tam.coerceIn(TAMANOS_CARPETAS.first(), TAMANOS_CARPETAS.last()) else 1f
-
-
 
     /** Modo sistemas: entra a los juegos de la consola elegida. */
     fun entrarSistema() {
@@ -4976,7 +4958,6 @@ object Diptico {
     }
 
     fun cambiarTamJuegos(delta: Int = 1) = elegirTamJuegos(Densidades.juegos.siguiente(estado.value.tamJuegos, delta).escala)
-
 
     val FILTROS = listOf("todos", "favoritos", "recientes", "mas", "sinjugar", "ocultos")
     fun nombreFiltro(f: String) = when (f) {
@@ -5760,7 +5741,6 @@ object Diptico {
 
     fun elegirPestanaApps(i: Int) = actualizar { it.copy(navegacion = it.navegacion.copy(appsMenu = null, appsMoviendo = null), appsPestana = i, indice = 0) }
 
-
     internal fun opcionesDock(e: Estado): List<Opcion> = listOf(
         Opcion(
             "Dock de apps", if (e.extra.dock) "Sí" else "No", Icono.APPS,
@@ -6015,9 +5995,6 @@ object Diptico {
         },
     )
 }
-
-
-
 
 /**
  * Las caras de una caja 3D y cuándo se buscaron. Cada cara es un archivo propio de Díptico (file://, dentro de filesDir)

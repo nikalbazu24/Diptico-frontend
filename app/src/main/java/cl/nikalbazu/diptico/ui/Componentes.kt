@@ -609,7 +609,6 @@ suspend fun androidx.compose.foundation.lazy.grid.LazyGridState.mostrar(i: Int, 
     animateScrollToItem(destino * porLinea)
 }
 
-
 /**
  * Desenfoque que se anima sin recomponer: [radio] se lee solo al dibujar la capa, así la pantalla entera no se vuelve
  * a armar en cada cuadro del difuminado (antes eso trababa al abrir menús y carpetas).
@@ -619,7 +618,6 @@ fun Modifier.desenfoqueAnimado(radio: () -> androidx.compose.ui.unit.Dp): Modifi
     renderEffect = if (px > 0.5f) androidx.compose.ui.graphics.BlurEffect(px, px, androidx.compose.ui.graphics.TileMode.Clamp) else null
     clip = px > 0.5f
 }
-
 
 /** Formas de los temas nuevos que traen su propia manera de marcar lo elegido. */
 internal val FORMAS_CON_ELEGIDO = setOf("recorte", "burbuja", "neon", "estelar")

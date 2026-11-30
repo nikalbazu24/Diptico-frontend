@@ -96,7 +96,6 @@ object Modelos3D {
     fun todos(): List<Pair<String, Modelo>> = modelos.toList()
 }
 
-
 /** Toca la caja (o R3): gira al reverso y abajo pasa al carrete; de nuevo, vuelve. */
 fun Diptico.girarCaja(v: Boolean = !estado.value.extra.cajaGirada) {
     actualizar { it.copy(extra = it.extra.copy(cajaGirada = v, carreteSel = 0)) }
@@ -173,7 +172,6 @@ fun Diptico.alternarLogoConsola(id: String) {
 }
 
 fun Diptico.elegirPestanaCarpetas(i: Int) = actualizar { it.copy(extra = it.extra.copy(pestanaCarpetas = i)) }
-
 
 /**
  * Los juegos que van junto al ícono de una carpeta: los últimos jugados, los favoritos o los que eligió la persona

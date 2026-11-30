@@ -464,7 +464,6 @@ fun PanelImagenes(e: Estado) {
     }
 }
 
-
 // ---------- Logros (RetroAchievements) ----------
 
 /** Lista de logros del juego: los ganados a color, los que faltan en gris. */

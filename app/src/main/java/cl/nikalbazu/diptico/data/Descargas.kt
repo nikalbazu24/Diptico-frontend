@@ -276,7 +276,6 @@ object Descargas {
         }
     }
 
-
     /**
      * Busca lo que falta de un juego. No toca lo que la persona ya tiene en su carpeta.
      * [previo] es lo ya descargado antes (para no repetir).

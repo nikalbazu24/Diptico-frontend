@@ -52,22 +52,18 @@ import kotlinx.coroutines.withContext
  * Se llaman igual que antes (Diptico.x()); fuera del paquete estado hay que importar cl.nikalbazu.diptico.estado.*.
  */
 
-
 internal fun Diptico.temasPersonales(e: Estado): List<Tema> {
     val temaAnterior = Temas.incluidos.firstOrNull { it.id == e.tema && Temas.iniciales.none { t -> t.id == it.id } }
     return (e.temasPropios + listOfNotNull(temaAnterior)).distinctBy { it.id }
 }
 
-
 fun Diptico.todosLosTemas(e: Estado = estado.value): List<Tema> = (Temas.iniciales + Temas.nuevos + Temas.remasterizados + temasPersonales(e) + temasExclusivosGanados() + Temas.clasicos).distinctBy { it.id }
-
 
 /** Los temas exclusivos cuyo logro de DIPPO ya ganaste. */
 fun Diptico.temasExclusivosGanados(): List<Tema> {
     val hechos = hechosDippo()
     return Temas.exclusivos.filter { it.logro in hechos }.map { it.tema }
 }
-
 
 internal fun Diptico.conAdorno(e: Estado, tema: Tema): Tema {
     val decor = e.adornosPorTema[tema.id]?.takeIf { it in Temas.DECORACIONES } ?: tema.decor
@@ -76,13 +72,11 @@ internal fun Diptico.conAdorno(e: Estado, tema: Tema): Tema {
     else tema.copy(decor = decor, intensidadDecoracion = intensidad)
 }
 
-
 internal fun Diptico.temasDecoracion(e: Estado): List<Tema> = when (e.galeriaPestana) {
     1 -> catalogoOficial.orEmpty().map { it.tema }
     2 -> Temas.fiestas.map { it.tema }
     else -> todosLosTemas(e)
 }
-
 
 /** Aplica el tema elegido, o el de la fiesta de hoy si está activado. */
 fun Diptico.aplicarTema() {
@@ -104,7 +98,6 @@ fun Diptico.aplicarTema() {
     if (fiesta?.id != e.fiesta?.id || pista != e.pistaTema) actualizar { it.copy(fiesta = fiesta, pistaTema = pista) }
 }
 
-
 fun Diptico.elegirTema(id: String) {
     if (estado.value.extra.temaPrueba != null) {
         trabajoPrueba?.cancel()
@@ -118,12 +111,10 @@ fun Diptico.elegirTema(id: String) {
     if (e.fiesta != null) avisar("Hoy manda el tema de ${e.fiesta.nombre}. Apaga \"Fechas especiales\" para usar este.")
 }
 
-
 internal fun Diptico.guardarTemasPropios(l: List<Tema>) {
     almacen.guardarTexto("temasPropios", escribirTemas(l))
     actualizar { it.copy(temasPropios = l) }
 }
-
 
 internal fun Diptico.temaParaMezclar(e: Estado): Tema {
     e.temasPropios.firstOrNull { it.id == "mio" }?.let { return it }
@@ -134,14 +125,12 @@ internal fun Diptico.temaParaMezclar(e: Estado): Tema {
     )
 }
 
-
 internal fun Diptico.editarMiTema(f: (Tema) -> Tema) {
     val e = estado.value
     val nuevo = f(temaParaMezclar(e))
     guardarTemasPropios(listOf(nuevo) + e.temasPropios.filter { it.id != "mio" })
     if (e.tema != "mio") elegirTema("mio") else aplicarTema()
 }
-
 
 internal fun Diptico.importarTemas(leer: () -> List<TemaComunidad>) {
     if (trabajosMapa.containsKey("catalogo_temas")) return
@@ -159,14 +148,12 @@ internal fun Diptico.importarTemas(leer: () -> List<TemaComunidad>) {
     }
 }
 
-
 internal fun Diptico.confirmarTemaImportado(entrada: TemaComunidad) {
     val tema = entrada.tema
     val detalle = tema.descripcion.ifBlank { "Tema de ${entrada.autor.ifBlank { "la comunidad" }}" }
     mostrarDialogo(Dialogo("instalar_tema", "Instalar ${tema.nombre}", detalle, Icono.PALETA,
         si = "Instalar y usar", no = "Cancelar")) { instalarTemaComunidad(entrada) }
 }
-
 
 internal fun Diptico.instalarTemaComunidad(entrada: TemaComunidad) {
     if (trabajosMapa.containsKey("instalar_tema")) return
@@ -183,7 +170,6 @@ internal fun Diptico.instalarTemaComunidad(entrada: TemaComunidad) {
         }.onFailure { avisar(it.message ?: "No pude instalar este tema.") }
     }
 }
-
 
 internal fun Diptico.opcionesTemas(e: Estado): List<Opcion> {
     val lista = mutableListOf<Opcion>()
@@ -222,7 +208,6 @@ internal fun Diptico.opcionesTemas(e: Estado): List<Opcion> {
     }
     return lista
 }
-
 
 /** Busca un tema por su id en todas partes: nuevos, incluidos, los tuyos, el calendario y los exclusivos. */
 internal fun Diptico.temaPorId(e: Estado, id: String): Tema? =

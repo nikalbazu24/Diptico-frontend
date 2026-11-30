@@ -280,7 +280,6 @@ fun InfoJuego(e: Estado, j: Juego, tamTitulo: Float, conPaso: Boolean = true) {
     }
 }
 
-
 /** "Hoy", "Ayer", "Hace 3 días"… */
 fun haceCuanto(ms: Long): String {
     val dias = ((System.currentTimeMillis() - ms) / 86_400_000L).toInt()
@@ -291,9 +290,6 @@ fun haceCuanto(ms: Long): String {
         else -> "Hace ${dias / 30} meses"
     }
 }
-
-
-
 
 /** Cuánto dura el juego según HowLongToBeat y cuánto te queda (lo busca solo si el juego se queda elegido un rato). */
 @Composable

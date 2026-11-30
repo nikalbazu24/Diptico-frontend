@@ -929,7 +929,6 @@ object Teclas {
     @Volatile
     var carrilesCarpetas = 3
 
-
     /** Paneles que se recorren en lista o grilla. */
     private fun panelEnGrilla(ev: KeyEvent, e: Estado): Boolean {
         val code = ev.keyCode
@@ -1360,5 +1359,4 @@ object Teclas {
 
     private var dirHat: Int? = null
 }
-
 

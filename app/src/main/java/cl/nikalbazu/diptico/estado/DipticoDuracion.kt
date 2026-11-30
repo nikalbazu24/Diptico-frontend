@@ -69,7 +69,6 @@ fun Diptico.pedirDuracion(clave: String, alTerminar: ((CuantoDura.Duracion?) -> 
     }
 }
 
-
 /** DIPPO responde cuánto dura el juego y cuánto te queda, sin IA. */
 internal fun Diptico.responderDuracion(clave: String) {
     val j = estado.value.juegosPorClave[clave] ?: return
@@ -92,7 +91,6 @@ internal fun Diptico.responderDuracion(clave: String) {
     }
 }
 
-
 /**
  * Abre a DIPPO. Si es la primera vez o pasó un rato, él habla primero: te cuenta qué notó (lo último que
  * jugaste, tu nota, un juego olvidado) y te deja botones listos, así no tienes que escribir nada.
@@ -107,22 +105,18 @@ fun Diptico.abrirAsistente() {
     ultimaCharla = ahora
 }
 
-
 internal fun Diptico.leerSiHablo(texto: String) {
     if (porVoz && estado.value.extra.dippoVoz && !texto.startsWith("⚠")) cl.nikalbazu.diptico.audio.VozDippo.decir(app, texto, estado.value.idioma)
     porVoz = false
 }
 
-
 fun Diptico.escribirAlAsistente() {
     abrirTexto("asistente")
 }
 
-
 fun Diptico.borrarChat() {
     actualizar { it.copy(chat = emptyList(), indice = 0) }
 }
-
 
 /** Lo que se puede elegir con la cruceta en el asistente: escribir, los botones de la última respuesta o las sugerencias. */
 fun Diptico.elementosAsistente(e: Estado = estado.value): List<Opcion> = buildList {
@@ -144,12 +138,10 @@ fun Diptico.elementosAsistente(e: Estado = estado.value): List<Opcion> = buildLi
     }
 }
 
-
 fun Diptico.hablarConBisa() {
     if (estado.value.panel != Panel.ASISTENTE) abrirAsistente()
     dictar("bisa")
 }
-
 
 internal fun Diptico.respuestaBisa(mensaje: MensajeChat, pregunta: String? = null) {
     leerSiHablo(mensaje.texto)
@@ -159,10 +151,8 @@ internal fun Diptico.respuestaBisa(mensaje: MensajeChat, pregunta: String? = nul
     }
 }
 
-
 /** La clave guardada para una IA en la nube. */
 fun Diptico.claveDe(p: String, e: Estado = estado.value) = when (p) { "gemini" -> e.claveGemini; "openai" -> e.claveOpenAI; else -> "" }
-
 
 /** Qué IA usa DIPPO ahora: local (en la consola), gemini, openai o "ninguno". */
 fun Diptico.motorEfectivo(e: Estado = estado.value): String = when (e.motorIA) {
@@ -173,11 +163,9 @@ fun Diptico.motorEfectivo(e: Estado = estado.value): String = when (e.motorIA) {
     }
 }
 
-
 fun Diptico.nombreMotor(m: String) = when (m) {
     "local" -> "En tu consola"; "gemini" -> "Gemini"; "openai" -> "ChatGPT"; "ninguno" -> "Sin IA aún"; else -> "Automático"
 }
-
 
 /** Valor que se muestra en el menú: el motor elegido (y, en automático, cuál está usando). */
 fun Diptico.textoMotor(e: Estado = estado.value): String = when {
@@ -186,7 +174,6 @@ fun Diptico.textoMotor(e: Estado = estado.value): String = when {
     else -> "Auto · " + nombreMotor(motorEfectivo(e))
 }
 
-
 /** Una IA en la nube con clave, para temas y nombres: la de DIPPO si es de la nube, si no la primera con clave. */
 fun Diptico.llaveNube(e: Estado = estado.value): Llave? {
     val m = motorEfectivo(e)
@@ -194,22 +181,18 @@ fun Diptico.llaveNube(e: Estado = estado.value): Llave? {
     return IA.PROVEEDORES.firstOrNull { claveDe(it, e).isNotBlank() }?.let { Llave(it, claveDe(it, e)) }
 }
 
-
 /** Para algo que necesita IA en la nube y no hay ninguna clave: abre el selector de IA con una explicación. */
 internal fun Diptico.pedirIANube(para: String) {
     abrirGaleria("ia")
     avisar("$para necesita una IA en la nube. Gemini tiene un nivel gratis: elígela y pega tu clave.")
 }
 
-
 fun Diptico.elegirMotor(m: String) {
     almacen.guardarTexto("motorIA", m)
     actualizar { it.copy(motorIA = m) }
 }
 
-
 fun Diptico.claveTexto(p: String) = if (p == "gemini") "ia_clave_gemini" else "ia_clave_openai"
-
 
 fun Diptico.preguntar(texto: String, forzarWeb: Boolean = false) {
     val e = estado.value
@@ -271,7 +254,6 @@ fun Diptico.preguntar(texto: String, forzarWeb: Boolean = false) {
     }
 }
 
-
 /** Baja la IA local (unos 1,6 GB). Se puede cortar y seguir después. */
 fun Diptico.descargarIALocal() {
     if (IALocal.listo(app)) { avisar("La IA local ya está lista"); return }
@@ -290,7 +272,6 @@ fun Diptico.descargarIALocal() {
         actualizar { it.copy(iaLocalLista = IALocal.listo(app)) }
     }
 }
-
 
 /** Las acciones sensibles al juego comprueban de nuevo el contexto al pulsarlas. */
 fun Diptico.ejecutarAccion(a: AccionChat) {
@@ -414,7 +395,6 @@ fun Diptico.pedirCaras(clave: String, forzar: Boolean = false) {
         }
     }
 }
-
 
 /** Elegir una IA en el selector: si le falta algo (bajarla o la clave), lo pide. */
 fun Diptico.elegirIA(m: String) {

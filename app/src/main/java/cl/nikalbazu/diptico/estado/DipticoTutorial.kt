@@ -52,7 +52,6 @@ import kotlinx.coroutines.withContext
  * Se llaman igual que antes (Diptico.x()); fuera del paquete estado hay que importar cl.nikalbazu.diptico.estado.*.
  */
 
-
 /** La configuración de la primera vez: solo lo que hace falta para jugar. Lo demás tiene buenos valores y se cambia en Ajustes. */
 fun Diptico.pasosTuto(e: Estado = estado.value): List<PasoTuto> = (
     // Tus pantallas (solo si el equipo tiene dos) · Tú · Tus juegos · Para jugar · Tu estilo · Listo.
@@ -69,8 +68,6 @@ fun nombrePasoTuto(p: PasoTuto) = when (p) {
 
 /** Los temas que se ofrecen la primera vez (los cuatro primeros incluidos). */
 internal val TEMAS_INICIALES: List<Tema> get() = Temas.incluidos
-
-
 
 internal fun Diptico.irAPaso(p: PasoTuto) {
     actualizar { it.copy(pasoTuto = p, indice = 0, panel = Panel.NINGUNO) }
@@ -98,7 +95,6 @@ fun Diptico.textoSiguiente(e: Estado): String = when (e.pasoTuto) {
     else -> "Siguiente"
 }
 
-
 fun Diptico.siguientePaso() {
     val pasos = pasosTuto()
     val e = estado.value
@@ -109,13 +105,11 @@ fun Diptico.siguientePaso() {
     cl.nikalbazu.diptico.audio.Sonidos.aceptar()
 }
 
-
 fun Diptico.pasoAnterior() {
     val pasos = pasosTuto()
     val i = pasos.indexOf(estado.value.pasoTuto)
     if (i > 0) irAPaso(pasos[i - 1])
 }
-
 
 fun Diptico.reiniciarTutorial() {
     almacen.configurado = false
@@ -126,7 +120,6 @@ fun Diptico.reiniciarTutorial() {
         )
     }
 }
-
 
 fun Diptico.opcionesTuto(): List<Opcion> {
     val e = estado.value
@@ -330,8 +323,6 @@ fun Diptico.opcionesTuto(): List<Opcion> {
         PasoTuto.LISTO -> emptyList()
     }
 }
-
-
 
 internal fun Diptico.vistaPrevia(paso: PasoTuto, i: Int) {
     when (paso) {

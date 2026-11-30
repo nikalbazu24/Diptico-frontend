@@ -795,4 +795,3 @@ internal fun PanelClave(e: Estado) {
     }
 }
 
-

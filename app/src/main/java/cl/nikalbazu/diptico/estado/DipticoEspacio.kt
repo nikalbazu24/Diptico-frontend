@@ -44,7 +44,6 @@ fun Diptico.agregarSugeridos() {
     avisar("Listo: ya tienes tres widgets")
 }
 
-
 /** Una página más en Tu espacio (también sin entrar al editor). */
 fun Diptico.agregarPaginaEspacio() {
     val e = estado.value
@@ -156,8 +155,6 @@ fun Diptico.ponerEnEspacio(tipo: String) {
     }
 }
 
-
-
 /** Personalizar consola › «Ver sus juegos». */
 fun Diptico.verJuegosConsola(id: String) {
     cerrarPanel()
@@ -249,7 +246,6 @@ fun Diptico.agregarDesdeGaleria() {
     }
     ponerEnEspacio(tipo)
 }
-
 
 // ── Tu espacio abajo · modo edición (boceto S221ptEpUYaNtWFkc4kbQ9): cambia la parte del medio, no abre nada encima. ──
 

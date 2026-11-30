@@ -171,7 +171,6 @@ object Integraciones {
         return juegos
     }
 
-
     /**
      * El emulador que conviene si nadie eligió uno a mano: los juegos de Pokémon de GB/GBC/GBA/DS con PokeDaisy y los
      * .nup de Switch con Peanuts Native, si están instalados.

@@ -257,7 +257,6 @@ fun Diptico.usarVariante(clave: String, k: String) {
     Sonidos.aceptar()
 }
 
-
 /** Quita una variante guardada (la caja en uso no cambia). Sus imágenes se borran solo si nadie más las usa. */
 fun Diptico.quitarVariante(k: String) {
     val v = estado.value.extra.caras[k] ?: return

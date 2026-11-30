@@ -142,7 +142,6 @@ private fun lerpClaro(c: Color): Color = androidx.compose.ui.graphics.lerp(c, Co
 
 private fun Color.siOscuro(col: ColoresColeccion): Color = if (col.texto.luminance() > 0.5f) this else col.sub
 
-
 // ———————————————————————————— 1 · Thor arriba ————————————————————————————
 
 /** El fondo del tema en Colección viva: la decoración va DETRÁS de todo (encima tapaba los botones). */
@@ -567,7 +566,6 @@ fun ColeccionUnica(e: Estado) {
     }
 }
 
-
 /** Carrusel horizontal de una sola fila para Colección viva en una pantalla.
  * Conserva la selección del mando; tocar una portada elige y volver a tocar juega.
  */
@@ -746,8 +744,6 @@ fun CarreteCV(e: Estado, j: Juego, modifier: Modifier, compacto: Boolean = false
 }
 
 // ———————————————————————————— 3 · una pantalla ————————————————————————————
-
-
 
 /** Botón a la vista para llegar a los widgets (también se llega deslizando la portada hacia el lado). */
 @Composable

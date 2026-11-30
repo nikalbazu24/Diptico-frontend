@@ -150,7 +150,3 @@ fun Diptico.buscarCajaPantalla(clave: String, explicito: Boolean = false) {
 
 // ---------- Vitrina PS5: tamaño de la caja, lugar y logo (ajustables, se guardan) ----------
 
-
-
-
-

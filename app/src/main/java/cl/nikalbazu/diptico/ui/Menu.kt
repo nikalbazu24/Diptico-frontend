@@ -561,7 +561,6 @@ fun AyudaMenu(e: Estado) {
     }
 }
 
-
 // ---------- Vistas previas del menú ----------
 
 /** Un inicio en miniatura pintado con los colores del tema. */
@@ -636,8 +635,6 @@ fun PreviaMusica(e: Estado) {
         Detalle(if (!e.musica) "Música apagada" else pista?.estilo ?: "", 12f, lineas = 1)
     }
 }
-
-
 
 /** Hora, batería y avisos en una línea chica, para los paneles de la pantalla de arriba sin barra. */
 @Composable

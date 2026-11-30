@@ -132,9 +132,6 @@ object Temas {
         else -> "Sin decoración"
     }
 
-
-
-
     /** Colores para armar temas propios. */
     val MUESTRAS = listOf(
         0xFF6B4EFF, 0xFFFF7A59, 0xFFFFC93C, 0xFF3BA8FF, 0xFFFF5D8F, 0xFF2EC4A6, 0xFFE63946, 0xFF8BC34A,

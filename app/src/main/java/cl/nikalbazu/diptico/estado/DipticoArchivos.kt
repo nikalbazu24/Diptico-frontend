@@ -54,13 +54,11 @@ import kotlinx.coroutines.withContext
 
 internal fun Diptico.pedirImagen(para: String) = pedirArchivoPara(para, "image/*")
 
-
 internal fun Diptico.pedirArchivoPara(para: String, tipo: String) {
     imagenVisual = null
     archivoPara = para
     pedirArchivo?.invoke(tipo) ?: avisar("No pude abrir el selector de archivos")
 }
-
 
 /** Al terminar de jugar: copia en segundo plano los guardados que cambiaron durante la partida. */
 internal fun Diptico.respaldarPartida(clave: String, inicio: Long, duracion: Long) {
@@ -73,7 +71,6 @@ internal fun Diptico.respaldarPartida(clave: String, inicio: Long, duracion: Lon
     }
 }
 
-
 internal fun Diptico.restaurarPartida(copia: cl.nikalbazu.diptico.data.RespaldoPartidas.Copia) {
     if (estado.value.sesion != null) { avisar("Cierra el juego antes de restaurar una partida"); return }
     scope.launch {
@@ -81,7 +78,6 @@ internal fun Diptico.restaurarPartida(copia: cl.nikalbazu.diptico.data.RespaldoP
         avisar(if (n > 0) "Partida restaurada ($n archivo${if (n == 1) "" else "s"})" else "No pude restaurar: revisa que la carpeta de partidas siga conectada")
     }
 }
-
 
 internal fun Diptico.abrirCopiasPartida(clave: String) {
     val j = estado.value.juegos.firstOrNull { it.clave == clave } ?: return
@@ -115,7 +111,6 @@ internal fun Diptico.abrirCopiasPartida(clave: String) {
     }
 }
 
-
 fun Diptico.exportarPartidaElegida(uri: Uri?) {
     val archivo = copiaParaExportar
     copiaParaExportar = null
@@ -132,7 +127,6 @@ fun Diptico.exportarPartidaElegida(uri: Uri?) {
     }
 }
 
-
 fun Diptico.imagenCaptura(e: Estado, id: String): Uri? {
     if (e.galeria == "captura_acciones") return capturaPara?.second?.let(Uri::parse)
     if (e.galeria != "capturas_juego") return null
@@ -140,7 +134,6 @@ fun Diptico.imagenCaptura(e: Estado, id: String): Uri? {
     val i = id.removePrefix("captura-").toIntOrNull() ?: return null
     return e.datos[clave]?.capturas?.getOrNull(i)?.let(Uri::parse)
 }
-
 
 internal fun Diptico.compartirCaptura(ruta: String) {
     val uri = Uri.parse(ruta)
@@ -150,7 +143,6 @@ internal fun Diptico.compartirCaptura(ruta: String) {
         .also { it.clipData = android.content.ClipData.newRawUri("Captura", uri) }
     abrirIntent(Intent.createChooser(enviar, "Compartir captura"), "No pude compartir la captura")
 }
-
 
 internal fun Diptico.importarListaEsDe(uri: Uri) {
     val e = estado.value
@@ -187,7 +179,6 @@ internal fun Diptico.importarListaEsDe(uri: Uri) {
         }
     }
 }
-
 
 fun Diptico.archivoElegido(uri: Uri) {
     if (archivoPara.startsWith("portada_carpeta:")) {

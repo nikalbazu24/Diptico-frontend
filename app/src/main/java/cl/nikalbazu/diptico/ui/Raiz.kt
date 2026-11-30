@@ -220,9 +220,6 @@ private fun Modifier.cortinaDesdeArriba(puede: () -> Boolean): Modifier = this.t
     },
 )
 
-
-
-
 /**
  * La animación al despertar: una cortina oscura que se abre en círculo desde el centro con un brillo suave, como una
  * consola que se enciende. Dura medio segundo y se apaga con «Animaciones: apagadas».

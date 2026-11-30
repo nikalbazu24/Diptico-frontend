@@ -74,8 +74,6 @@ object Imagenes {
         return img
     }
 
-
-
     private fun web(ctx: Context, url: String): File? {
         val dir = File(ctx.cacheDir, "web").apply { mkdirs() }
         val f = File(dir, url.hashCode().toUInt().toString(16) + "-" + url.length)

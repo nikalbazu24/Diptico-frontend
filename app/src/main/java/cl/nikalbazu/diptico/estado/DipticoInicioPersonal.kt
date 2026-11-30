@@ -52,7 +52,6 @@ import kotlinx.coroutines.withContext
  * Se llaman igual que antes (Diptico.x()); fuera del paquete estado hay que importar cl.nikalbazu.diptico.estado.*.
  */
 
-
 internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
     Opcion("Usar el inicio nuevo", "Seguir jugando, progreso, música y recientes", Icono.APPS,
         "Ordena tus widgets con el diseño nuevo. Tu distribución de ahora queda guardada y vuelves a ella en Temas y decoraciones › Estilos guardados.") { aplicarInicioNuevo() },
@@ -111,7 +110,6 @@ internal fun Diptico.opcionesInicio(e: Estado): List<Opcion> = listOf(
     ) { Medios.pedirPermiso(app) },
 ) else emptyList()
 
-
 internal fun Diptico.cambiarArranque(d: Int) {
     val i = ARRANQUES.indexOf(estado.value.arranque).coerceAtLeast(0)
     val v = ARRANQUES[Math.floorMod(i + d, ARRANQUES.size)]
@@ -120,7 +118,6 @@ internal fun Diptico.cambiarArranque(d: Int) {
     avisar("Al abrir: ${nombreArranque(v)}")
 }
 
-
 /** Select: cambia entre el inicio con widgets y el de carátulas. */
 /** Abre un widget por su tipo (al tocarlo). */
 fun Diptico.abrirWidgetTipo(tipo: String) {
@@ -128,14 +125,12 @@ fun Diptico.abrirWidgetTipo(tipo: String) {
     if (i >= 0) abrirWidget(i)
 }
 
-
 /** Deja el inicio en la portada ("heroe") o en los widgets (al deslizar la pantalla de arriba). */
 fun Diptico.fijarInicio(v: String) {
     if (estado.value.inicio == v || v !in setOf("heroe", "widgets")) return
     almacen.guardarTexto("inicio", v)
     actualizar { it.copy(inicio = v, widgetFoco = -1, extra = if (v == "heroe") it.extra.copy(galeria = false, tiendaLado = false) else it.extra) }
 }
-
 
 fun Diptico.alternarInicio() {
     actualizar { it.copy(widgetFoco = -1) }
@@ -145,12 +140,10 @@ fun Diptico.alternarInicio() {
     Sonidos.deslizar()
 }
 
-
 internal fun Diptico.guardarWidgets(l: List<Widget>) {
     almacen.guardarTexto("widgets", escribirWidgets(l))
     actualizar { it.copy(widgets = l) }
 }
-
 
 /** Entra al modo de acomodar widgets (en la pantalla del inicio). */
 fun Diptico.editarWidgets() {
@@ -159,7 +152,6 @@ fun Diptico.editarWidgets() {
     actualizar { it.copy(inicio = "widgets", editandoWidgets = true, widgetSel = primero, panel = Panel.ESTUDIO, estudioPestana = 0, estudioMover = false, indice = 0, widgetFoco = -1, estudioZona = "grilla", burbuja = null, celdaCatalogo = null) }
 }
 
-
 fun Diptico.terminarEdicion() {
     almacen.guardarTexto("widgets", escribirWidgets(estado.value.widgets))
     actualizar { it.copy(editandoWidgets = false, estudioMover = false, burbuja = null, celdaCatalogo = null,
@@ -167,12 +159,10 @@ fun Diptico.terminarEdicion() {
     avisar("Inicio guardado")
 }
 
-
 internal fun Diptico.cambiarWidgetYEmpujar(i: Int, f: (Widget) -> Widget) {
     cambiarWidget(i, f)
     aplicarEmpuje()
 }
-
 
 internal fun Diptico.cambiarWidget(i: Int, f: (Widget) -> Widget) {
     val l = estado.value.widgets.toMutableList()
@@ -181,20 +171,17 @@ internal fun Diptico.cambiarWidget(i: Int, f: (Widget) -> Widget) {
     actualizar { it.copy(widgets = l) }
 }
 
-
 /** ¿El widget [w] (en la posición [i] de la lista) se monta sobre otro de su página? */
 internal fun Diptico.choca(w: Widget, i: Int, l: List<Widget> = estado.value.widgets): Boolean = l.withIndex().any { (k, o) ->
     k != i && o.visible && o.pagina == w.pagina &&
         w.x < o.x + o.an && o.x < w.x + w.an && w.y < o.y + o.al && o.y < w.y + w.al
 }
 
-
 internal fun Diptico.encajar(w: Widget): Widget {
     val an = w.an.coerceIn(1, Widgets.COLUMNAS)
     val al = w.al.coerceIn(1, Widgets.FILAS)
     return w.copy(an = an, al = al, x = w.x.coerceIn(0, Widgets.COLUMNAS - an), y = w.y.coerceIn(0, Widgets.FILAS - al))
 }
-
 
 fun Diptico.moverWidgetSel(dx: Int, dy: Int) {
     val e = estado.value
@@ -232,7 +219,6 @@ fun Diptico.moverWidgetSel(dx: Int, dy: Int) {
     estado.value.widgets.getOrNull(e.widgetSel)?.let { w -> if (w.pagina != e.paginaInicio) actualizar { it.copy(paginaInicio = w.pagina) } }
 }
 
-
 /** Un solo cambio de estado para mover o estirar y reubicar a los vecinos. */
 internal fun Diptico.ubicarWidget(i: Int, destino: Widget): Boolean {
     val e = estado.value
@@ -244,7 +230,6 @@ internal fun Diptico.ubicarWidget(i: Int, destino: Widget): Boolean {
     actualizar { it.copy(widgets = nueva, widgetSel = i, paginaInicio = c.pagina) }
     return true
 }
-
 
 fun Diptico.ponerWidget(i: Int, x: Int, y: Int, pagina: Int) {
     val e = estado.value
@@ -262,7 +247,6 @@ fun Diptico.ponerWidget(i: Int, x: Int, y: Int, pagina: Int) {
     avisar("No hay espacio. El widget sigue en su lugar.")
 }
 
-
 internal fun Diptico.aplicarEmpuje() {
     val l = pendienteEmpuje ?: return
     pendienteEmpuje = null
@@ -272,7 +256,6 @@ internal fun Diptico.aplicarEmpuje() {
     actualizar { it.copy(widgets = l.mapIndexed { k, w -> if (k == i) actual.getOrElse(k) { w } else w }) }
     Sonidos.soltar()
 }
-
 
 /**
  * Pone el widget [i] en [destino] y corre a los que tapa: primero al lugar que dejó libre (así se intercambian),
@@ -302,9 +285,7 @@ internal fun Diptico.empujando(i: Int, destino: Widget): List<Widget>? {
     return l
 }
 
-
 internal fun Diptico.solapan(a: Widget, b: Widget) = a.x < b.x + b.an && b.x < a.x + a.an && a.y < b.y + b.al && b.y < a.y + a.al
-
 
 /** Cambia el ancho (L1/R1) o el alto (L2/R2) del widget elegido; si choca, corre a los otros. */
 fun Diptico.cambiarTamWidget(dAn: Int, dAl: Int) {
@@ -318,7 +299,6 @@ fun Diptico.cambiarTamWidget(dAn: Int, dAl: Int) {
         else empujando(i, c)?.let { l -> pendienteEmpuje = l; c } ?: run { avisar("No cabe: no hay cómo correr los otros widgets"); w }
     }
 }
-
 
 fun Diptico.tamanoWidgetSel(delta: Int) = cambiarWidget(estado.value.widgetSel) { w ->
     val t = Widgets.TAMANOS
@@ -335,13 +315,11 @@ fun Diptico.tamanoWidgetSel(delta: Int) = cambiarWidget(estado.value.widgetSel) 
     r
 }
 
-
 /** Cambia el estilo del widget elegido: tarjeta, vidrio, color, contorno o sin fondo. */
 fun Diptico.cambiarEstiloWidget(i: Int = estado.value.widgetSel) {
     cambiarWidget(i) { w -> w.copy(estilo = Widgets.ESTILOS[(Widgets.ESTILOS.indexOf(w.estilo) + 1).mod(Widgets.ESTILOS.size)]) }
     estado.value.widgets.getOrNull(i)?.let { avisar("Estilo: ${Widgets.nombreEstilo(it.estilo)}") }
 }
-
 
 fun Diptico.siguienteWidget(delta: Int) {
     val l = estado.value.widgets
@@ -351,9 +329,7 @@ fun Diptico.siguienteWidget(delta: Int) {
     actualizar { it.copy(widgetSel = visibles[(pos + delta).mod(visibles.size)]) }
 }
 
-
 fun Diptico.elegirWidget(i: Int) = actualizar { it.copy(widgetSel = i) }
-
 
 /** Muestra u oculta un widget. Al mostrarlo, lo pone en el primer hueco libre. */
 internal fun Diptico.alternarWidget(i: Int) {
