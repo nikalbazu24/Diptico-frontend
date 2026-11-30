@@ -285,19 +285,6 @@ class NavegacionTest {
         assertEquals(Panel.GALERIA, Diptico.estado.value.panel)
     }
 
-    @Test fun vistaCarpetasAdmiteVentanaYPantallaCompleta() {
-        Diptico.iniciar(ApplicationProvider.getApplicationContext())
-        Diptico.fijarParaPrueba(Estado(configurado = true, intro = false, vistaConsolas = "carpetas", enSistemas = true))
-        toque(KeyEvent.KEYCODE_BUTTON_A, 1200L)
-        assertTrue(Diptico.estado.value.carpetaEnVentana)
-        Diptico.alternarModoCarpeta()
-        assertFalse(Diptico.estado.value.carpetaEnVentana)
-        assertFalse(Diptico.estado.value.enSistemas)
-        toque(KeyEvent.KEYCODE_BUTTON_B, 1400L)
-        assertTrue(Diptico.estado.value.enSistemas)
-        assertTrue(Diptico.fuentesImagen(Diptico.estado.value.copy(candidatoPara = "c_portada", consolaEditando = "todo"))
-            .containsAll(listOf("RetroArch", "SteamGridDB", "libretro", "Wikipedia")))
-    }
 
     @Test fun laCrucetaSigueElRecorridoHorizontalDeCarpetas() {
         val juegos = listOf("snes", "gba", "psx", "nds", "ps2").map { id ->

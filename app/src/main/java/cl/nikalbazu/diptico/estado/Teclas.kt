@@ -214,7 +214,7 @@ object Teclas {
             return true
         }
         // Colección viva: R3 gira la caja (y abajo el carrete), Select cambia la vista; en las carpetas X opciones, Y seguir o ícono.
-        if (cl.nikalbazu.diptico.ui.coleccionVivaActiva(e) && !modalVisible(e) &&
+        if (cl.nikalbazu.diptico.ui.coleccionVivaActiva(e) && !modalVisible(e) && KeyEvent.KEYCODE_BUTTON_START !in presionadas &&
             e.extra.perfilEn < 0 && e.extra.anioEn < 0 && e.extra.amigosEn < 0 && e.novedades < 0 && e.inicio != "widgets") {
             val j = e.seleccionado
             if (e.extra.cajaGirada && !e.enSistemas) {

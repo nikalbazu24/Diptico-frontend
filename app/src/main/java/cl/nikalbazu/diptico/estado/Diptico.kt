@@ -4206,7 +4206,22 @@ object Diptico {
         return true
     }
 
+    /** La guía de botones: todo lo que hace el mando, en una sola ventana. */
+    fun mostrarGuiaBotones() = mostrarDialogo(Dialogo(
+        "guia-botones", "Qué hace cada botón",
+        "A entra o elige · B vuelve\n" +
+            "L1 / R1 pasan de consola · L2 / R2 van entre tus widgets y tus juegos\n" +
+            "X abre las opciones de la consola o edita tus widgets\n" +
+            "Y abre las opciones del juego o la galería de widgets\n" +
+            "Select cambia la vista · mantén Select para intercambiar las pantallas\n" +
+            "Start abre los ajustes · Start + A abre tu perfil · Start + R3 tus apps\n" +
+            "L3 busca cualquier juego · el stick derecho gira la caja o la consola\n" +
+            "Mantén A sobre un juego para elegir en qué pantalla se abre",
+        Icono.MANDO, si = "Entendido", no = "Cerrar", lineasTexto = 9,
+    )) {}
+
     internal fun opcionesBotones(e: Estado): List<Opcion> = buildList {
+        add(Opcion("Guía de botones", "Ver", Icono.MANDO, "Todo lo que hace cada botón del mando, en una sola ventana.") { mostrarGuiaBotones() })
         fun opcionAtajo(bisa: Boolean): Opcion {
             val clave = if (bisa) "atajoBisa" else "atajoApps"
             val titulo = if (bisa) "Atajo de DIPPO" else "Atajo del cajón de apps"
@@ -4917,11 +4932,6 @@ object Diptico {
     }
 
 
-    fun alternarModoCarpeta() {
-        val nuevo = if (estado.value.modoCarpeta == "completa") "ventana" else "completa"
-        almacen.guardarTexto("modoCarpeta", nuevo)
-        actualizar { it.copy(modoCarpeta = nuevo) }
-    }
 
 
     internal val TAMANOS_CARPETAS = listOf(.65f, 1f, 1.3f, 1.6f, 1.9f)
