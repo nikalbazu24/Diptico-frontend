@@ -1277,10 +1277,12 @@ object Diptico {
     }
 
     internal fun actualizar(f: (Estado) -> Estado) {
-        val nuevo = f(_estado.value)
+        val antes = _estado.value
+        val nuevo = f(antes)
         // De vuelta en el inicio: ya no hay a qué ventana de Ajustes volver.
         if (nuevo.panel == Panel.NINGUNO && pilaMenu.isNotEmpty()) pilaMenu.clear()
         _estado.value = nuevo
+        SonidosDeCambio.revisar(antes, nuevo)
     }
 
     /** Dónde estabas en Ajustes (sección, opción y subventana) cuando una opción abrió otra ventana; B vuelve justo ahí. */

@@ -9,6 +9,7 @@ on:
       - "docs/**"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/limpiar-versiones.yml"
+      - ".github/workflows/borrar-ramas.yml"
   workflow_dispatch:
     inputs:
       preparar_firma:

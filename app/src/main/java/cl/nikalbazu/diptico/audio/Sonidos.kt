@@ -71,8 +71,18 @@ object Sonidos {
 
     private var flujoMover = 0
 
-    private fun tocar(nombre: String, tono: Float = 1f): Int {
+    private var ultimoSonido = 0L
+
+    /**
+     * Toca un sonido. Si otro sonido (que no sea el clic de moverse) sonó hace menos de 70 ms, este no suena:
+     * así una acción que avisan dos partes (el mando y la pantalla) suena una sola vez. [siempre] lo salta
+     * (para jugar, encender una consola y los avisos).
+     */
+    private fun tocar(nombre: String, tono: Float = 1f, siempre: Boolean = false): Int {
         if (!activo) return 0
+        val ahora = SystemClock.uptimeMillis()
+        if (!siempre && nombre != "mover" && ahora - ultimoSonido < 70L) return 0
+        if (nombre != "mover") ultimoSonido = ahora
         val id = ids[prefijo() + nombre] ?: ids[nombre] ?: return 0
         val velocidad = if (paquete == "tema") tono * 2f.pow(semitonos / 12f) else tono
         return pool?.play(id, volumen, volumen, 1, 0, velocidad) ?: 0
@@ -118,14 +128,14 @@ object Sonidos {
     fun aceptar() { Vibracion.elegir(); tocar("aceptar") }
     fun atras() { tocar("atras") }
     fun abrir() { tocar("abrir") }
-    fun jugar() { tocar("jugar") }
+    fun jugar() { tocar("jugar", siempre = true) }
     /** Al entrar a una consola (Colección viva): un acorde corto y propio de Díptico, no el de la consola real. */
-    fun encendido() { if (tocar("encendido") == 0) tocar("abrir") }
+    fun encendido() { if (tocar("encendido", siempre = true) == 0) tocar("abrir", siempre = true) }
     /** Cada consola tiene su propio tono de encendido (el mismo acorde, afinado distinto según la consola: siempre suena igual para ella). */
     fun encendido(consolaId: String) {
         val tonos = floatArrayOf(0.75f, 0.84f, 0.89f, 1f, 1.12f, 1.19f, 1.26f, 1.33f, 1.5f)
         val t = tonos[Math.floorMod(consolaId.hashCode(), tonos.size)]
-        if (tocar("encendido", t) == 0) tocar("abrir")
+        if (tocar("encendido", t, siempre = true) == 0) tocar("abrir", siempre = true)
     }
 
     private var ultimoBorde = 0L
@@ -141,7 +151,11 @@ object Sonidos {
         tocar("borde")
     }
     fun pagina() { tocar("pagina") }
-    fun deslizar() { tocar("deslizar") }
+    fun deslizar() { ultimoDeslizar = SystemClock.uptimeMillis(); tocar("deslizar") }
+    private var ultimoDeslizar = 0L
+
+    /** Deslizar por un cambio de inicio que llega solo; si el gesto ya lo hizo sonar (hasta 0,7 s antes), no se repite. */
+    fun deslizarSiFalta() { if (SystemClock.uptimeMillis() - ultimoDeslizar > 700L) deslizar() }
     fun tecla() {
         val ahora = SystemClock.uptimeMillis()
         tocar("tecla", 0.95f + (ahora % 5) * 0.025f)
@@ -150,7 +164,7 @@ object Sonidos {
     fun interruptor(encendido: Boolean) { Vibracion.elegir(); tocar(if (encendido) "si" else "no") }
     fun levantar() { tocar("levantar") }
     fun soltar() { tocar("soltar") }
-    fun aviso() { tocar("aviso") }
+    fun aviso() { tocar("aviso", siempre = true) }
 
     /** Para escuchar un juego al elegirlo en los ajustes. */
     fun muestra() { aceptar() }
