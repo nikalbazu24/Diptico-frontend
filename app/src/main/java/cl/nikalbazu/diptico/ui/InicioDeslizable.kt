@@ -86,11 +86,12 @@ fun InicioDeslizable(e: Estado, modifier: Modifier = Modifier, portada: @Composa
                 desplazamiento = 0f
                 arrastrando = false
                 val destino = if (haciaIzquierda) -ancho else ancho
+                // El sonido acompaña al movimiento (antes sonaba recién al terminar de deslizar).
+                Sonidos.deslizar()
                 if (conMovimiento) corrido.animateTo(destino, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f))
                 actual = 1 - actual
                 corrido.snapTo(0f)
                 Diptico.fijarInicio(nombreDe(actual))
-                Sonidos.deslizar()
             } finally { moviendo = false }
         }
 

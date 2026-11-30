@@ -195,8 +195,9 @@ fun Diptico.cambiarIconoCarpeta(id: String) {
 
 /** Entrar a la consola elegida (A en las carpetas), con el sonido de encendido de Díptico. */
 fun Diptico.entrarConsolaCV(id: String) {
-    if (estado.value.consolaSel != id) elegirConsola(id)
+    // Primero el acorde de encendido: así el «cambio de consola» que viene después no se oye encima.
     cl.nikalbazu.diptico.audio.Sonidos.encendido(id)
+    if (estado.value.consolaSel != id) elegirConsola(id)
     entrarSistema()
 }
 

@@ -1,3 +1,14 @@
+# Díptico 2.0.4 beta — cada movimiento suena
+
+- **Agregado · Sonido en todo lo que se mueve:** abrir y cerrar cualquier ventana (Ajustes, búsqueda, ficha, perfil, galería), volver de una consola a las carpetas, cambiar de consola con L1/R1 o el dedo, dar vuelta la caja (girar), cambiar la vista de la colección o de las carpetas y empezar a jugar. Antes varias de estas acciones eran mudas, sobre todo con el dedo o cuando las hacía DIPPO.
+- **Agregado · Sonido de «jugar»:** existía pero nunca sonaba; ahora acompaña el momento en que se abre el juego.
+- **Corregido · Deslizar a destiempo:** al pasar entre Tu espacio y tus juegos con el dedo, el sonido llegaba recién al terminar el movimiento; ahora suena al empezar.
+- **Corregido · Sonidos dobles:** cuando el mando y la pantalla avisaban la misma acción sonaba dos veces encima; ahora suena una sola (los clics al moverte por las listas no cambian). Al entrar a una consola ya no se oye el «cambio de consola» encima del acorde de encendido.
+- **Agregado · Botón para borrar ramas viejas (GitHub):** en la pestaña Actions del repositorio, «Borrar ramas viejas» deja solo `main`. No cambia nada en la app.
+- **Qué probar en la Thor:** con el sonido de la interfaz encendido, abrir y cerrar Ajustes con Start y B; entrar a una consola y volver con B; cambiar de consola con L1/R1; girar la caja y cambiar la vista con R3; deslizar con el dedo entre Tu espacio y tus juegos (el sonido debe ir junto al movimiento); abrir un juego (suena «jugar»). Nada debería sonar dos veces seguidas.
+
+---
+
 # Díptico 2.0.3 beta — más limpio, simple y fluido
 
 - **Cambiado · Un solo diseño:** Colección viva es el único diseño de Díptico. Se quitó el interruptor para volver al diseño viejo y todas sus pantallas. Con una ventana abierta (búsqueda, opciones, ficha…), la pantalla de arriba ya no salta a la portada vieja.

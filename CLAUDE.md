@@ -23,6 +23,8 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Fotos de pantallas (Roborazzi, `Capturas.kt`): solo se sacan con `[capturas]` en el mensaje del commit, en la rama
   `fix/revision-capturas` o a mano; quedan en el borrador `revision-capturas` (zip). Bajar con
   `gh api -H "Accept: application/octet-stream" repos/Nikalbazu24/diptico-frontend/releases/assets/<id>`.
+- Ramas viejas: el proxy de la sesión no deja borrarlas; Nicolás usa el botón Actions › «Borrar ramas viejas»
+  (`borrar-ramas.yml`, escribir BORRAR; deja solo `main`).
 - Kit de Discord: no va en el repo (licencia); el CI lo baja del borrador privado `kit-discord`. Sin él compila igual.
 - Commits terminan con las líneas `Co-Authored-By` / `Claude-Session` que indique el sistema.
 
@@ -44,6 +46,9 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Almacén (`data/Almacen.kt`): ajustes en SharedPreferences; **biblioteca y medios en archivos** `filesDir/almacen/*.json`
   (se migran solos); claves de cuentas cifradas con Android Keystore (`data/Cifrado.kt`, prefijo `enc1:`).
 - Respaldo: `estado/Respaldo.kt` (lo nuevo que se guarde debe entrar). Imágenes: `ui/Imagenes.kt` (caché propia, reducir siempre).
+- Sonidos: `audio/Sonidos.kt` (no repite un sonido a <70 ms, salvo jugar/encendido/aviso). Los cambios de estado que
+  se ven suenan solos desde `estado/SonidosDeCambio.kt` (llamado en `Diptico.actualizar`): al agregar una ventana o
+  vista nueva, sumarla ahí en vez de poner `Sonidos.x()` en cada botón.
 - Errores atrapados: `Fallas.anotar(ex)` (queda en el próximo reporte; nunca `catch {}` vacío fuera de audio/retoma/lupa).
 - Fallas: `estado/Fallas.kt` → Apps Script de Nicolás (`REPORTES_URL` en `app/build.gradle.kts`) → carpeta de Drive
   «Díptico · Reportes de fallas». Con API 30+ también arma informe de caídas nativas/ANR (`revisarSalidaAnterior`).
