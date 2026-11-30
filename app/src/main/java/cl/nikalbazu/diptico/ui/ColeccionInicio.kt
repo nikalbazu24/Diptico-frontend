@@ -77,10 +77,10 @@ import kotlin.math.abs
  */
 
 /** ¿Va el diseño nuevo en esta pantalla? Solo en el inicio de siempre (sin partida ni paneles que lo reemplacen). */
-fun coleccionVivaActiva(e: Estado): Boolean = e.extra.coleccionViva && e.configurado && e.sesion == null && e.inicio != "widgets_viejo"
+fun coleccionVivaActiva(e: Estado): Boolean = e.configurado && e.sesion == null && e.inicio != "widgets_viejo"
 
 /** El stick derecho mueve la caja o la consola: en la vitrina de cajas y en el inicio de Colección viva (sin ventanas encima). */
-fun stickDerechoGira(e: Estado): Boolean = vitrinaActiva(e) || (coleccionVivaActiva(e) && e.panel == Panel.NINGUNO &&
+fun stickDerechoGira(e: Estado): Boolean = (coleccionVivaActiva(e) && e.panel == Panel.NINGUNO &&
     e.inicio != "widgets" && !e.editandoWidgets && e.extra.carga == null)
 
 // ———————————————————————————— datos que comparten las pantallas ————————————————————————————
@@ -268,6 +268,8 @@ fun CajaFlotanteCV(e: Estado, j: Juego, girada: Boolean, pose: Float = 26f) {
     ) { clave ->
         val jj = e.visibles.firstOrNull { it.clave == clave } ?: j
         val cc = Consolas.porId(jj.consolaId) ?: return@AnimatedContent
+        // Si hay ScreenScraper o TheGamesDB, se busca el reverso real de la caja (una vez por juego).
+        LaunchedEffect(jj.clave) { kotlinx.coroutines.delay(700); Diptico.pedirCaras(jj.clave) }
         val t by animateFloatAsState(if (girada) 1f else 0f, tween(if (mov) duracionMovimiento(700) else 0, easing = CurvaPosarse), label = "giro")
         val ola = if (mov) androidx.compose.animation.core.rememberInfiniteTransition(label = "flotar").animateFloat(
             0f, (2 * Math.PI).toFloat(), androidx.compose.animation.core.infiniteRepeatable(tween(7000, easing = androidx.compose.animation.core.LinearEasing)), label = "ola",
@@ -755,4 +757,15 @@ internal fun BotonWidgetsCV() {
         IconoDiptico(Icono.APPS, LocalColeccion.current.texto, 28f, acento = Coral)
         TB("Widgets", 22f, peso = FontWeight.ExtraBold)
     }
+}
+
+/**
+ * El stick derecho mientras se ve la caja o la consola: la gira (lo escribe [cl.nikalbazu.diptico.estado.Teclas]).
+ * [x] y [y] van de -1 a 1.
+ */
+object GiroCaja {
+    var x by androidx.compose.runtime.mutableFloatStateOf(0f)
+    var y by androidx.compose.runtime.mutableFloatStateOf(0f)
+    /** Un pedido de vuelta completa (botón «Girar»): cuántas medias vueltas faltan dar. */
+    var vueltas by androidx.compose.runtime.mutableFloatStateOf(0f)
 }

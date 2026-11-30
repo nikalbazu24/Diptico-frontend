@@ -362,13 +362,6 @@ fun Diptico.elegirEmuladorConsola(consolaId: String, orden: String) {
     actualizar { it.copy(emuladores = m) }
 }
 
-/** ¿Tiene algo que mostrar el centro en esta consola? (para ofrecerlo desde la carpeta de Switch, Switch 2 o Ports). */
-fun esConsolaNativa(consolaId: String) = consolaId == "switch2" || consolaId == "switch" || consolaId == Consolas.PORTS
-
-/** La pestaña del centro que corresponde a la consola: Switch 2 (0) o Ports nativos (1, donde está Peanuts Native). */
-fun pestanaNativaDe(consolaId: String) = if (consolaId == "switch2") 0 else 1
-
-
 /** Baja la última versión de un port desde su página de GitHub y la instala (si no publica APK, abre su página). */
 fun Diptico.instalarPort(p: PortNativo) = instalarDesdeGitHub(p.nombre, p.paquete, p.enlace)
 

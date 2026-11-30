@@ -368,14 +368,8 @@ data class EstadoExtra(
     /** Animaciones: "apagadas", "suaves", "normales" o "intensas"; y su velocidad: "lenta", "normal" o "rapida". */
     val animaciones: String = "normales",
     val velocidadAnim: String = "normal",
-    /** Vidrio con lente (refracción y luz), en Android 13 o más nuevo. */
-    val lente: Boolean = false,
     /** Dock de apps fijadas en la pantalla de abajo: si está, dónde, de qué tamaño, cuántas apps y si está desplegado. */
     val dock: Boolean = true,
-    val dockLado: String = "abajo",
-    val dockTam: String = "medio",
-    val dockCantidad: Int = 5,
-    val dockAbierto: Boolean = false,
     /** Barra de la hora: "flotante" (islas en las esquinas, sin espacio propio) o "completa" (la franja de siempre). */
     val formaBarra: String = "completa",
     /** Colores de los íconos de la barra: "vivos", "pastel", "neon" o "tema". */
@@ -426,8 +420,6 @@ data class EstadoExtra(
     val estudioCara: Int = 0,
     val estudioVista: Int = 0,
     val estudioAbierta: Boolean = false,
-    /** Colección viva (el rediseño aprobado el 16 nov 2026): inicio, carpetas y widgets nuevos. Apagado = el de antes. */
-    val coleccionViva: Boolean = false,
     /** La caja de arriba girada mostrando el reverso (abajo pasa al carrete de imágenes) y la imagen elegida del carrete. */
     val cajaGirada: Boolean = false,
     val carreteSel: Int = 0,
@@ -465,10 +457,6 @@ data class EstadoExtra(
     val logoConsolas: Set<String> = emptySet(),
     /** Pestaña de arriba en la pantalla de carpetas: 0 Consolas, 1 Colecciones. */
     val pestanaCarpetas: Int = 0,
-    /** Editando los widgets (bordes punteados y ✕). */
-    val editandoWidgetsCV: Boolean = false,
-    /** Widgets de Colección viva que la persona quitó (ver WIDGETS_CV). */
-    val widgetsCVOcultos: Set<String> = emptySet(),
     /** Tema que se está probando 30 s desde la tienda (null = ninguno) y la vista de la previa (0 Inicio … 4 Ficha). */
     val temaPrueba: String? = null,
     /** Hasta cuándo se calla la música de Díptico (widget «Radio del tema» › Silencio 1 h). 0 = no se calla. */
@@ -505,20 +493,12 @@ data class EstadoExtra(
     val bandaCaja: Boolean = true,
     /** Con la caja 3D arriba, el arte de fondo va con un leve desenfoque (así la caja destaca). */
     val fondoDifuminado: Boolean = true,
-    /** Vitrina PS5: tamaño de la caja (0,7–1,4) y cuánto se corre a la izquierda (0–0,3 del ancho). */
-    val cajaTam: Float = 1f,
-    val cajaCorrida: Float = 0f,
-    val logoTam: Float = 1f,
-    /** Lugar en la vitrina de cada juego (logo, caja 3D e imagen grande en la cuadrícula), por clave. */
-    val disposiciones: Map<String, Disposicion> = emptyMap(),
     /** Qué equipo es (dual/portatil/telefono/tablet/tele), detectado al abrir o elegido en «Tu equipo». */
     val equipoTipo: String = "dual",
     val equipoNombre: String = "",
     /** Con una sola pantalla: volviste a Díptico con un juego abierto (cuándo), y qué botón de «Partida en curso» está marcado. */
     val partidaPausa: Long = 0L,
     val partidaSel: Int = 0,
-    /** El editor de «Lugar en la vitrina» abierto (borrador). */
-    val edicionVitrina: EdicionVitrina? = null,
     /** La ventana de amigos de Discord está abierta en esta pantalla (id de la pantalla; -1 = cerrada). */
     val amigosEn: Int = -1,
     /** Cuándo DIPPO ganó un logro (para que celebre unos segundos) y cuál. */
@@ -620,10 +600,8 @@ data class Estado(
     val datos: Map<String, DatosJuego> = emptyMap(),
     val emuladores: Map<String, String> = emptyMap(),
     val intro: Boolean = true,
-    val introVez: Int = 0,
     val mostrarIntro: Boolean = true,
     val pasoTuto: PasoTuto = PasoTuto.BIENVENIDA,
-    val probados: Set<String> = emptySet(),
     val tamTexto: Float = 1f,
     val musica: Boolean = true,
     val pista: String = "bisagra",
@@ -673,8 +651,6 @@ data class Estado(
     val burbujaAlerta: Boolean = false,
     /** La lupa está copiando la pantalla de arriba. */
     val lupaActiva: Boolean = false,
-    /** Tamaño del logo en el compañero de partida (0.6 a 1.8). */
-    val tamLogo: Float = 1f,
     /** Brillo de la pantalla atenuada mientras juegas (0.01 a 0.4; 1 = no atenuar). */
     val atenuacion: Float = 0.04f,
     /** Idioma de Díptico: es, en, pt, zh, ja. */
@@ -907,7 +883,6 @@ data class Estado(
     /** Díptico es la app de inicio de Android (el botón Inicio trae aquí). */
     val esInicio: Boolean = true,
 ) {
-    val nivelesGlass get() = experiencia.nivelesGlass
     val atajoApps get() = navegacion.atajoApps
     val atajoBisa get() = navegacion.atajoBisa
     val ordenApps get() = navegacion.ordenApps
@@ -941,7 +916,7 @@ data class Estado(
     val carpetaEnVentana: Boolean
         get() = vistaConsolas == "carpetas" && !enSistemas &&
             modoCarpeta != "completa" && sesion == null &&
-            (!extra.coleccionViva || inicio != "widgets")
+inicio != "widgets"
 
     /** Se está escribiendo con el teclado de Díptico (en la pantalla contraria a la del texto). */
     val conTeclado: Boolean
@@ -1035,7 +1010,7 @@ object Diptico {
             if (almacen.texto("appsFijadas").isBlank()) almacen.guardarTexto("appsFijadas", dockPredeterminado(ctx).joinToString(","))
         }
         // Colección viva: una vez a todos, se entra por las carpetas (consolas en 3D arriba) y los juegos van en el estante 3D.
-        if (almacen.bool("coleccionViva", true) && !almacen.bool("cvPredeterminado1", false)) {
+        if (!almacen.bool("cvPredeterminado1", false)) {
             almacen.guardarBool("cvPredeterminado1", true)
             almacen.guardarTexto("vistaConsolas", "carpetas"); almacen.guardarTexto("vistaColeccion", "estante"); almacen.guardarTexto("vista", "carrusel")
         }
@@ -1049,7 +1024,7 @@ object Diptico {
             almacen.guardarBool("carpetasGrandes1", true)
             almacen.guardarTexto("vistaCarpetasCV", "grande")
         }
-        val vistaConsolas = if (almacen.bool("coleccionViva", true)) "carpetas" else vistaConsolasCompatible(vistaGuardada)
+        val vistaConsolas = "carpetas"
         if (vistaConsolas != vistaGuardada) almacen.guardarTexto("vistaConsolas", vistaConsolas)
         _estado.value = Estado(
             navegacion = NavegacionEstado(atajoApps = apps.id, atajoBisa = bisa.id, ordenApps = almacen.texto("ordenApps", "").split(",").filter { it.isNotBlank() }, clipRetoma = almacen.bool("clipRetoma2", false), esperaRetoma = almacen.texto("esperaRetoma", "30").toIntOrNull()?.coerceIn(15, 300) ?: 30),
@@ -1097,7 +1072,6 @@ object Diptico {
             // Claude ya no es una opción: quien la tenía elegida pasa a automático.
                         motorIA = almacen.texto("motorIA", "auto").let { if (it == "claude") "auto" else it },
             iaLocalLista = IALocal.listo(app),
-            tamLogo = almacen.texto("tamLogo", "1").toFloatOrNull() ?: 1f,
             atenuacion = almacen.texto("atenuacion", "0.04").toFloatOrNull() ?: 0.04f,
             bisaEnJuego = almacen.bool("bisaEnJuego", true),
             claveRA = almacen.texto("claveRA"),
@@ -1109,7 +1083,7 @@ object Diptico {
             estiloIconos = almacen.texto("estiloIconos", "diptico"),
             iconosPropios = leerMapa(almacen.texto("iconosPropios", "{}")),
             // La visualización nueva (PS5 con caja arriba, íconos abajo) es la de siempre ahora: se pone una vez a todos.
-            vista = almacen.also { if (!it.bool("visualPs5", false)) { it.guardarTexto("vista", "iconos"); it.guardarTexto("portadaArriba", "ps5"); it.guardarBool("visualPs5", true) } }.texto("vista", "iconos").let { if (it in setOf("mosaicos", "xbox", "iconos", "cuadricula", "lista", "carrusel")) it else "iconos" }.let { v -> if (almacen.bool("coleccionViva", true)) when (almacen.texto("vistaColeccion", "estante")) { "cuadricula" -> "cuadricula"; "lista" -> "lista"; else -> "carrusel" } else v },
+            vista = almacen.also { if (!it.bool("visualPs5", false)) { it.guardarTexto("vista", "iconos"); it.guardarTexto("portadaArriba", "ps5"); it.guardarBool("visualPs5", true) } }.texto("vista", "iconos").let { if (it in setOf("mosaicos", "xbox", "iconos", "cuadricula", "lista", "carrusel")) it else "iconos" }.let { _ -> when (almacen.texto("vistaColeccion", "estante")) { "cuadricula" -> "cuadricula"; "lista" -> "lista"; else -> "carrusel" } },
             vistaConsolas = vistaConsolas,
             consolasPropias = leerConsolasPropias(almacen.texto("consolasPropias", "{}")),
             appsFijadas = almacen.texto("appsFijadas").split(",").filter { it.isNotBlank() },
@@ -1133,17 +1107,14 @@ object Diptico {
                 vibracion = almacen.texto("vibracion", "apagada").also { cl.nikalbazu.diptico.audio.Vibracion.iniciar(app, it) },
                 animaciones = almacen.texto("animaciones", "normales"),
                 velocidadAnim = almacen.texto("velocidadAnim", "normal"),
-                lente = almacen.bool("lenteVidrio", false),
                 formaBarra = "completa",
                 coloresBarra = almacen.texto("coloresBarra", "vivos"),
                 dippoInicio = almacen.bool("dippoInicio", true),
                 dippoSaludo = almacen.bool("dippoSaludo", true),
                 dippoDatos = almacen.bool("dippoDatos", true),
-                coleccionViva = almacen.bool("coleccionViva", true),
                 paginaAncho = (almacen.texto("paginaAncho", "1").toIntOrNull() ?: 1).coerceIn(1, 3),
                 paginaAlto = (almacen.texto("paginaAlto", "1").toIntOrNull() ?: 1).coerceIn(1, 3),
                 fondoEspacio = (almacen.texto("fondoEspacio", "-1").toIntOrNull() ?: -1).coerceIn(-1, FONDOS_ESPACIO.size - 1),
-                widgetsCVOcultos = almacen.texto("widgetsCVOcultos", "").split("|").filter { it.isNotBlank() }.toSet(),
                 vistaColeccion = almacen.texto("vistaColeccion", "estante"),
                 vistaCarpetasCV = almacen.texto("vistaCarpetasCV", "grande"),
                 juegosCarpeta = almacen.texto("juegosCarpeta", "ultimos"),
@@ -1183,16 +1154,9 @@ object Diptico {
                 caras = CarasGuardadas.leer(almacen.texto("carasCaja2")),
                 bandaCaja = almacen.bool("bandaCaja", true),
                 fondoDifuminado = almacen.bool("fondoDifuminado", true),
-                cajaTam = almacen.texto("cajaTam", "1").toFloatOrNull() ?: 1f,
-                cajaCorrida = almacen.texto("cajaCorrida", "0").toFloatOrNull() ?: 0f,
-                logoTam = almacen.texto("logoTam", "1").toFloatOrNull() ?: 1f,
-                disposiciones = Disposicion.leer(almacen.texto("vitrinaLugar")),
                 equipoTipo = Equipos.detectar(app, Pantallas.inferior(app) != null).let { q -> almacen.texto("equipoTipo", "auto").takeIf { it != "auto" } ?: q.tipo },
                 equipoNombre = runCatching { Equipos.detectar(app, Pantallas.inferior(app) != null).nombre }.getOrDefault(""),
                 dock = almacen.bool("dock2", true),
-                dockLado = almacen.texto("dockLado", "abajo"),
-                dockTam = almacen.texto("dockTam", "medio"),
-                dockCantidad = almacen.texto("dockCantidad", "5").toIntOrNull()?.coerceIn(3, 6) ?: 5,
             ),
             menuSimple = almacen.bool("menuSimple", true),
             turboCerrarApps = almacen.bool("turboCerrarApps", true),
@@ -3786,8 +3750,6 @@ object Diptico {
                 consola?.takeIf { !it.sinEmulador }?.let {
                     opcionEmuladorJuego(j, it, "Emulador de este juego").copy(grupo = "Juego y emulador")
                 },
-                Opcion("Lugar en la vitrina", if (e.extra.disposiciones.containsKey(j.clave)) "A tu gusto ✓" else "Mover logo, imagen y caja", Icono.PALETA,
-                    "En una cuadrícula mueves a gusto el logo, la imagen grande de fondo y la caja 3D de este juego, eliges su tamaño y si el fondo va difuminado. Arriba ves cómo queda.", grupo = "La vitrina") { abrirEditorVitrina(j.clave) },
                 opcionLista(
                     "Ajustar encuadre", Icono.PORTADA,
                     "Primero eliges qué imagen: la portada o la imagen grande. Después la corres y la acercas para que se vea lo importante.",

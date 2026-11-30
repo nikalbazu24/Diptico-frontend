@@ -70,54 +70,6 @@ fun Diptico.pedirDuracion(clave: String, alTerminar: ((CuantoDura.Duracion?) -> 
 }
 
 
-/**
- * Busca la caja real del juego (comunidad, después ScreenScraper o TheGamesDB) y la deja guardada en el equipo.
- * Automática: nunca toca una caja armada por la persona, y si la caja ya tiene caras espera 30 días para volver a
- * mirar (2 días si nunca se encontró nada). [forzar] = la persona lo pidió: busca igual y, si no encuentra, conserva la de antes.
- */
-fun Diptico.pedirCaras(clave: String, forzar: Boolean = false) {
-    val e = estado.value
-    val c = e.raspadores
-    val conRaspadores = c.screenscraper || c.conTgdb
-    if (!conRaspadores && !CajasComunidad.disponible) return
-    if (e.juegosPorClave[clave] == null) return
-    val ya = e.extra.caras[clave]
-    if (!forzar && ya != null) {
-        if (ya.propia) return
-        val completa = ya.reverso != null && ya.frente != null
-        val espera = if (ya.tiene) 30L * 86_400_000L else 2L * 86_400_000L
-        if (completa || System.currentTimeMillis() - ya.buscado < espera) return
-    }
-    if (!buscandoCaras.add(clave)) return
-    scope.launch {
-        try {
-            // Primero la comunidad (cajas armadas o escaneadas por otras personas), después ScreenScraper y TheGamesDB.
-            if (runCatching { cajaDeLaComunidad(clave, respetarPropia = !forzar) }.getOrDefault(false)) {
-                if (forzar) avisar("¡Encontré la caja en la comunidad!")
-                return@launch
-            }
-            if (!conRaspadores) {
-                val ahora = System.currentTimeMillis()
-                guardarCaras(clave, (estado.value.extra.caras[clave] ?: CarasGuardadas(null, null, ahora)).copy(buscado = ahora))
-                if (forzar) avisar(
-                    if (estado.value.extra.caras[clave]?.tiene == true) "No está en la comunidad. Conservé la caja que tenías"
-                    else "No está en la comunidad todavía. Puedes armarla tú con «Armar la caja con una imagen»"
-                )
-                return@launch
-            }
-            val hallada = cajaDeInternet(clave, explicito = forzar)
-            if (forzar) avisar(when {
-                hallada -> "Listo, encontré la caja"
-                estado.value.extra.caras[clave]?.tiene == true -> "No encontré otra caja. Conservé la que tenías"
-                else -> "No encontré la caja de este juego"
-            })
-        } finally {
-            buscandoCaras.remove(clave)
-        }
-    }
-}
-
-
 /** DIPPO responde cuánto dura el juego y cuánto te queda, sin IA. */
 internal fun Diptico.responderDuracion(clave: String) {
     val j = estado.value.juegosPorClave[clave] ?: return
@@ -253,17 +205,6 @@ internal fun Diptico.pedirIANube(para: String) {
 fun Diptico.elegirMotor(m: String) {
     almacen.guardarTexto("motorIA", m)
     actualizar { it.copy(motorIA = m) }
-}
-
-
-/** Elegir una IA en el selector: si le falta algo (bajarla o la clave), lo pide. */
-fun Diptico.elegirIA(m: String) {
-    val e = estado.value
-    when {
-        m == "local" && !IALocal.listo(app) -> { elegirMotor("local"); descargarIALocal() }
-        m in IA.PROVEEDORES && claveDe(m, e).isBlank() -> { elegirMotor(m); claveVieneDeGaleria = true; abrirTexto(claveTexto(m)) }
-        else -> { elegirMotor(m); avisar("DIPPO ahora usa: ${nombreMotor(m)}") }
-    }
 }
 
 
@@ -426,3 +367,51 @@ fun Diptico.ejecutarAccion(a: AccionChat) {
         "menu" -> Seccion.values().firstOrNull { it.name.equals(a.valor, true) }?.let { abrirMenu(it) }
     }
 }
+
+/**
+ * Busca la caja real del juego (comunidad, después ScreenScraper o TheGamesDB) y la deja guardada en el equipo.
+ * Automática: nunca toca una caja armada por la persona, y si la caja ya tiene caras espera 30 días para volver a
+ * mirar (2 días si nunca se encontró nada). [forzar] = la persona lo pidió: busca igual y, si no encuentra, conserva la de antes.
+ */
+fun Diptico.pedirCaras(clave: String, forzar: Boolean = false) {
+    val e = estado.value
+    val c = e.raspadores
+    val conRaspadores = c.screenscraper || c.conTgdb
+    if (!conRaspadores && !CajasComunidad.disponible) return
+    if (e.juegosPorClave[clave] == null) return
+    val ya = e.extra.caras[clave]
+    if (!forzar && ya != null) {
+        if (ya.propia) return
+        val completa = ya.reverso != null && ya.frente != null
+        val espera = if (ya.tiene) 30L * 86_400_000L else 2L * 86_400_000L
+        if (completa || System.currentTimeMillis() - ya.buscado < espera) return
+    }
+    if (!buscandoCaras.add(clave)) return
+    scope.launch {
+        try {
+            // Primero la comunidad (cajas armadas o escaneadas por otras personas), después ScreenScraper y TheGamesDB.
+            if (runCatching { cajaDeLaComunidad(clave, respetarPropia = !forzar) }.getOrDefault(false)) {
+                if (forzar) avisar("¡Encontré la caja en la comunidad!")
+                return@launch
+            }
+            if (!conRaspadores) {
+                val ahora = System.currentTimeMillis()
+                guardarCaras(clave, (estado.value.extra.caras[clave] ?: CarasGuardadas(null, null, ahora)).copy(buscado = ahora))
+                if (forzar) avisar(
+                    if (estado.value.extra.caras[clave]?.tiene == true) "No está en la comunidad. Conservé la caja que tenías"
+                    else "No está en la comunidad todavía. Puedes armarla tú con «Armar la caja con una imagen»"
+                )
+                return@launch
+            }
+            val hallada = cajaDeInternet(clave, explicito = forzar)
+            if (forzar) avisar(when {
+                hallada -> "Listo, encontré la caja"
+                estado.value.extra.caras[clave]?.tiene == true -> "No encontré otra caja. Conservé la que tenías"
+                else -> "No encontré la caja de este juego"
+            })
+        } finally {
+            buscandoCaras.remove(clave)
+        }
+    }
+}
+

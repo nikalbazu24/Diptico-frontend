@@ -84,99 +84,6 @@ private fun Celda(j: Juego, elegido: Boolean, anchoCelda: Float, altoCelda: Floa
     TarjetaCaratula(j, elegido, anchoCelda, altoCelda, conTitulo, alElegir)
 }
 
-/** Todos los juegos en una cuadrícula de carátulas. */
-@Composable
-fun Cuadricula(e: Estado, modifier: Modifier = Modifier, soloPortadas: Boolean = false) {
-    val esc = LocalEscala.current
-    val t = LocalTamJuegos.current
-    // Solo portadas: celdas más chicas y sin título, para ver muchos juegos de una vez.
-    val anchoCelda = (if (soloPortadas) 74f else 96f) * t
-    val altoCelda = (if (soloPortadas) 98f else 112f) * t
-    val lista = e.visibles
-    BoxWithConstraints(modifier) {
-        val anchoUnidades = maxWidth.value / esc.factor
-        val hueco = if (soloPortadas) 8f else 12f
-        val cols = ((anchoUnidades - 24f) / (anchoCelda + hueco)).toInt().coerceAtLeast(2)
-        SideEffect { Teclas.columnasCuadricula = cols }
-        if (lista.isEmpty()) VacioEstante(e)
-        RejillaCentrada(lista.size, cols, e.indiceSel, esc.d(hueco), esc.d(if (soloPortadas) 8f else 14f),
-            PaddingValues(horizontal = esc.d(12), vertical = esc.d(14)), Modifier.fillMaxSize(), clave = { lista[it].clave }) { i ->
-            val j = lista[i]
-            Celda(j, i == e.indiceSel, anchoCelda, altoCelda, conTitulo = !soloPortadas) {
-                if (i == e.indiceSel) Diptico.jugar() else Diptico.elegirJuego(j.clave)
-            }
-        }
-    }
-}
-
-/**
- * Selector de íconos: los juegos como cuadrados (la portada recortada), sin textos. Va con la portada «PS5 con caja»:
- * arriba se ve todo el juego y abajo solo se elige. El elegido crece, con borde blanco y el brillo de su consola.
- */
-@Composable
-fun IconosJuegos(e: Estado, modifier: Modifier = Modifier) {
-    androidx.compose.runtime.SideEffect { cl.nikalbazu.diptico.estado.Fluidez.contar("IconosJuegos") }
-    val esc = LocalEscala.current
-    val t = LocalTamJuegos.current
-    val lado = 78f * t
-    val lista = e.visibles
-    BoxWithConstraints(modifier) {
-        val anchoUnidades = maxWidth.value / esc.factor
-        val hueco = 14f
-        val cols = ((anchoUnidades - 28f) / (lado + hueco)).toInt().coerceIn(2, 8)
-        SideEffect { Teclas.columnasCuadricula = cols }
-        if (lista.isEmpty()) VacioEstante(e)
-        RejillaCentrada(lista.size, cols, e.indiceSel, esc.d(hueco), esc.d(hueco),
-            PaddingValues(horizontal = esc.d(14), vertical = esc.d(18)), Modifier.fillMaxSize(), clave = { lista[it].clave }) { i ->
-            val j = lista[i]
-            IconoJuego(j, i == e.indiceSel, lado) { if (i == e.indiceSel) Diptico.jugar() else Diptico.elegirJuego(j.clave) }
-        }
-    }
-}
-
-@Composable
-private fun IconoJuego(j: Juego, elegido: Boolean, lado: Float, alTocar: () -> Unit) {
-    val esc = LocalEscala.current
-    val color = remember(j.consolaId) { Consolas.porId(j.consolaId)?.color ?: Uva }
-    val escala by animateFloatAsState(if (elegido) 1.14f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f), label = "icono-juego")
-    val forma = RoundedCornerShape(esc.d(lado * 0.2f))
-    Box(
-        Modifier.zIndex(if (elegido) 1f else 0f).size(esc.d(lado)).graphicsLayer { scaleX = escala; scaleY = escala }
-            .then(if (elegido) Modifier.shadow(esc.d(16), forma, ambientColor = color, spotColor = color) else Modifier)
-            .clip(forma).background(color.copy(alpha = 0.3f))
-            .then(if (elegido) Modifier.border(esc.d(3), Color.White, forma) else Modifier)
-            .clickable(onClick = alTocar),
-    ) {
-        ArteJuego(j, preferirArte = false, maxLado = 240, modifier = Modifier.fillMaxSize())
-        if (!elegido) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f)))
-    }
-}
-
-/** Los juegos en una lista con su carátula chica, consola y tiempo jugado. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun ListaJuegos(e: Estado, modifier: Modifier = Modifier) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val t = LocalTamJuegos.current
-    val lista = e.visibles
-    val estado = rememberLazyListState()
-    SideEffect { Teclas.columnasCuadricula = 1 }
-    LaunchedEffect(e.indiceSel, lista.size) { if (lista.isNotEmpty()) estado.mostrar(e.indiceSel) }
-    Box(modifier) {
-        if (lista.isEmpty()) VacioEstante(e)
-        LazyColumn(
-            state = estado, modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = esc.d(12), vertical = esc.d(10)),
-            verticalArrangement = Arrangement.spacedBy(esc.d(6)),
-        ) {
-            itemsIndexed(lista, key = { _, j -> j.clave }) { i, j ->
-                FilaBiblioteca(e, j, i == e.indiceSel)
-            }
-        }
-    }
-}
-
 @Composable
 internal fun VacioEstante(e: Estado) {
     val esc = LocalEscala.current
@@ -325,7 +232,7 @@ fun VentanaJuego(e: Estado) {
         val color = colorDe(j.clave)
         Column(
             Modifier.widthIn(max = esc.d(560)).fillMaxHeight(0.94f).anclaRecorrido("panel-juego")
-                .superficieApp(lerpColor(p.superficie, color, .12f), RoundedCornerShape(esc.d(26)), CapaCristal.PANEL)
+                .superficieApp(lerpColor(p.superficie, color, .12f), RoundedCornerShape(esc.d(26)))
                 .sinCerrar().padding(esc.d(14)),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -415,27 +322,6 @@ fun VentanaJuego(e: Estado) {
 
 private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
-/** Una acción en forma de mosaico: ícono grande arriba y nombre abajo. */
-@Composable
-private fun Mosaico(o: cl.nikalbazu.diptico.estado.Opcion, activo: Boolean, modifier: Modifier, alPulsar: () -> Unit) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val fondo by animateColorAsState(if (activo) Uva else p.fondo2.copy(alpha = 0.7f), label = "mosaico")
-    Column(
-        modifier.height(esc.d(70)).clip(RoundedCornerShape(esc.d(18)))
-            .then(if (activo) Modifier.fondoBoton(fondo) else Modifier.background(fondo))
-            .clickable { alPulsar() }.padding(horizontal = esc.d(8), vertical = esc.d(8)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        o.icono?.let { IconoDiptico(it, if (activo) SobreUva else p.tinta, 24f, acento = if (activo) SobreUva else Coral) }
-        Spacer(Modifier.height(esc.d(5)))
-        Texto(o.titulo, 12.5f, color = if (activo) SobreUva else p.tinta, lineas = 1)
-    }
-}
-
-// ---------- Centro de control ----------
-
 /**
  * La cortina de arriba, separada como en los teléfonos Samsung o Xiaomi: bajando por la izquierda, tus
  * notificaciones; por la derecha, los ajustes rápidos (Wi-Fi, Bluetooth, brillo, turbo, apps de la consola).
@@ -457,7 +343,7 @@ fun PanelCentro(e: Estado) {
             Column(
                 Modifier.fillMaxWidth().fillMaxHeight(0.94f)
                     .graphicsLayer { translationY = bajar.value * alto.toPx() }
-                    .superficieApp(p.fondo2, RoundedCornerShape(bottomStart = esc.d(28), bottomEnd = esc.d(28)), CapaCristal.PANEL)
+                    .superficieApp(p.fondo2, RoundedCornerShape(bottomStart = esc.d(28), bottomEnd = esc.d(28)))
                     .sinCerrar()
                     .padding(start = esc.d(14), end = esc.d(14), top = esc.d(10), bottom = esc.d(8)),
             ) {

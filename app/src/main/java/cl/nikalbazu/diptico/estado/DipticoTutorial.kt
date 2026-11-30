@@ -117,17 +117,12 @@ fun Diptico.pasoAnterior() {
 }
 
 
-fun Diptico.marcarProbado(boton: String) {
-    if (estado.value.pasoTuto == PasoTuto.CONTROLES) actualizar { it.copy(probados = it.probados + boton) }
-}
-
-
 fun Diptico.reiniciarTutorial() {
     almacen.configurado = false
     actualizar {
         it.copy(
             configurado = false, pasoTuto = PasoTuto.BIENVENIDA, indice = 0, panel = Panel.NINGUNO,
-            probados = emptySet(), intercambiar = it.intercambiar,
+            intercambiar = it.intercambiar,
         )
     }
 }

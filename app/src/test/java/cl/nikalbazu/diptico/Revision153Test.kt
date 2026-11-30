@@ -38,7 +38,6 @@ class Revision153Test {
             inicio = if (widgets) "widgets" else "heroe", modoPantallas = "dos", dosDisponibles = true)
         Diptico.fijarParaPrueba(e)
         Estilo.tema = cl.nikalbazu.diptico.estado.Temas.incluidos.let { l -> l.firstOrNull { it.id == (cl.nikalbazu.diptico.estado.Temas.MIGRAR["diptico_vidrio"] ?: "diptico_vidrio") } ?: l[0] }
-        Estilo.materialInterfaz = "glass"
         Idioma.fijar(ApplicationProvider.getApplicationContext(), "es")
         Estilo.decoraciones = false
         Estilo.efectosCompletos = true

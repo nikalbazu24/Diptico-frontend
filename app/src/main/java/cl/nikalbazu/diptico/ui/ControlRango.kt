@@ -17,7 +17,8 @@ import cl.nikalbazu.diptico.estado.Opcion
 import kotlin.math.roundToInt
 
 @Composable
-internal fun ControlGlass(o: Opcion, color: Color) {
+/** Un ajuste con deslizador (− / barra / +). */
+internal fun ControlRango(o: Opcion, color: Color) {
     val rango = o.rango ?: return
     val esc = LocalEscala.current
     val p = LocalPaleta.current

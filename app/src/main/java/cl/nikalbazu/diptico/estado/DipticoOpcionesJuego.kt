@@ -23,8 +23,6 @@ fun Diptico.gruposJuego(): List<Pair<Opcion, List<Opcion>>> {
         addAll(de("Imágenes"))
         // Acceso directo desde los ajustes del juego, además del grupo «Emulador y versión».
         consola?.let { add(opcionEmuladorJuego(juego, it, "Emulador de este juego")) }
-        add(Opcion("Lugar en la vitrina", if (e.extra.disposiciones.containsKey(juego.clave)) "A tu gusto ✓" else "Mover logo, imagen y caja", Icono.PALETA,
-            "En una cuadrícula mueves a gusto el logo, la imagen grande de fondo y la caja 3D de este juego. Arriba ves cómo queda.") { abrirEditorVitrina(juego.clave) })
         add(Opcion("Estudio de Cajas", if (e.extra.caras[juego.clave]?.tiene == true) "Tiene caja" else "Con la portada", Icono.PORTADA,
             "La caja 3D a tu gusto: caras con su procedencia, forma, color, material y variantes. Si no está la original, DIPPO la arma con una foto tuya.") { abrirCajaJuego(juego.clave) })
         addAll(de("Imagen en el inicio", "Cajas de", "Imagen en las cajas"))

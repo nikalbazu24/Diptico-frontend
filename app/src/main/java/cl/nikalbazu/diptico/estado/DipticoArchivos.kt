@@ -142,12 +142,6 @@ fun Diptico.imagenCaptura(e: Estado, id: String): Uri? {
 }
 
 
-internal fun Diptico.accionesCaptura(clave: String, ruta: String) {
-    capturaPara = clave to ruta
-    abrirGaleria("captura_acciones")
-}
-
-
 internal fun Diptico.compartirCaptura(ruta: String) {
     val uri = Uri.parse(ruta)
     val enviar = Intent(Intent.ACTION_SEND).setType("image/*")

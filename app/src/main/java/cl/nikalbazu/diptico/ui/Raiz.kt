@@ -58,7 +58,6 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
         LocalEncuadres provides cl.nikalbazu.diptico.estado.Diptico.encuadresVisibles(e),
         LocalZoomLento provides (e.zoomLento && e.experiencia.movimiento && e.sesion == null),
         LocalTamJuegos provides e.tamJuegos,
-        LocalCristal provides recordarCristal(e),
         LocalMovimiento provides (e.experiencia.movimiento && e.extra.animaciones != "apagadas" && Estilo.efectosCompletos && android.animation.ValueAnimator.areAnimatorsEnabled()),
         LocalAjusteMovimiento provides AjusteMovimiento(
             intensidad = when (e.extra.animaciones) { "apagadas" -> 0f; "suaves" -> 0.6f; "intensas" -> 1.5f; else -> 1f },
@@ -175,8 +174,6 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
             CentroNativos(e, rol)
             // La caja 3D de un juego: dónde se busca y cómo crearla con DIPPO.
             PantallaCaja(e, rol)
-            // Lugar en la vitrina: arriba la vitrina en vivo, abajo la cuadrícula.
-            EditorVitrina(e, rol)
             // Iniciando sesión con Discord: el QR va encima de todo (en las dos pantallas, para encontrarlo donde mires).
             if (e.extra.discordLogin != null && !(rol == Rol.INFERIOR && e.unaPantalla)) PanelDiscord(e)
             // Al encender o desbloquear la consola (o volver de un juego), la pantalla se abre desde el centro.

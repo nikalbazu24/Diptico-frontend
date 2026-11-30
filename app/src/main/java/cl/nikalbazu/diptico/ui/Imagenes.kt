@@ -142,7 +142,7 @@ object Imagenes {
 @Composable
 fun rememberImagen(uri: Uri?, maxLado: Int, memoriaGrafica: Boolean = true): ImageBitmap? {
     val ctx = LocalContext.current
-    val grafica = memoriaGrafica && !Estilo.glass && android.os.Build.VERSION.SDK_INT >= 31
+    val grafica = memoriaGrafica && android.os.Build.VERSION.SDK_INT >= 31
     val img by produceState(initialValue = Imagenes.enCache(uri, maxLado, grafica), uri, maxLado, grafica) {
         if (value != null && value === Imagenes.enCache(uri, maxLado, grafica)) return@produceState
         value = if (uri == null) null else withContext(Dispatchers.IO) {
@@ -156,12 +156,3 @@ fun rememberImagen(uri: Uri?, maxLado: Int, memoriaGrafica: Boolean = true): Ima
     return img
 }
 
-/** La imagen desenfocada para fondos (se arma una vez, en segundo plano). */
-@Composable
-fun rememberDesenfocada(uri: Uri?): ImageBitmap? {
-    val ctx = LocalContext.current
-    val img by produceState<ImageBitmap?>(initialValue = null, uri) {
-        value = if (uri == null) null else withContext(Dispatchers.Default) { try { Imagenes.desenfocada(ctx, uri) } catch (_: Exception) { null } }
-    }
-    return img
-}

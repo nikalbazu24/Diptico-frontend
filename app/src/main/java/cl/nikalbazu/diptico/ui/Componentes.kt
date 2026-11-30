@@ -198,7 +198,7 @@ fun BotonGrande(texto: String, fondo: Color, tinta: Color, modifier: Modifier = 
  * Va después de clip(forma).
  */
 @Composable
-fun Modifier.fondoBoton(color: Color): Modifier = if (Estilo.glass) this.tinteCristal(color) else if (Estilo.tema.forma == "pixel") this.background(color).drawWithContent {
+fun Modifier.fondoBoton(color: Color): Modifier = if (Estilo.tema.forma == "pixel") this.background(color).drawWithContent {
     // Botón de bloque: color parejo con borde claro arriba-izquierda y oscuro abajo-derecha.
     drawContent()
     val b = 2.5f * density
@@ -673,3 +673,7 @@ internal fun Modifier.fondoElegidoTema(color: Color, forma: String): Modifier = 
         }
     }
 }
+
+/** Fondo liso de una ventana o tarjeta, recortado a su forma. */
+internal fun Modifier.superficieApp(normal: Color, forma: androidx.compose.ui.graphics.Shape): Modifier =
+    clip(forma).background(normal)

@@ -127,7 +127,7 @@ object Teclas {
             e.conTeclado || e.donde != null || e.quedaste || e.marcandoMapa != null ||
             e.extra.nativosEn >= 0 || e.extra.perfilEn >= 0 ||
             e.extra.edicionPerfil != null || e.extra.anioEn >= 0 ||
-            e.extra.amigosEn >= 0 || e.extra.edicionVitrina != null ||
+            e.extra.amigosEn >= 0 ||
             e.extra.cajaJuego.isNotEmpty() || e.extra.discordLogin != null ||
             // La Galería de Widgets ocupa su propia pantalla. Debe retener Select,
             // sticks y botones, no permitir a la ruta genérica alternarInicio().
@@ -135,7 +135,6 @@ object Teclas {
             // Una carpeta de Colección viva es navegación principal, no un diálogo modal.
             // «carpetaEnVentana» también es true BAJO Widgets si el usuario abrió una
             // carpeta previamente. Bloquearla aquí filtraba Select y L1/R1 al Home.
-            (e.carpetaEnVentana && !e.extra.coleccionViva && e.inicio != "widgets") ||
             e.relojGrande || e.extra.carga != null ||
             e.extra.emusDescarga != null
 
@@ -254,26 +253,6 @@ object Teclas {
                     esA(code) -> { if (arriba && id != "todo") Diptico.entrarConsolaCV(id); return id != "todo" }
                 }
             }
-        }
-        // Lugar en la vitrina: cruceta mueve la pieza, L1/R1 cambian de pieza, L2/R2 tamaño, X caja, Y difuminado, A/B/Start listo.
-        if (e.extra.edicionVitrina != null) {
-            if (abajo) when (code) {
-                KeyEvent.KEYCODE_DPAD_UP -> Diptico.moverPiezaVitrina(0, -1)
-                KeyEvent.KEYCODE_DPAD_DOWN -> Diptico.moverPiezaVitrina(0, 1)
-                KeyEvent.KEYCODE_DPAD_LEFT -> Diptico.moverPiezaVitrina(-1, 0)
-                KeyEvent.KEYCODE_DPAD_RIGHT -> Diptico.moverPiezaVitrina(1, 0)
-                KeyEvent.KEYCODE_BUTTON_L1 -> if (ev.repeatCount == 0) Diptico.siguientePiezaVitrina(-1)
-                KeyEvent.KEYCODE_BUTTON_R1 -> if (ev.repeatCount == 0) Diptico.siguientePiezaVitrina(1)
-                KeyEvent.KEYCODE_BUTTON_L2 -> Diptico.tamPiezaVitrina(-0.1f)
-                KeyEvent.KEYCODE_BUTTON_R2 -> Diptico.tamPiezaVitrina(0.1f)
-            }
-            if (arriba) when {
-                code == KeyEvent.KEYCODE_BUTTON_X -> Diptico.alternarCajaVitrina()
-                esY(code) -> Diptico.alternarDifuminadoVitrina()
-                code == KeyEvent.KEYCODE_BUTTON_SELECT -> Diptico.volverDisposicionOriginal()
-                esA(code) || esB(code) || code == KeyEvent.KEYCODE_BUTTON_START -> Diptico.guardarEditorVitrina()
-            }
-            return true
         }
         // Estudio de Cajas: cruceta elige, L1/R1 pestaña, A usa, X abre la caja, Select cambia la vista, Y juega, B vuelve.
         if (e.extra.cajaJuego.isNotEmpty()) {
@@ -1107,8 +1086,8 @@ object Teclas {
     }
 
     private fun estudio(ev: KeyEvent, e: Estado): Boolean {
-        val tiendaCV = e.estudioPestana == 1 && e.extra.coleccionViva && !e.unaPantalla && !e.estudioMover
-        val menuCV = e.estudioPestana == 0 && e.extra.coleccionViva && !e.estudioMover
+        val tiendaCV = e.estudioPestana == 1 && !e.unaPantalla && !e.estudioMover
+        val menuCV = e.estudioPestana == 0 && !e.estudioMover
         val code = ev.keyCode
         val abajo = ev.action == KeyEvent.ACTION_DOWN
         val arriba = ev.action == KeyEvent.ACTION_UP
@@ -1294,7 +1273,7 @@ object Teclas {
         }
         // Prioridad absoluta de Tu espacio: ambos sticks se quedan en widgets, Galería
         // o pestañas de edición. No dejan pasar movimientos al estante de atrás.
-        val enEspacioCV = e.extra.coleccionViva && e.inicio == "widgets" && e.sesion == null &&
+        val enEspacioCV = e.inicio == "widgets" && e.sesion == null &&
             e.panel == Panel.NINGUNO && !e.conTeclado && !e.ordenando
         if (enEspacioCV && e.editandoWidgets && e.extra.espacioEdita >= 0) {
             if (libre) pulsar(d, 0) // Mover · Tamaño · Páginas · Fondo

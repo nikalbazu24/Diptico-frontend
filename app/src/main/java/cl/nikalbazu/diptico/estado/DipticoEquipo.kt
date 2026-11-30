@@ -65,10 +65,3 @@ fun Diptico.elegirTipoEquipo(t: String) {
     avisar("Listo: Díptico acomodado como ${nombreTipoEquipo(tipo).lowercase()}")
 }
 
-/** DIPPO movido con el dedo: cuánto se corrió de su lugar (en píxeles), por pantalla y lugar. */
-fun Diptico.dippoCorrido(lugar: String): Pair<Float, Float> =
-    almacen.texto("dippoPos_$lugar").split(",").takeIf { it.size == 2 }?.let { (it[0].toFloatOrNull() ?: 0f) to (it[1].toFloatOrNull() ?: 0f) } ?: (0f to 0f)
-
-fun Diptico.guardarDippoCorrido(lugar: String, x: Float, y: Float) {
-    almacen.guardarTexto("dippoPos_$lugar", "$x,$y")
-}

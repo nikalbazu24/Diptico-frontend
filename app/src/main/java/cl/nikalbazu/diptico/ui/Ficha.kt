@@ -333,52 +333,6 @@ private fun ComentarioDippo(e: Estado, j: cl.nikalbazu.diptico.data.Juego, modif
     }
 }
 
-/** Carrusel de fotos del juego: cada una entra con un fundido y se acerca despacio. */
-@Composable
-private fun Carrusel(e: Estado, titulo: String) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val fotos = e.fichaImagenes
-    var actual by remember(fotos) { mutableIntStateOf(0) }
-    LaunchedEffect(fotos) {
-        while (true) {
-            delay(6000)
-            actual = (actual + 1) % fotos.size
-        }
-    }
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        Crossfade(targetState = actual, animationSpec = tween(900), label = "carrusel") { i ->
-            val f = fotos.getOrNull(i) ?: return@Crossfade
-            val img = rememberImagen(Uri.parse(f.miniatura), 1280)
-            val zoom = remember { Animatable(1f) }
-            LaunchedEffect(i) { zoom.snapTo(1f); zoom.animateTo(1.12f, tween(7000)) }
-            Box(Modifier.fillMaxSize()) {
-                if (img != null) {
-                    // Fondo difuminado para rellenar, y la foto completa encima.
-                    Image(img, null, Modifier.fillMaxSize().blur(24.dp).alpha(0.55f), contentScale = ContentScale.Crop)
-                    Image(img, null, Modifier.fillMaxSize().graphicsLayer { scaleX = zoom.value; scaleY = zoom.value }, contentScale = ContentScale.Fit)
-                } else {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Girador(26f) }
-                }
-            }
-        }
-        Box(Modifier.fillMaxWidth().height(esc.d(130)).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))))
-        Column(Modifier.align(Alignment.BottomStart).padding(start = esc.d(24), bottom = esc.d(16), end = esc.d(24))) {
-            Etiqueta("Ficha · ${Diptico.PESTANAS_FICHA[e.pestanaFicha]}", Coral, 12f)
-            Texto(titulo, 24f, color = Color.White, lineas = 1)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Detalle(fotos.getOrNull(actual)?.fuente ?: "", 12.5f, color = Color.White.copy(alpha = 0.75f), lineas = 1, modifier = Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(esc.d(5))) {
-                    fotos.indices.take(12).forEach { k ->
-                        Box(Modifier.size(esc.d(if (k == actual) 16f else 6f), esc.d(6)).clip(RoundedCornerShape(50)).background(if (k == actual) Uva else Color.White.copy(alpha = 0.5f)))
-                    }
-                }
-            }
-        }
-        BarraSuperior(Modifier.align(Alignment.TopStart), trabajos = e.trabajos)
-    }
-}
-
 /** La opción elegida, en grande, en la otra pantalla. */
 @Composable
 internal fun VistaCandidato(e: Estado) {
@@ -410,7 +364,7 @@ fun PanelImagenes(e: Estado) {
     val j = e.juegos.firstOrNull { it.clave == e.fichaDe }
     val lista = remember(e.candidatos, e.fuenteImagen, e.candidatoPara, e.datos, e.claveSgdb) { Diptico.candidatosVisibles(e) }
     // Colección viva: el ícono de la carpeta tiene su propia pantalla (boceto 6d).
-    if (e.candidatoPara == "c_portada" && e.extra.coleccionViva) { IconoCarpetaCV(e, lista); return }
+    if (e.candidatoPara == "c_portada") { IconoCarpetaCV(e, lista); return }
     Box(Modifier.fillMaxSize().background(p.fondo2).sinCerrar()) {
         Column(Modifier.fillMaxSize().padding(start = esc.d(14), end = esc.d(14), top = esc.d(12), bottom = esc.d(10))) {
             Row(verticalAlignment = Alignment.CenterVertically) {

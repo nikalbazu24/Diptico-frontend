@@ -61,7 +61,7 @@ internal fun Diptico.widgetsDePagina(e: Estado = estado.value) = e.widgets.indic
 fun Diptico.entrarWidgets(): Boolean {
     val e = estado.value
     // Colección viva desactiva el foco antiguo del estante al entrar en Tu espacio.
-    if (e.inicio != "widgets" || e.editandoWidgets || (e.eligiendoConsola && !e.extra.coleccionViva)) return false
+    if (e.inicio != "widgets" || e.editandoWidgets) return false
     val l = widgetsDePagina(e)
     if (l.isEmpty()) return false
     val i = l.maxWithOrNull(compareBy<Int>({ e.widgets[it].y + e.widgets[it].al }, { -e.widgets[it].x })) ?: return false

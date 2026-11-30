@@ -51,7 +51,7 @@ internal fun Modifier.fondoBarra(estilo: String, forma: Shape = RectangleShape):
     return when (estilo) {
         "transparente" -> if (plana) background(Brush.verticalGradient(listOf(p.fondo.copy(alpha = 0.35f), Color.Transparent)))
             else clip(forma).background(p.fondo.copy(alpha = 0.28f))
-        "difusa" -> superficieCristal(forma, CapaCristal.PANEL, opacidadFondo = 0.8f)
+        "difusa" -> clip(forma).background(p.fondo2.copy(alpha = 0.8f))
         else -> clip(forma).background(p.fondo2.copy(alpha = if (plana) 1f else 0.94f))
     }
 }

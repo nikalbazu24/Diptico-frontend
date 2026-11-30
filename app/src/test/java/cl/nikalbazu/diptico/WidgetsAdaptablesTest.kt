@@ -26,7 +26,6 @@ class WidgetsAdaptablesTest {
     private fun preparar(): Estado {
         Diptico.iniciar(ApplicationProvider.getApplicationContext())
         Idioma.fijar(ApplicationProvider.getApplicationContext(), "es")
-        Estilo.materialInterfaz = "glass"
         return Estado(configurado = true, listo = true, intro = false, inicio = "widgets", editandoWidgets = true,
             panel = Panel.ESTUDIO, estudioZona = "panel", experiencia = Experiencia(movimiento = false))
     }

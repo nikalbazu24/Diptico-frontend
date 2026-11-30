@@ -67,7 +67,7 @@ fun VentanaDialogo(e: Estado) {
             Modifier
                 .graphicsLayer { scaleX = entra.value; scaleY = entra.value; alpha = ((entra.value - .955f) / .045f).coerceIn(0f, 1f) }
                 .widthIn(max = esc.d(520)).fillMaxWidth(0.9f)
-                .superficieApp(p.fondo2, RoundedCornerShape(esc.d(28)), CapaCristal.PANEL)
+                .superficieApp(p.fondo2, RoundedCornerShape(esc.d(28)))
                 .padding(esc.d(22)),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

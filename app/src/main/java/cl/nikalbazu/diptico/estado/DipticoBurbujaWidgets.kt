@@ -286,7 +286,7 @@ internal fun Diptico.controlesWidget(e: Estado): List<Control> {
 
 internal fun Diptico.controlesAgregar(e: Estado): List<Control> {
     val todos = controlesAgregarTodos(e)
-    if (!e.extra.coleccionViva || e.navegacion.buscarWidgets.isNotBlank()) return todos
+    if (e.navegacion.buscarWidgets.isNotBlank()) return todos
     // Colección viva: la tienda por categorías (la primera fila elige la categoría).
     val cat = e.extra.tiendaCat.coerceIn(0, CATEGORIAS_WIDGETS.size - 1)
     val nombre = CATEGORIAS_WIDGETS[cat]

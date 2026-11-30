@@ -15,7 +15,6 @@ fun Estado.espacioVacio(): Boolean = widgets.none { it.visible }
 internal fun Diptico.vaciarEspacioUnaVez() {
     if (almacen.bool("espacioVacio1", false)) return
     almacen.guardarBool("espacioVacio1", true)
-    if (!estado.value.extra.coleccionViva) return
     val l = estado.value.widgets.map { it.copy(visible = false) }
     almacen.guardarTexto("widgets", escribirWidgets(l))
     actualizar { it.copy(widgets = l, paginaInicio = 0) }

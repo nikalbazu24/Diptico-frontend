@@ -120,7 +120,11 @@ fun PantallaSuperior(e: Estado) {
         Modifier.pointerInput(Unit) {
             awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); Diptico.mostrarBarra() }
         },
-        portada = { Caratulas(e) },
+        // Sin juego abierto ni ficha fijada, la portada es la de Colección viva (la misma que sin ventanas encima).
+        portada = {
+            if (e.sesion == null && e.fichaFijada == null) { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }
+            else Caratulas(e)
+        },
         widgets = { PantallaInicio(e) },
     )
 }
@@ -128,14 +132,6 @@ fun PantallaSuperior(e: Estado) {
 /** El inicio con el juego elegido en grande (carátulas). */
 @Composable
 private fun Caratulas(e: Estado) {
-    // Modo Sistemas: mientras eliges consola, aquí se ve la consola en grande.
-    if (e.vistaConsolas in Diptico.MODOS_ELEGIR && e.enSistemas && e.sesion == null) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxWidth().weight(1f)) { VistaSistema(e, conPistas = false) }
-            BarraFlotante(e, null, consola = true)
-        }
-        return
-    }
     val p = LocalPaleta.current
     val esc = LocalEscala.current
     val angosta = esc.angosta
@@ -152,12 +148,6 @@ private fun Caratulas(e: Estado) {
                     Detalle("Abre el menú con Start › Biblioteca para elegirla.", 15f)
                 }
             }
-            if (e.sesion == null) BarraFlotante(e, null, Modifier.align(Alignment.BottomCenter))
-            return@Box
-        }
-        // Vitrina de cajas (diseño nuevo con dos pantallas): la caja del juego al centro y las vecinas inclinadas.
-        if (e.vitrina3D && e.sesion == null && nuevoDisenoDosPantallas(e)) {
-            VitrinaCajas(e, juego)
             return@Box
         }
         Heroe(juego, if (angosta) 1f else 0.86f)
@@ -184,11 +174,6 @@ private fun Caratulas(e: Estado) {
                 .widthIn(max = esc.d(if (angosta) 460f else 400f)),
         ) { j -> InfoJuego(e, j, if (angosta) 32f else 38f) }
 
-        // Todo lo de abajo va en una barra flotante que se esconde sola: así luce el juego.
-        if (e.sesion == null) BarraFlotante(e, juego, Modifier.align(Alignment.BottomCenter))
-        // Nuevo diseño: la vitrina lleva sus dos botones grandes, estilo consola.
-        if (e.sesion == null && juego != null && nuevoDisenoDosPantallas(e)) BotonesVitrina(e, juego,
-            Modifier.align(Alignment.BottomStart).padding(start = esc.d(margen), bottom = esc.d(34)))
         if (e.sesion != null) {
             Etiqueta(
                 "Jugando ahora", Coral, 13f,
@@ -233,107 +218,6 @@ fun Heroe(juego: Juego, ancho: Float) {
 
 /** Qué imagen va en grande en el inicio: la elegida por juego y la de todos ("arte" o "portada"). */
 val LocalHeroes = androidx.compose.runtime.staticCompositionLocalOf { emptyMap<String, String>() to "arte" }
-
-/** Los accesos comparten una superficie con la escena o se alinean con el saludo de widgets. */
-@Composable
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-fun BarraFlotante(e: Estado, juego: Juego?, modifier: Modifier = Modifier, arriba: Boolean = false, consola: Boolean = false) {
-    // Nuevo diseño con dos pantallas: los accesos viven en la franja de abajo; arriba no se repiten.
-    if (nuevoDisenoDosPantallas(e)) return
-    val visible = e.barra || e.barraFija
-    // Escondida: solo una manija discreta que recuerda que se puede sacar (tocarla también la saca).
-    androidx.compose.animation.AnimatedVisibility(
-        visible = !visible, modifier = modifier,
-        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500, delayMillis = 250)),
-        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)),
-    ) {
-        val esc = LocalEscala.current
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.clip(RoundedCornerShape(50)).clickable { Diptico.mostrarBarra() }.padding(horizontal = esc.d(20), vertical = esc.d(10))) {
-                Box(Modifier.size(esc.d(46), esc.d(5)).clip(RoundedCornerShape(50)).background(LocalPaleta.current.tinta.copy(alpha = 0.28f)))
-            }
-        }
-    }
-    androidx.compose.animation.AnimatedVisibility(
-        visible = visible, modifier = modifier,
-        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) +
-            androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260)) { if (arriba) -it / 2 else it / 2 },
-        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(380)) +
-            androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(380)) { if (arriba) -it / 3 else it / 3 },
-    ) { ContenidoBarra(e, juego, Modifier, arriba, consola) }
-}
-
-@Composable
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun ContenidoBarra(e: Estado, juego: Juego?, modifier: Modifier, arriba: Boolean, consola: Boolean) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val compacta = arriba || esc.angosta
-    val widgets = e.inicio == "widgets"
-    // Fondo inferior 100 % transparente: los botones conservan su sitio y sus zonas de toque.
-    // La barra superior mantiene su comportamiento y estilo anteriores.
-    val base = if (arriba) modifier else modifier.fillMaxWidth()
-    Column(base) {
-        // Conserva el pixel de altura original sin dibujar la antigua línea divisoria.
-        if (!arriba) Spacer(Modifier.fillMaxWidth().height(esc.d(1)))
-        Row(
-            Modifier.then(if (arriba) Modifier else Modifier.fillMaxWidth())
-                .horizontalScroll(rememberScrollState()).padding(
-                    horizontal = esc.d(if (arriba) 0 else if (compacta) 10 else 24),
-                    // Arriba también lleva aire: antes el botón marcado se cortaba contra el borde.
-                    vertical = esc.d(if (arriba) 4 else 6),
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(esc.d(if (compacta) 2 else 8)),
-        ) {
-            if (consola) {
-                BotonAcceso(Icono.CONTINUAR, "Entrar", compacta = false, principal = true) { Diptico.entrarSistema() }
-                BotonAcceso(Icono.INTERCAMBIAR, "Otra consola", compacta) { Diptico.cambiarConsola(1) }
-                Spacer(Modifier.padding(horizontal = esc.d(4)).size(esc.d(1), esc.d(22)).background(p.linea))
-            } else if (juego != null) {
-                BotonAcceso(Icono.JUGAR, "Jugar", compacta = false, principal = true) { Diptico.jugar() }
-                BotonAcceso(Icono.INFO, "Ficha", compacta) { Diptico.abrirFicha() }
-                BotonAcceso(Icono.MENU, "Opciones", compacta) { Diptico.abrirRapido() }
-                Spacer(Modifier.padding(horizontal = esc.d(4)).size(esc.d(1), esc.d(22)).background(p.linea))
-            }
-            BotonAcceso(Icono.BUSCAR, "Buscar", compacta) { Diptico.abrirBuscar() }
-            BotonAcceso(Icono.APPS, "Apps", compacta) { Diptico.abrirApps() }
-            BotonAcceso(if (widgets) Icono.PORTADA else Icono.VISTA, if (widgets) "Carátulas" else "Widgets", compacta) {
-                Diptico.alternarInicio()
-            }
-            if (widgets) BotonAcceso(Icono.EDITAR, "Editar widgets", compacta) { Diptico.editarWidgets() }
-            BotonAcceso(Icono.BISA, "DIPPO", compacta, alMantener = { Diptico.hablarConBisa() }) { Diptico.abrirAsistente() }
-            BotonAcceso(Icono.AJUSTES, "Ajustes", compacta) { Diptico.abrirMenu() }
-        }
-    }
-}
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun BotonAcceso(
-    icono: Icono,
-    texto: String,
-    compacta: Boolean,
-    principal: Boolean = false,
-    alMantener: (() -> Unit)? = null,
-    accion: () -> Unit,
-) {
-    val p = LocalPaleta.current
-    val esc = LocalEscala.current
-    val forma = RoundedCornerShape(esc.d(11))
-    val pulsar = if (alMantener == null) Modifier.clickable(onClickLabel = texto, onClick = accion)
-    else Modifier.combinedClickable(onClickLabel = texto, onLongClickLabel = "Hablar con DIPPO", onLongClick = alMantener, onClick = accion)
-    Row(
-        Modifier.clip(forma).then(if (principal) Modifier.background(p.superficie).border(esc.d(1.5f), p.acentoTexto.copy(alpha = 0.6f), forma) else Modifier)
-            .then(pulsar).height(esc.d(36)).padding(horizontal = esc.d(if (compacta) 7 else 8)),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(esc.d(5)),
-    ) {
-        val tinta = if (principal) p.acentoTexto else p.tinta
-        IconoDiptico(icono, tinta, 17f, acento = tinta)
-        if (!compacta) Texto(texto, 12f, color = tinta, familia = Nunito, lineas = 1)
-    }
-}
 
 @Composable
 fun InfoJuego(e: Estado, j: Juego, tamTitulo: Float, conPaso: Boolean = true) {

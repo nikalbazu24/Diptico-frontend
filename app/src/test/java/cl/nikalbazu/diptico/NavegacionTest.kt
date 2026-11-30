@@ -37,7 +37,7 @@ class NavegacionTest {
         configurado = true, listo = true, intro = false,
         modoPantallas = "dos", dosDisponibles = true, inicio = "widgets",
         vistaConsolas = "carpetas", enSistemas = true, consolaSel = "gba",
-        extra = EstadoExtra(coleccionViva = true),
+        extra = EstadoExtra(),
         widgets = listOf(Widget("reloj", 0, 0, 1, 1), Widget("bateria", 2, 0, 1, 1)),
     )
 
@@ -71,7 +71,7 @@ class NavegacionTest {
         Diptico.iniciar(ApplicationProvider.getApplicationContext())
         Diptico.fijarParaPrueba(espacioCVPrueba().copy(
             widgetFoco = 0,
-            extra = EstadoExtra(coleccionViva = true, galeria = true),
+            extra = EstadoExtra(galeria = true),
         ))
         stick(false, 0f)
         stick(false, 1f)

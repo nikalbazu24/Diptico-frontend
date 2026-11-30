@@ -190,16 +190,6 @@ internal fun Diptico.guardarAccesos(lista: List<String>) {
 }
 
 
-/** Muestra u oculta un acceso de la cortina. */
-fun Diptico.alternarAcceso(titulo: String) {
-    val todos = opcionesSistema().map { it.titulo }
-    val actual = estado.value.accesosCentro.ifEmpty { todos }
-    val nueva = if (titulo in actual) actual - titulo else actual + titulo
-    if (nueva.isEmpty()) { avisar("Deja al menos un acceso"); return }
-    guardarAccesos(nueva)
-}
-
-
 /** Sube un acceso un lugar en la cortina (X en la lista de accesos). */
 fun Diptico.subirAcceso(titulo: String) {
     val actual = estado.value.accesosCentro.ifEmpty { opcionesSistema().map { it.titulo } }.toMutableList()

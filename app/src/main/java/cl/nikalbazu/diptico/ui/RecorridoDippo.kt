@@ -76,8 +76,6 @@ import cl.nikalbazu.diptico.estado.Idioma
  * van al lado de lo que explica, en la pantalla donde está. Funciona con una pantalla o con dos.
  */
 
-/** Lo que se ilumina: en qué pantalla y un rectángulo en fracciones del lienzo (x, y, ancho, alto). */
-private data class Foco(val abajo: Boolean, val x: Float, val y: Float, val w: Float, val h: Float)
 private data class MarcoTour(val x: Float, val y: Float, val ancho: Float, val alto: Float)
 
 /** Destinos del tour: la ubicación se obtiene del componente real, no de coordenadas fijas. */
