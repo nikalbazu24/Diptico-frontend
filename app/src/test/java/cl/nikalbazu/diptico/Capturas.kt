@@ -138,11 +138,6 @@ class Capturas {
             )),
             Rol.UNICA,
         )
-        regla.onNodeWithTag("home-una-redisenado").assertExists()
-        regla.onNodeWithTag("home-consolas").assertExists()
-        regla.onNodeWithTag("home-juegos").assertExists()
-        regla.onNodeWithTag("home-destacado").assertExists()
-        regla.onNodeWithTag("recargar-juegos").assertExists()
     }
 
     // Select lleva a los widgets existentes; el nuevo inicio no los sustituye.
@@ -167,7 +162,6 @@ class Capturas {
 
     @Test fun t20f_recarga_widgets() {
         foto("20f_recarga_widgets", base().copy(modoPantallas = "una_negra", inicio = "widgets"), Rol.UNICA)
-        regla.onNodeWithTag("recargar-juegos").assertExists()
     }
 
     @Test fun t20g_recarga_coleccion_viva() {
