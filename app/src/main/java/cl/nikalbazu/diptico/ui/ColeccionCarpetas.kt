@@ -535,6 +535,9 @@ fun RejillaCarpetasCV(e: Estado, modifier: Modifier, unaPantalla: Boolean) {
             }
         }
     }
+    // Las carpetas solo dibujan lo de su consola (ícono propio, juegos, cuántos hay): con este estado «quieto», que
+    // cambia solo cuando cambia eso, al moverte entre carpetas se redibujan dos y no toda la rejilla.
+    val eCarpetas = androidx.compose.runtime.remember(e.consolasPropias, e.juegos, e.datos, e.extra.juegosCarpeta, e.extra.cuantosCarpeta) { e }
     LazyVerticalGrid(GridCells.Fixed(columnas), modifier.then(pellizco), estado,
         horizontalArrangement = Arrangement.spacedBy(esc.d(if (vista == "icono") 10f else 24f)),
         verticalArrangement = Arrangement.spacedBy(esc.d(if (vista == "repisa") 12f else 22f)),
@@ -543,18 +546,22 @@ fun RejillaCarpetasCV(e: Estado, modifier: Modifier, unaPantalla: Boolean) {
         )) {
         itemsIndexed(ids, key = { _, id -> id }) { i, id ->
             val c = Consolas.porId(id) ?: return@itemsIndexed
-            val elegida = i == sel
-            val entrar = { if (elegida) Diptico.entrarConsolaCV(id) else Diptico.elegirConsola(id) }
-            // En el recorrido iluminamos la carpeta elegida, no toda la rejilla.
-            Box(Modifier.fillMaxWidth().then(if (elegida) Modifier.anclaRecorrido("carpetas") else Modifier)) {
-                when (vista) {
-                    "grande" -> CarpetaGrande(e, c, elegida, unaPantalla, entrar)
-                    "icono" -> CarpetaIcono(e, c, elegida, unaPantalla, entrar)
-                    "repisa" -> CarpetaRepisa(e, c, elegida, unaPantalla, entrar)
-                    "carpeta" -> CarpetaClasica(e, c, elegida, unaPantalla, entrar)
-                    else -> CarpetaDiptico(e, c, elegida, unaPantalla, entrar)
-                }
-            }
+            CeldaCarpetaCV(eCarpetas, c, vista, i == sel, unaPantalla)
+        }
+    }
+}
+
+@Composable
+private fun CeldaCarpetaCV(e: Estado, c: Consola, vista: String, elegida: Boolean, unaPantalla: Boolean) {
+    val entrar = { if (elegida) Diptico.entrarConsolaCV(c.id) else Diptico.elegirConsola(c.id) }
+    // En el recorrido iluminamos la carpeta elegida, no toda la rejilla.
+    Box(Modifier.fillMaxWidth().then(if (elegida) Modifier.anclaRecorrido("carpetas") else Modifier)) {
+        when (vista) {
+            "grande" -> CarpetaGrande(e, c, elegida, unaPantalla, entrar)
+            "icono" -> CarpetaIcono(e, c, elegida, unaPantalla, entrar)
+            "repisa" -> CarpetaRepisa(e, c, elegida, unaPantalla, entrar)
+            "carpeta" -> CarpetaClasica(e, c, elegida, unaPantalla, entrar)
+            else -> CarpetaDiptico(e, c, elegida, unaPantalla, entrar)
         }
     }
 }

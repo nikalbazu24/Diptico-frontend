@@ -48,7 +48,11 @@ object IALocal {
         return if (f.exists() && f.length() >= total - 1024) f else null
     }
 
-    fun listo(ctx: Context) = archivo(ctx) != null
+    /** Lista para usar: el modelo y el motor (que desde la 2.2 también se baja, ver [MotorIA]). */
+    fun listo(ctx: Context) = archivo(ctx) != null && MotorIA.listo(ctx)
+
+    /** Ya está el modelo (aunque falte el motor). */
+    fun hayModelo(ctx: Context) = archivo(ctx) != null
 
     /** Lo descargado hasta ahora (para seguir donde quedó). */
     fun bajado(ctx: Context): Long = File(carpeta(ctx), "$ARCHIVO.parte").let { if (it.exists()) it.length() else 0L }
@@ -130,6 +134,7 @@ object IALocal {
     fun borrar(ctx: Context) {
         liberarAhora()
         carpeta(ctx).listFiles()?.forEach { it.delete() }
+        MotorIA.borrar(ctx)
     }
 
     fun liberarAhora() {
@@ -143,6 +148,8 @@ object IALocal {
         val f = archivo(ctx) ?: throw IllegalStateException("Primero baja la IA local en Menú › DIPPO.")
         motor?.let { if (rutaCargada == f.absolutePath) return it }
         liberarAhora()
+        // El motor nativo de MediaPipe se baja aparte: se carga antes de crear la IA.
+        MotorIA.cargar(ctx)
         val opciones = LlmInference.LlmInferenceOptions.builder()
             .setModelPath(f.absolutePath)
             .setMaxTokens(MAX_TOKENS)

@@ -1,3 +1,16 @@
+# Díptico 2.2 beta — más fluida y más liviana
+
+- **Mejorado · Moverse es más liviano:** en la colección (cuadrícula, lista y carrusel), en la fila de consolas y en la rejilla de carpetas, al mover la selección ahora se redibujan solo las dos casillas que cambian (la que dejas y la que eliges), no todas las que se ven. Es lo que más trabajo le daba a la Thor al recorrer la colección con el mando.
+- **Cambiado · Díptico pesa unos 13 MB menos (de 36,5 a ~23,7 MB):** el motor de la IA de DIPPO (MediaPipe) ya no viene dentro del APK. Se baja junto con el modelo en Menú › DIPPO › IA en tu consola. Si ya tenías el modelo bajado, el motor (13 MB) se baja solo unos segundos después de abrir Díptico, y DIPPO sigue pensando en la consola como antes. Se comprueba con su huella antes de usarlo.
+- **Mejorado · Informe de fluidez sin medidor:** Díptico anota solo y sin gastar batería cuánto tarda cada cuadro que dibuja de verdad, en qué pantalla y en qué vista (la misma medición que usa Google en Android). Ya no hay que encender el medidor (que además obligaba a dibujar sin parar y ensuciaba la medida). El informe queda en la consola hasta que lo mandas desde Ajustes › Sistema › Enviar informe de fluidez.
+- **Corregido · La música completa ya se bajaba aparte desde la 2.1:** el pendiente de «sacar la música del APK» estaba listo; lo que pesaba de más era el motor de la IA.
+- **Qué probar en la Thor:**
+  1. Recorre la colección con el mando rápido (mantén la cruceta) en cuadrícula, lista y estante, y recorre las carpetas: debe sentirse igual o más suave que antes, sin saltos.
+  2. Si usas la IA en tu consola: abre Díptico, espera medio minuto y háblale a DIPPO; debe responder sin internet. Si no la usabas, en Menú › DIPPO debe decir «Bajar (1,6 GB)».
+  3. Usa Díptico unos 10 minutos como siempre (colección, carpetas, ajustes, abrir un juego y volver) y manda Ajustes › Sistema › Enviar informe de fluidez: con eso veo dónde se traba de verdad la Thor y la próxima mejora va directo ahí.
+
+---
+
 # Díptico 2.1.1 beta — todo en tu idioma
 
 - **Traducido · ~1.500 textos más:** Ajustes y sus ayudas, avisos de error y de instalación, recorrido y mensajes de DIPPO, fichas e historia de las consolas, widgets, logros y novedades, en inglés, portugués, chino y japonés. Quedan sin traducir solo nombres propios (juegos, consolas, emuladores) y códigos técnicos.
