@@ -1,3 +1,10 @@
+# Díptico 2.1.1 beta — todo en tu idioma
+
+- **Traducido · ~1.500 textos más:** Ajustes y sus ayudas, avisos de error y de instalación, recorrido y mensajes de DIPPO, fichas e historia de las consolas, widgets, logros y novedades, en inglés, portugués, chino y japonés. Quedan sin traducir solo nombres propios (juegos, consolas, emuladores) y códigos técnicos.
+- **Qué probar en la Thor:** cambia el idioma en Ajustes › Idioma a inglés, portugués, chino y japonés (uno a la vez) y recorre Ajustes, la galería de widgets, el recorrido de DIPPO y una carpeta de consola: no debería quedar texto en español, y ninguno debería verse cortado o con `{0}` suelto.
+
+---
+
 # Díptico 2.1 beta — más tuyo y más rápido
 
 - **Cambiado · Fan games con Navia XP:** los fan games de Pokémon y RPG Maker XP (carpetas con `Game.ini`) ahora se abren con **Navia XP** (github.com/ziksanchez/NaviaXP-Updates). Díptico le pasa la carpeta del juego y Navia XP lo abre directo. La primera vez hay que agregar cada juego dentro de Navia XP (Agregar juego › la carpeta con `Game.ini`); si no está en su biblioteca, Navia XP avisa que no lo encuentra. Navia XP también aparece en **Emuladores al día** para instalarla y actualizarla.
