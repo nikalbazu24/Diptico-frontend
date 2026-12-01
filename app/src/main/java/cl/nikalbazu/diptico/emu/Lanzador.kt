@@ -103,8 +103,7 @@ object Lanzador {
         for (e in Consolas.reglas[emulador] ?: return null) {
             val (pkg, act) = separar(e)
             if (!instalado(ctx, pkg)) continue
-            // Gahvoria sin su entrada para lanzadores se sigue ofreciendo: `lanzar` abre su biblioteca.
-            if (pkg != Consolas.PAQUETE_GAHVORIA && !actividadExiste(ctx, pkg, act)) continue
+            if (!actividadExiste(ctx, pkg, act)) continue
             return pkg to act
         }
         return null
@@ -410,12 +409,9 @@ object Lanzador {
                     val pkg = paqueteDeAcceso(ctx, juego.uri) ?: return "El archivo ${juego.archivo} debe tener adentro el nombre de la app."
                     return lanzarApp(ctx, pkg, juego.titulo, displayId)
                 }
-                // Gahvoria sin su entrada para lanzadores (versiones antiguas): se abre su biblioteca y eliges el juego ahí.
-                op != null && op.paquete == Consolas.PAQUETE_GAHVORIA && !actividadExiste(ctx, op.paquete, op.actividad) ->
-                    return lanzarApp(ctx, op.paquete, "Gahvoria", displayId)
                 op != null -> construir(ctx, op, juego, consola, rom, raiz)
                 consola.id == Consolas.RPGMAKER ->
-                    return "Para abrir ${juego.titulo} necesitas instalar Gahvoria. Descárgala desde github.com/Nikalbazu24/gahvoria"
+                    return "Para abrir ${juego.titulo} necesitas instalar Navia XP. Descárgala desde github.com/ziksanchez/NaviaXP-Updates (o en Ajustes › Emuladores al día)."
                 consola.comandos.isEmpty() || juego.esCarpeta || juego.tipo in setOf("ps3", "ps4", "psvita") ->
                     return instaladoSinPantalla(ctx, consola)?.let { app ->
                         "Tienes $app, pero esa versión no tiene la pantalla que Díptico usa para abrir juegos. Actualiza $app."

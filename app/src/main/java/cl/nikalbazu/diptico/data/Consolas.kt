@@ -166,12 +166,12 @@ private val VISUALES: Map<String, Visual> = mapOf(
     "scummvm" to Visual("ScummVM", Medio.DISQUETE, 0xFF43A047, CAJA_PC),
     "3do" to Visual("3DO", Medio.CD, 0xFF9E9E9E, CAJA_CD),
     "steam" to Visual("Steam", Medio.APP, 0xFF1B2838, CAJA_APP),
-    // Fan games de RPG Maker XP/VX/VX Ace (Pokémon Essentials y otros), abiertos con Gahvoria.
-    // Cada subcarpeta con Game.ini es un juego; también sirven los accesos .gahvoria (primera línea = carpeta del juego).
+    // Fan games de RPG Maker XP (Pokémon Essentials y otros), abiertos con Navia XP (github.com/ziksanchez/NaviaXP-Updates).
+    // Cada subcarpeta con Game.ini es un juego.
     "rpgmaker" to Visual(
         "RPG Maker", Medio.DISQUETE, 0xFFE0452B, CAJA_PC, carpetasJuegos = true,
-        alias = listOf("fangames", "fan games", "fangame", "pokemonfangames", "fangamespokemon", "rpgmakerxp", "rpgmakervx", "rpgmakervxace", "rmxp", "gahvoria"),
-        bonito = "Fan games (Gahvoria)",
+        alias = listOf("fangames", "fan games", "fangame", "pokemonfangames", "fangamespokemon", "rpgmakerxp", "rpgmakervx", "rpgmakervxace", "rmxp", "naviaxp", "navia"),
+        bonito = "Fan games (Navia XP)",
     ),
     "ports" to Visual("Ports", Medio.APP, 0xFF2EC4A6, CAJA_APP, bonito = "Ports"),
     // Minecraft con Biomeria Launcher: cada instancia que Biomeria comparte es un juego (estado/Integraciones.kt).
@@ -211,7 +211,7 @@ object Consolas {
     const val ANDROID = "androidgames"
     const val RPGMAKER = "rpgmaker"
 
-    const val PAQUETE_GAHVORIA = "io.github.nikalbazu24.gahvoria"
+    const val PAQUETE_NAVIA = "com.naviaxp"
 
     /** Reglas de ES-DE: nombre del emulador -> "paquete/actividad" en orden de preferencia. */
     var reglas: Map<String, List<String>> = emptyMap()

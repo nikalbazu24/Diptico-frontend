@@ -46,6 +46,11 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Almacén (`data/Almacen.kt`): ajustes en SharedPreferences; **biblioteca y medios en archivos** `filesDir/almacen/*.json`
   (se migran solos); claves de cuentas cifradas con Android Keystore (`data/Cifrado.kt`, prefijo `enc1:`).
 - Respaldo: `estado/Respaldo.kt` (lo nuevo que se guarde debe entrar). Imágenes: `ui/Imagenes.kt` (caché propia, reducir siempre).
+- 2.1: widget «seguir» (`ui/WidgetsVivos.kt`), control desde el teléfono (`estado/ControlRemoto.kt`, servidor local con
+  código secreto), compartir colección (`estado/CompartirColeccion.kt`, MediaStore Descargas), música completa descargable
+  (`audio/MusicaCompleta.kt`; las partes viven en `recursos/musica/` del repo y se bajan de raw.githubusercontent), colores
+  de consola (`extra.colorConsola`), transiciones comunes (`ui/Transiciones.kt`). Los datos (`Estado`, `EstadoExtra`,
+  enums, `Opcion`, `Widget`) viven en `estado/DipticoDatos.kt`.
 - Sonidos: `audio/Sonidos.kt` (no repite un sonido a <70 ms, salvo jugar/encendido/aviso). Los cambios de estado que
   se ven suenan solos desde `estado/SonidosDeCambio.kt` (llamado en `Diptico.actualizar`): al agregar una ventana o
   vista nueva, sumarla ahí en vez de poner `Sonidos.x()` en cada botón.
@@ -54,7 +59,10 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
   «Díptico · Reportes de fallas». Con API 30+ también arma informe de caídas nativas/ANR (`revisarSalidaAnterior`).
 - Lanzador: `emu/Lanzador.kt` + `assets/sistemas.json` (reglas estilo ES-DE; editado a mano, ojo si se regenera).
   Integraciones: `estado/Integraciones.kt` (PokeDaisy, Peanuts Native, Biomeria), `estado/Nativos.kt` (Switch 2 y ports),
-  Gahvoria (`io.github.nikalbazu24.gahvoria`), `estado/EmuladoresAlDia.kt` (actualizador de emuladores).
+  `estado/EmuladoresAlDia.kt` (actualizador de emuladores).
+- Fan games (consola `rpgmaker`, carpetas con Game.ini): **Navia XP** (`com.naviaxp`, de ziksanchez; Gahvoria se quitó en la 2.1).
+  Se abre `LauncherEntryActivity` con VIEW + extra `shortcutGamePath` = ruta real de la carpeta; Navia XP solo abre juegos
+  que ya están en SU biblioteca (compara la ruta exacta). Regla `NAVIA-XP` en `assets/sistemas.json`.
 - DIPPO (asistente, pulpito de luz): `ui/Dippo.kt`, `bisa/` (paquete con el nombre viejo), IA local MediaPipe (`IALocal.kt`)
   o nube. Recorrido de la primera vez: `ui/RecorridoDippo.kt` + `estado/RecorridoVivo.kt` (17 pasos; se salta con «Saltar»
   o manteniendo B). Guía de botones: Ajustes › Controles (`Diptico.mostrarGuiaBotones`).

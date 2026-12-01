@@ -1446,7 +1446,7 @@ class Capturas {
     // Abajo con la vitrina de cajas arriba: la fila de juegos centrada en lo que queda a la vista sobre la barra.
     @Config(qualifiers = ABAJO)
     @Test fun t384_juegos_centrados() = foto("384_juegos_centrados", base().copy(vista = "mosaicos", extra = EstadoExtra(portada = "cajas")), Rol.INFERIOR, mi = 1)
-    // Íconos pixel de Switch, Switch 2 y Gahvoria (vista lado a lado con el estilo pixel).
+    // Íconos pixel de Switch, Switch 2 y fan games (vista lado a lado con el estilo pixel).
     @Test fun t385_iconos_pixel() {
         regla.setContent { Lienzo(true, Modifier.fillMaxSize(), 1f) {
             androidx.compose.runtime.CompositionLocalProvider(cl.nikalbazu.diptico.ui.LocalIconos provides cl.nikalbazu.diptico.ui.IconosCfg(estilo = "pixel")) {

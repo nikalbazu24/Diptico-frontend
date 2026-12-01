@@ -81,7 +81,7 @@ object Modelos3D {
         "nds" to Modelo("nds", "Nintendo DS Lite", "Evan-Amos", "dominio público"),
     )
     private val alias = mapOf("sfc" to "snes", "snesna" to "snes", "android" to "androidgames", "androidapps" to "androidgames",
-        "3ds" to "n3ds", "dsi" to "nds", "rpgmaker" to "ports", "gahvoria" to "ports", "gamecube" to "gc", "ngc" to "gc")
+        "3ds" to "n3ds", "dsi" to "nds", "rpgmaker" to "ports", "naviaxp" to "ports", "gamecube" to "gc", "ngc" to "gc")
     fun idDe(id: String): String = alias[id] ?: id
     /**
      * Cuánto girar cada modelo para que parta mostrando su frente (cada autor lo armó mirando a un lado distinto;

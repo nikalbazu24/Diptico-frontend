@@ -157,7 +157,7 @@
         <package android:name="io.github.azaharplus.android" />
         <package android:name="io.github.lime3ds.android" />
         <package android:name="io.github.mandarine3ds.mandarine" />
-        <package android:name="io.github.nikalbazu24.gahvoria" />
+        <package android:name="com.naviaxp" />
         <package android:name="io.github.nova5emu.novas" />
         <package android:name="io.github.nova5emu.novas.nightly" />
         <package android:name="io.recompiled.redream" />
