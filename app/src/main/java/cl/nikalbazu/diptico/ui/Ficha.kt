@@ -268,7 +268,7 @@ private fun VitrinaFicha(e: Estado, j: cl.nikalbazu.diptico.data.Juego) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))))
             val logo = rememberImagen(j.logo, 900)
             if (logo != null) Image(logo, j.titulo, Modifier.align(Alignment.Center).heightIn(max = esc.d(150)).widthIn(max = esc.d(460)), contentScale = ContentScale.Fit)
-        } else Crossfade(targetState = actual, animationSpec = tween(900), label = "vitrina") { i ->
+        } else Crossfade(targetState = actual, animationSpec = tween(duracionMovimiento(900)), label = "vitrina") { i ->
             val (ruta, _) = fotos.getOrNull(i) ?: return@Crossfade
             val img = rememberImagen(Uri.parse(ruta), 1280)
             val zoom = remember { Animatable(1f) }
@@ -325,7 +325,7 @@ private fun ComentarioDippo(e: Estado, j: cl.nikalbazu.diptico.data.Juego, modif
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         cl.nikalbazu.diptico.bisa.AvatarBisa(esc.d(46).value)
         Spacer(Modifier.width(esc.d(10)))
-        Crossfade(targetState = datos.getOrNull(k) ?: "", animationSpec = tween(500), label = "dato") { t ->
+        Crossfade(targetState = datos.getOrNull(k) ?: "", animationSpec = tween(duracionMovimiento(500)), label = "dato") { t ->
             Box(Modifier.clip(RoundedCornerShape(esc.d(14))).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = esc.d(12), vertical = esc.d(8))) {
                 Detalle(t, 14f, color = Color.White, lineas = 2)
             }

@@ -122,7 +122,7 @@ private fun Lista(e: Estado, filas: List<EntradaNativa>, sel: Int) {
             Texto("R1", 10f, color = Suave, lineas = 1, traducir = false)
         }
         Spacer(Modifier.height(esc.d(10)))
-        Crossfade(e.extra.nativosPestana, animationSpec = tween(160), label = "pestana-nativos", modifier = Modifier.weight(1f)) { _ ->
+        Crossfade(e.extra.nativosPestana, animationSpec = tween(duracionMovimiento(160)), label = "pestana-nativos", modifier = Modifier.weight(1f)) { _ ->
             LazyColumn(state = estado, verticalArrangement = Arrangement.spacedBy(esc.d(6)), modifier = Modifier.fillMaxSize()) {
                 itemsIndexed(filas, key = { _, f -> f.id }) { i, f ->
                     val anteriorGrupo = filas.getOrNull(i - 1)?.grupo

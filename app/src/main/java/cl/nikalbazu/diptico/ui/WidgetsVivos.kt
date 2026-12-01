@@ -38,7 +38,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** Los widgets nuevos de la tienda (16 nov 2026). */
-val WIDGETS_VIVOS = setOf("dippoPropone", "teExtrana", "tuSemana", "equipo", "recuerdo", "radio")
+val WIDGETS_VIVOS = setOf("dippoPropone", "teExtrana", "tuSemana", "equipo", "recuerdo", "radio", "seguir")
 
 @Composable
 internal fun WidgetVivo(e: Estado, tipo: String, an: Int, al: Int) {
@@ -49,6 +49,7 @@ internal fun WidgetVivo(e: Estado, tipo: String, an: Int, al: Int) {
         "equipo" -> TuEquipo(al)
         "recuerdo" -> UnRecuerdo(e, an, al)
         "radio" -> RadioTema(e, al)
+        "seguir" -> SigueJugando(e, an, al)
     }
 }
 
@@ -91,6 +92,46 @@ private fun DippoPropone(e: Estado, al: Int) {
                 Texto(texto, if (al >= 2) 13.5f else 12f, lineas = if (al >= 2) 4 else 2, traducir = false)
                 if (al >= 2 && juego != null) Chip("A · Jugar") { Diptico.jugarJuegoMostrado(juego.clave) }
             }
+        }
+    }
+}
+
+/**
+ * «Sigue jugando» (2.1): el último juego que jugaste, con su portada llenando el widget, dónde ibas y cuándo fue.
+ * Un toque (o A con el widget elegido) y vuelves a jugar al tiro.
+ */
+@Composable
+private fun SigueJugando(e: Estado, an: Int, al: Int) {
+    val esc = LocalEscala.current
+    val j = remember(e.datos, e.juegos.size) { CentroBisa.ultimo(e) }
+    if (j == null) {
+        Tarjeta {
+            Column(verticalArrangement = Arrangement.spacedBy(esc.d(4))) {
+                Etiqueta("Sigue jugando", Coral, 10.5f)
+                Detalle("Juega un rato y aquí te espera tu juego para seguirlo en un toque.", 12f, lineas = 3)
+            }
+        }
+        return
+    }
+    val d = e.datos[j.clave]
+    val horas = ((System.currentTimeMillis() - (d?.ultimo ?: 0L)) / 3_600_000L).coerceAtLeast(0)
+    val cuando = when {
+        horas < 1 -> "hace un rato"
+        horas < 24 -> "hace $horas h"
+        horas < 48 -> "ayer"
+        else -> "hace ${horas / 24} días"
+    }
+    val forma = RoundedCornerShape(esc.d((LocalWidget.current?.radio ?: 22).toFloat()))
+    Box(Modifier.fillMaxSize().clip(forma).clickable { Diptico.jugarDesdeWidget(j.clave) }) {
+        ArteJuego(j, preferirArte = true, maxLado = 600, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.15f to Color.Black.copy(alpha = 0.1f), 1f to Color.Black.copy(alpha = 0.9f))))
+        Column(Modifier.align(Alignment.BottomStart).padding(esc.d(12)), verticalArrangement = Arrangement.spacedBy(esc.d(3))) {
+            Etiqueta("Sigue jugando · $cuando", Sol, 10.5f)
+            Texto(j.titulo, if (an >= 3) 18f else 15f, color = Color.White, lineas = 1, sombra = true, traducir = false)
+            val paso = d?.paso?.takeIf { it.isNotBlank() }
+            if (al >= 2) Texto(if (paso != null) "Ibas en: $paso" else "Llevas ${formatoTiempo(d?.tiempo ?: 0L)} jugadas.", 12f,
+                color = Color.White.copy(alpha = 0.85f), lineas = 2, peso = androidx.compose.ui.text.font.FontWeight.Medium, traducir = false)
+            if (al >= 2) Chip("A · Seguir") { Diptico.jugarDesdeWidget(j.clave) }
         }
     }
 }

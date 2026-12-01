@@ -161,7 +161,7 @@ fun ColeccionArriba(e: Estado) {
         val mov = LocalMovimiento.current
         val t by animateFloatAsState(if (girada) 1f else 0f, tween(if (mov) duracionMovimiento(650) else 0, easing = CurvaPosarse), label = "girada")
         // Arte del juego a pantalla completa (si no hay, el color de la consola); se funde al cambiar de juego.
-        if (j != null) androidx.compose.animation.Crossfade(j.clave, animationSpec = tween(380), label = "arte") { clave ->
+        if (j != null) androidx.compose.animation.Crossfade(j.clave, animationSpec = tween(duracionMovimiento(380)), label = "arte") { clave ->
             val jj = e.visibles.firstOrNull { it.clave == clave } ?: j
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf((Consolas.porId(jj.consolaId)?.color ?: col.acento).copy(alpha = .55f), col.fondo)))) {
                 ArteJuego(jj, preferirArte = true, maxLado = 1280, modifier = Modifier.fillMaxSize())
@@ -447,7 +447,7 @@ fun ColeccionUnica(e: Estado) {
         val esc = LocalEscala.current
         val col = LocalColeccion.current
         val girada = e.extra.cajaGirada && j != null
-        if (j != null) androidx.compose.animation.Crossfade(j.clave, animationSpec = tween(380), label = "arte") { clave ->
+        if (j != null) androidx.compose.animation.Crossfade(j.clave, animationSpec = tween(duracionMovimiento(380)), label = "arte") { clave ->
             val jj = e.visibles.firstOrNull { it.clave == clave } ?: j
             ArteJuego(jj, preferirArte = true, maxLado = 1280, modifier = Modifier.fillMaxSize())
         }

@@ -81,6 +81,17 @@ fun VentanaDialogo(e: Estado) {
             // El texto y la lista se desplazan si no caben: los botones siempre quedan a la vista.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Detalle(d.texto, 14f, lineas = d.lineasTexto)
+                d.qr?.let { qr ->
+                    Spacer(Modifier.height(esc.d(12)))
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(esc.d(14))).background(p.fondo).padding(esc.d(12)),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CodigoQR(qr, 96f)
+                        Spacer(Modifier.width(esc.d(12)))
+                        Texto(qr.removePrefix("http://"), 14f, lineas = 2, traducir = false, modifier = Modifier.weight(1f))
+                    }
+                }
                 if (d.lineas.isNotEmpty()) {
                     Spacer(Modifier.height(esc.d(12)))
                     Column(

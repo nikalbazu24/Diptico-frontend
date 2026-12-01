@@ -115,6 +115,8 @@ fun Diptico.abrirWidget(i: Int = estado.value.widgetFoco) {
         "accesos" -> { abrirCentro(); return }
         "apps" -> { abrirApps(); return }
         "buscar" -> { abrirBuscar(); return }
+        // «Sigue jugando»: A vuelve al último juego al tiro.
+        "seguir" -> { CentroBisa.ultimo(e)?.let { jugarDesdeWidget(it.clave) } ?: avisar("Juega un rato y aquí te espera tu juego"); return }
     }
     // Acceso directo: juega al tiro.
     if (w.tipo.startsWith("atajo-")) {
