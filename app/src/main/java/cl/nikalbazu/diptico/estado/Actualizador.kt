@@ -156,6 +156,24 @@ object Actualizador {
         return destino
     }
 
+    /** Copia de prueba (sin la firma oficial): sale de una rama de prueba y Android no deja actualizarla encima. */
+    fun esCopiaDePrueba(): Boolean = cl.nikalbazu.diptico.BuildConfig.VERSION_NAME.startsWith("1.0-")
+
+    /** Huellas SHA-256 del certificado que firmó Díptico instalada (o [apk], si se da). null si no se pudo leer. */
+    fun huellas(ctx: Context, apk: File? = null): Set<String>? = try {
+        val pm = ctx.packageManager
+        val flag = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        val pi = if (apk == null) pm.getPackageInfo(ctx.packageName, flag) else pm.getPackageArchiveInfo(apk.absolutePath, flag)
+        val si = pi?.signingInfo
+        if (si == null) null else {
+            val firmas = if (si.hasMultipleSigners()) si.apkContentsSigners else si.signingCertificateHistory
+            firmas.map { f -> java.security.MessageDigest.getInstance("SHA-256").digest(f.toByteArray()).joinToString("") { "%02x".format(it) } }.toSet()
+        }
+    } catch (ex: Exception) {
+        Fallas.anotar(ex)
+        null
+    }
+
     /** ¿Android ya dejó que Díptico instale actualizaciones? */
     fun puedeInstalar(ctx: Context): Boolean = ctx.packageManager.canRequestPackageInstalls()
 
@@ -263,7 +281,7 @@ class ReceptorInstalacion : BroadcastReceiver() {
                 val estado = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
                 val motivo = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 if (paquete != null && paquete != ctx.packageName) runCatching { Diptico.emuladorNoInstalado(paquete, estado, motivo) }
-                else Diptico.instalacionFallida(motivo)
+                else Diptico.explicarInstalacionFallida(estado, motivo)
             }
         }
     }
