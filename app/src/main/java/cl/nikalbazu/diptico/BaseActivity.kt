@@ -122,10 +122,50 @@ abstract class BaseActivity : ComponentActivity() {
         // Los botones de volumen controlan la música (también la de Díptico).
         volumeControlStream = AudioManager.STREAM_MUSIC
         pantallaCompleta()
+        medirCuadros()
+    }
+
+    // ---------- Informe de fluidez: cuánto tarda cada cuadro de verdad (sin obligar a dibujar) ----------
+
+    @Volatile private var nombrePantalla = "arriba"
+    @Volatile private var presupuestoMs = 1000f / 60f
+    private var escuchaCuadros: android.view.Window.OnFrameMetricsAvailableListener? = null
+
+    /** Qué pantalla es esta y a cuántos Hz va (se revisa al volver al frente: la ventana puede cambiar de pantalla). */
+    private fun revisarPantallaMedida() {
+        val id = miDisplay()
+        @Suppress("DEPRECATION")
+        val hz = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay)?.refreshRate ?: 60f
+        presupuestoMs = 1000f / hz.coerceIn(30f, 240f)
+        nombrePantalla = if (id == android.view.Display.DEFAULT_DISPLAY) "arriba" else "abajo"
+    }
+
+    private fun medirCuadros() {
+        try {
+            revisarPantallaMedida()
+            val escucha = android.view.Window.OnFrameMetricsAvailableListener { _, m, _ ->
+                // El primer cuadro de una ventana siempre es largo (arma todo): no cuenta.
+                if (m.getMetric(android.view.FrameMetrics.FIRST_DRAW_FRAME) == 1L) return@OnFrameMetricsAvailableListener
+                val ms = m.getMetric(android.view.FrameMetrics.TOTAL_DURATION) / 1_000_000f
+                val pantalla = if (nombrePantalla == "arriba" && Diptico.estado.value.unaPantalla) "única" else nombrePantalla
+                cl.nikalbazu.diptico.estado.Fluidez.anotarCuadro(pantalla, ms, presupuestoMs)
+            }
+            window.addOnFrameMetricsAvailableListener(escucha, cl.nikalbazu.diptico.estado.Fluidez.hilo)
+            escuchaCuadros = escucha
+        } catch (ex: Exception) {
+            cl.nikalbazu.diptico.estado.Fallas.anotar(ex)
+        }
+    }
+
+    override fun onDestroy() {
+        escuchaCuadros?.let { e -> try { window.removeOnFrameMetricsAvailableListener(e) } catch (ex: Exception) { cl.nikalbazu.diptico.estado.Fallas.anotar(ex) } }
+        escuchaCuadros = null
+        super.onDestroy()
     }
 
     override fun onResume() {
         super.onResume()
+        revisarPantallaMedida()
         Diptico.revisarActualizacionAlVolver()
         // El kit de Discord abre «Autorizar» sobre la pantalla que está al frente (y la primera vez reconecta tu cuenta).
         cl.nikalbazu.diptico.estado.SocialDiscord.alFrente(this)

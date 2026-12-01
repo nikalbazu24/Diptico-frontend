@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -26,6 +28,14 @@ val kitDiscord = file("discord/discord_partner_sdk.aar")
 val conKitDiscord = kitDiscord.exists()
 val carpetaKitDiscord = layout.buildDirectory.dir("kit-discord").get().asFile
 if (conKitDiscord) copy { from(zipTree(kitDiscord)) { include("prefab/**") }; into(carpetaKitDiscord) }
+// Motor de la IA local (2.2): la librería nativa de MediaPipe (12,8 MB) no va en el APK. Va un «puente» vacío con su
+// nombre (src/main/ia-puente) y el motor de verdad se baja desde recursos/motor-ia junto con el modelo (MotorIA.kt).
+// La huella SHA-256 queda en BuildConfig para comprobar lo que se baja.
+val versionMediapipe = "0.10.27"
+val motorIA = rootProject.file("recursos/motor-ia/libllm_inference_engine_jni-$versionMediapipe.so")
+require(motorIA.isFile) { "Falta recursos/motor-ia/${motorIA.name}: el motor de la IA local debe ser de la misma versión que tasks-genai." }
+val motorIASha = MessageDigest.getInstance("SHA-256").digest(motorIA.readBytes()).joinToString("") { "%02x".format(it) }
+val puenteIA = file("src/main/ia-puente/libllm_inference_engine_jni.so")
 require(reportesUrl.isEmpty() || Regex("""https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]+/exec""").matches(reportesUrl)) {
     "DIPTICO_REPORTES_URL debe ser el enlace /exec de la aplicación web de Apps Script."
 }
@@ -43,6 +53,9 @@ android {
         buildConfigField("String", "REPORTES_URL", "\"$reportesUrl\"")
         buildConfigField("String", "DISCORD_APP", "\"$discordApp\"")
         buildConfigField("boolean", "DISCORD_KIT", "$conKitDiscord")
+        buildConfigField("String", "MOTOR_IA_VERSION", "\"$versionMediapipe\"")
+        buildConfigField("String", "MOTOR_IA_SHA256", "\"$motorIASha\"")
+        buildConfigField("long", "MOTOR_IA_TAMANO", "${motorIA.length()}L")
         // Para volver de «Autorizar» en Discord a Díptico (discord-<Application ID>:/authorize/callback).
         manifestPlaceholders["discordEsquema"] = "discord-$discordApp"
         if (conKitDiscord) externalNativeBuild { cmake { arguments += "-DKIT=${carpetaKitDiscord.absolutePath}" } }
@@ -130,7 +143,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // IA local (Bisa sin internet ni créditos): modelos .task de MediaPipe
-    implementation("com.google.mediapipe:tasks-genai:0.10.27")
+    implementation("com.google.mediapipe:tasks-genai:$versionMediapipe")
     // Códigos QR (para abrir en el teléfono las páginas de las claves)
     implementation("com.google.zxing:core:3.5.3")
     // Kit de Discord: amigos, inicio de sesión y «Jugando a…». El kit usa androidx.browser para «Autorizar».
@@ -148,3 +161,18 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
+// El motor de la IA local se cambia por el puente vacío justo después de juntar las librerías nativas (antes de
+// armar el APK). Así MediaPipe encuentra «su» librería al cargar, y la de verdad la carga antes MotorIA.kt.
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("NativeLibs") }.configureEach {
+    val puente = puenteIA
+    doLast {
+        var cambiados = 0
+        outputs.files.forEach { salida ->
+            salida.walkTopDown().filter { it.isFile && it.name == "libllm_inference_engine_jni.so" && it.length() != puente.length() }.forEach {
+                puente.copyTo(it, overwrite = true)
+                cambiados++
+            }
+        }
+        logger.lifecycle("IA local: motor cambiado por el puente en $cambiados archivo(s) de $name")
+    }
+}

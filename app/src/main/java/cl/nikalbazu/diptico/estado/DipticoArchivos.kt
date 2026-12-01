@@ -257,6 +257,8 @@ fun Diptico.archivoElegido(uri: Uri) {
             terminarTrabajo("ialocal")
             avisar(error ?: "¡Listo! DIPPO usará tu modelo")
             actualizar { it.copy(iaLocalLista = IALocal.listo(app)) }
+            // Desde la 2.2 el motor de la IA se baja aparte (13 MB): si falta, se baja ya.
+            if (error == null && !IALocal.listo(app)) descargarIALocal()
         }
         return
     }

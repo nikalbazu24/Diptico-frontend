@@ -80,5 +80,14 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 
 - Un solo diseño, fuera Liquid Glass, vitrina vieja, editor «Lugar en la vitrina», inicios viejos de una pantalla y ~4.700
   líneas sin uso. Fuera de Ajustes todo lo que ya no tenía efecto. Start + R3 vuelve a abrir las apps en la colección.
-- Pendiente después: medir fluidez en la Thor (el `Estado` entero recompone ambas pantallas en cada cambio), traducciones
-  (~44 % sin inglés), música (16 MB en `res/raw`) e IA local (MediaPipe) como descargas opcionales.
+- Hecho después: traducciones (2.1.1), música completa descargable (2.1) e IA local descargable (2.2, ver abajo).
+
+## 2.2 · Fluidez y APK liviano (1 dic 2026, Opus, rama `fix/fluidez-2.2`)
+
+- Medición pasiva: `BaseActivity.medirCuadros` (FrameMetrics) → `estado/Fluidez.kt` por pantalla y vista; se manda solo
+  con Ajustes › Sistema › Enviar informe de fluidez (sin medidor). Pedirle a Nicolás ese informe ANTES de optimizar más.
+- Celdas de listas como composables propios que reciben solo (juego, elegido): `CeldaRejillaCV`, `FilaListaCV`,
+  `CeldaCarruselCV`, `PildoraConsolaCV`, `CeldaCarpetaCV` (con un `eCarpetas` recordado). Así al mover se redibujan dos.
+- Motor de MediaPipe fuera del APK: `recursos/motor-ia/` (+ huella en BuildConfig), puente vacío
+  `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
+  `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.

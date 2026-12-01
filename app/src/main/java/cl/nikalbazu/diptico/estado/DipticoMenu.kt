@@ -462,9 +462,9 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             }
             lista += Opcion(
                 "IA en tu consola",
-                when { e.iaLocalLista -> "Lista ✓ · ${IALocal.NOMBRE_MODELO}"; trabajosMapa.containsKey("ialocal") -> "Bajando…"; else -> "Bajar (1,6 GB)" },
+                when { e.iaLocalLista -> "Lista ✓ · ${IALocal.NOMBRE_MODELO}"; trabajosMapa.containsKey("ialocal") -> "Bajando…"; IALocal.hayModelo(app) -> "Falta el motor (13 MB)"; else -> "Bajar (1,6 GB)" },
                 Icono.DESCARGA,
-                "Un modelo de IA libre (${IALocal.NOMBRE_MODELO}) que corre en tu consola. Se baja una vez; después DIPPO funciona sin internet y sin gastar créditos, aunque compartas Díptico.",
+                "Un modelo de IA libre (${IALocal.NOMBRE_MODELO}) que corre en tu consola. Se baja una vez, junto con su motor (13 MB, que ya no viene dentro de Díptico para que pese menos); después DIPPO funciona sin internet y sin gastar créditos, aunque compartas Díptico.",
             ) { if (estado.value.iaLocalLista) avisar("La IA local ya está lista") else descargarIALocal() }
             for (prov in IA.PROVEEDORES) {
                 val clave = claveDe(prov, e)
@@ -541,8 +541,8 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 actualizar { it.copy(extra = it.extra.copy(medidorFps = v)) }
             }
             lista += Opcion(
-                "Enviar informe de fluidez", if (Fluidez.cuantas() > 0) "${Fluidez.cuantas()} s medidos" else "Enciende el medidor", Icono.CHISPA,
-                "Con el medidor encendido, Díptico anota en qué pantalla y en qué vista se pone lento. Úsalo un rato (carpetas, vitrina, ajustes) y envía el informe: así se arregla justo lo que va lento en tu consola.",
+                "Enviar informe de fluidez", if (Fluidez.cuantas() >= 300) "Listo para enviar" else "Usa Díptico un rato", Icono.CHISPA,
+                "Díptico anota solo, sin gastar batería, en qué pantalla y en qué vista se pone lento (no hace falta encender el medidor). Úsalo un rato como siempre (carpetas, colección, ajustes) y envía el informe: así se arregla justo lo que va lento en tu consola.",
             ) { enviarInformeFluidez() }
             lista += Opcion(
                 "Protector de pantalla", if (e.protectorMin == 0) "Nunca" else "A los ${e.protectorMin} min", Icono.RELOJ,
@@ -870,9 +870,9 @@ fun Diptico.opcionDesplegada(e: Estado): Opcion? =
 
 /** Manda el informe de fluidez por el mismo camino que el reporte de fallas (con su confirmación). */
 fun Diptico.enviarInformeFluidez() {
-    if (Fluidez.cuantas() < 10) { avisar("Enciende el medidor de fluidez y usa Díptico un rato antes de enviar"); return }
+    if (Fluidez.cuantas() < 300) { avisar("Usa Díptico un rato antes de enviar el informe de fluidez"); return }
     val equipo = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}"
-    val detalle = Fluidez.informe(equipo) + "\n\n" + Fallas.informe(app, "Datos de la versión", null)
+    val detalle = Fluidez.informe(equipo, estado.value.extra.medidorFps) + "\n\n" + Fallas.informe(app, "Datos de la versión", null)
     reportePendiente = Fallas.Reporte(detalle, false)
     confirmarReporte("Informe de fluidez (medidor de fps)")
 }

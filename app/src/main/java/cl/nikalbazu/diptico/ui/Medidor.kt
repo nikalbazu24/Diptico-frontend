@@ -53,10 +53,8 @@ fun MedidorFps(visible: Boolean, pantalla: String = "") {
                 if (desde == 0L) desde = t
                 anterior = t
                 if (t - desde >= 1_000_000_000L) {
+                    // Solo para mostrar: el informe de fluidez se mide aparte, sin obligar a dibujar (Fluidez.anotarCuadro).
                     m = medir(cuadros)
-                    // Cada segundo queda anotado para el informe de fluidez (Ajustes › Sistema).
-                    cl.nikalbazu.diptico.estado.Fluidez.registrar(pantalla, m.fps, m.peorMs,
-                        cl.nikalbazu.diptico.estado.Fluidez.contexto(cl.nikalbazu.diptico.estado.Diptico.estado.value))
                     cuadros.clear()
                     desde = t
                 }

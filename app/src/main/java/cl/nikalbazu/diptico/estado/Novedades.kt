@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "traducciones-2.1-86"
-    const val NOMBRE = "2.1.1 · Todo en tu idioma"
+    const val ID = "fluida-liviana-2.2-87"
+    const val NOMBRE = "2.2 · Más fluida y más liviana"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -645,8 +645,13 @@ object Novedades {
             Pagina("Comparte tu colección", "Arma una página bonita con tus consolas, juegos y horas para mandarla por WhatsApp. En Ajustes › Respaldo.", Icono.MUNDO, 0xFF6B4EFF, "Compartir"),
             Pagina("Más liviano y parejo", "Díptico pesa unos 14 MB menos: la música completa se baja si la quieres. Abre más rápido, las ventanas entran todas igual, vibra junto con los sonidos y las carpetas toman el color de cada consola.", Icono.CHISPA, 0xFFFF7A59, "Fluidez"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("traducciones-2.1-86", "2.1.1 · Todo en tu idioma", listOf(
             Pagina("Todo en tu idioma", "Traduje unos 1.500 textos más al inglés, portugués, chino y japonés: ajustes, ayudas, avisos, el recorrido de DIPPO y las fichas de consolas. Cambia el idioma en Ajustes › Idioma.", Icono.MUNDO, 0xFF2EC4A6, "Idioma"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Más fluida al moverte", "Al pasar de un juego a otro, o de una carpeta a otra, ahora se redibujan solo las dos que cambian, no toda la pantalla.", Icono.CHISPA, 0xFF7C6CF2, "Fluidez"),
+            Pagina("Más liviana", "Díptico pesa unos 13 MB menos: el motor de la IA de DIPPO se baja solo si usas la IA en tu consola. Si ya la tenías, se baja sola.", Icono.DESCARGA, 0xFF2EC4A6, "IA local"),
+            Pagina("Informe de fluidez sin medidor", "Díptico anota solo, sin gastar batería, dónde se pone lento. Úsalo un rato y envíalo desde Ajustes › Sistema › Enviar informe de fluidez.", Icono.INFO, 0xFFFFB23F, "Sistema"),
         )),
     )
 

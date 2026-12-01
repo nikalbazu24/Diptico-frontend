@@ -254,15 +254,21 @@ fun Diptico.preguntar(texto: String, forzarWeb: Boolean = false) {
     }
 }
 
-/** Baja la IA local (unos 1,6 GB). Se puede cortar y seguir después. */
+/**
+ * Baja la IA local: primero el motor (13 MB, desde la 2.2 ya no viene en el APK) y después el modelo (unos 1,6 GB),
+ * si falta. Se puede cortar y seguir después. Quien ya tenía el modelo solo baja el motor.
+ */
 fun Diptico.descargarIALocal() {
     if (IALocal.listo(app)) { avisar("La IA local ya está lista"); return }
     if (trabajosMapa.containsKey("ialocal")) return
-    trabajo("ialocal", "Bajando la IA de DIPPO", IALocal.bajado(app) / IALocal.TAMANO.toFloat())
-    avisar("Bajando la IA de DIPPO (1,6 GB). Puedes seguir usando Díptico.")
+    val conModelo = IALocal.hayModelo(app)
+    trabajo("ialocal", "Bajando la IA de DIPPO", if (conModelo) 0f else IALocal.bajado(app) / IALocal.TAMANO.toFloat())
+    avisar(if (conModelo) "Bajando el motor de la IA de DIPPO (13 MB)" else "Bajando la IA de DIPPO (1,6 GB). Puedes seguir usando Díptico.")
     scope.launch {
         val error = withContext(Dispatchers.IO) {
-            IALocal.descargar(app) { a -> scope.launch { trabajo("ialocal", "Bajando la IA de DIPPO", a) } }
+            MotorIA.descargar(app) { a -> if (conModelo) scope.launch { trabajo("ialocal", "Bajando el motor de la IA", a) } }
+                ?: if (conModelo) null
+                else IALocal.descargar(app) { a -> scope.launch { trabajo("ialocal", "Bajando la IA de DIPPO", a) } }
         }
         terminarTrabajo("ialocal")
         if (error != null) avisar(error) else {
@@ -270,6 +276,20 @@ fun Diptico.descargarIALocal() {
             if (estado.value.motorIA != "local") elegirMotor("auto")
         }
         actualizar { it.copy(iaLocalLista = IALocal.listo(app)) }
+    }
+}
+
+/**
+ * Al pasar a la 2.2, quien ya tenía bajado el modelo de la IA local solo necesita el motor (13 MB, que antes venía
+ * dentro del APK): se baja solo, en silencio, para que DIPPO siga pensando en la consola como antes.
+ */
+internal fun Diptico.completarMotorIA() {
+    if (!IALocal.hayModelo(app) || MotorIA.listo(app)) return
+    scope.launch {
+        delay(20_000)
+        if (IALocal.listo(app) || trabajosMapa.containsKey("ialocal")) return@launch
+        val error = withContext(Dispatchers.IO) { MotorIA.descargar(app) }
+        if (error == null) actualizar { it.copy(iaLocalLista = IALocal.listo(app)) }
     }
 }
 

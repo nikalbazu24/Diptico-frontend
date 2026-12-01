@@ -320,6 +320,7 @@ object Diptico {
         aplicarArranque()
         vigilarFila()
         revisarCaida()
+        completarMotorIA()
         respaldoDiario()
         // Avisos emergentes de las notificaciones (nunca mientras juegas, y de a uno: esperan si hay algo encima).
         scope.launch {

@@ -585,35 +585,40 @@ private fun CarruselJuegosCompactoCV(e: Estado, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = esc.d(8)),
     ) {
-        itemsIndexed(e.visibles, key = { _, juego -> juego.clave }) { i, juego ->
-            val elegido = i == e.indiceSel
-            Column(
-                Modifier.width(esc.d(206f)).fillMaxHeight()
-                    .clip(redondo(16f))
-                    .background(if (elegido) col.vidrioFuerte else col.vidrio.copy(alpha = .55f))
-                    .then(if (elegido) Modifier.border(esc.d(3), col.elegido, redondo(16f)) else Modifier)
-                    .clickable {
-                        if (elegido) Diptico.jugar() else Diptico.elegirJuego(juego.clave)
-                    }
-                    .padding(esc.d(7))
-                    .testTag("juego-compacto-cv-${i}"),
-                verticalArrangement = Arrangement.spacedBy(esc.d(5)),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().weight(1f).clip(redondo(11f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ArteJuego(juego, preferirArte = false, maxLado = 260, modifier = Modifier.fillMaxSize())
-                }
-                TB(
-                    juego.titulo, if (elegido) 18f else 16f,
-                    color = if (elegido) col.texto else col.sub,
-                    peso = if (elegido) FontWeight.ExtraBold else FontWeight.SemiBold,
-                    modifier = Modifier.fillMaxWidth(), lineas = 1, traducir = false,
-                )
+        val sel = e.indiceSel
+        itemsIndexed(e.visibles, key = { _, juego -> juego.clave }) { i, juego -> CeldaCarruselCV(juego, i, i == sel) }
+    }
+}
+
+@Composable
+private fun CeldaCarruselCV(juego: Juego, i: Int, elegido: Boolean) {
+    val esc = LocalEscala.current
+    val col = LocalColeccion.current
+    Column(
+        Modifier.width(esc.d(206f)).fillMaxHeight()
+            .clip(redondo(16f))
+            .background(if (elegido) col.vidrioFuerte else col.vidrio.copy(alpha = .55f))
+            .then(if (elegido) Modifier.border(esc.d(3), col.elegido, redondo(16f)) else Modifier)
+            .clickable {
+                if (elegido) Diptico.jugar() else Diptico.elegirJuego(juego.clave)
             }
+            .padding(esc.d(7))
+            .testTag("juego-compacto-cv-${i}"),
+        verticalArrangement = Arrangement.spacedBy(esc.d(5)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.fillMaxWidth().weight(1f).clip(redondo(11f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            ArteJuego(juego, preferirArte = false, maxLado = 260, modifier = Modifier.fillMaxSize())
         }
+        TB(
+            juego.titulo, if (elegido) 18f else 16f,
+            color = if (elegido) col.texto else col.sub,
+            peso = if (elegido) FontWeight.ExtraBold else FontWeight.SemiBold,
+            modifier = Modifier.fillMaxWidth(), lineas = 1, traducir = false,
+        )
     }
 }
 
@@ -628,22 +633,26 @@ fun FilaConsolasCV(e: Estado, modifier: Modifier, alto: Float = 76f) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
         TeclaHombro("L1") { Diptico.cambiarConsola(-1) }
         androidx.compose.foundation.lazy.LazyRow(Modifier.weight(1f), state = lista, horizontalArrangement = Arrangement.spacedBy(esc.d(10))) {
-            itemsIndexed(ids) { i, id ->
-                val k = Consolas.porId(id)
-                val elegida = i == sel
-                Row(
-                    Modifier.height(esc.d(alto)).clip(RoundedCornerShape(50))
-                        .background(if (elegida) col.elegido else col.texto.copy(alpha = .07f))
-                        .then(if (elegida) Modifier else Modifier.border(1.dp, col.borde, RoundedCornerShape(50)))
-                        .clickable { Diptico.elegirConsola(id) }.padding(horizontal = esc.d(22)),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12)),
-                ) {
-                    Box(Modifier.size(esc.d(14)).clip(CircleShape).background(k?.color ?: col.acento))
-                    TB(k?.let { it.bonito } ?: "Todos", 23f, color = if (elegida) col.enElegido else col.sub, peso = FontWeight.ExtraBold)
-                }
-            }
+            itemsIndexed(ids) { i, id -> PildoraConsolaCV(id, i == sel, alto) }
         }
         TeclaHombro("R1") { Diptico.cambiarConsola(1) }
+    }
+}
+
+@Composable
+private fun PildoraConsolaCV(id: String, elegida: Boolean, alto: Float) {
+    val esc = LocalEscala.current
+    val col = LocalColeccion.current
+    val k = Consolas.porId(id)
+    Row(
+        Modifier.height(esc.d(alto)).clip(RoundedCornerShape(50))
+            .background(if (elegida) col.elegido else col.texto.copy(alpha = .07f))
+            .then(if (elegida) Modifier else Modifier.border(1.dp, col.borde, RoundedCornerShape(50)))
+            .clickable { Diptico.elegirConsola(id) }.padding(horizontal = esc.d(22)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(12)),
+    ) {
+        Box(Modifier.size(esc.d(14)).clip(CircleShape).background(k?.color ?: col.acento))
+        TB(k?.let { it.bonito } ?: "Todos", 23f, color = if (elegida) col.enElegido else col.sub, peso = FontWeight.ExtraBold)
     }
 }
 
@@ -665,14 +674,20 @@ fun RejillaCV(e: Estado, columnas: Int, modifier: Modifier, insetInferior: Float
     androidx.compose.runtime.SideEffect { Teclas.columnasCuadricula = columnas }
     LazyVerticalGrid(GridCells.Fixed(columnas), modifier, estado, horizontalArrangement = Arrangement.spacedBy(esc.d(18)),
         verticalArrangement = Arrangement.spacedBy(esc.d(18)), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = esc.d(insetInferior))) {
-        itemsIndexed(e.visibles, key = { _, j -> j.clave }) { i, j ->
-            val elegido = i == e.indiceSel
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(redondo(14f))
-                .then(if (elegido) Modifier.border(esc.d(4), col.elegido, redondo(14f)) else Modifier)
-                .clickable { if (elegido) Diptico.jugar() else Diptico.elegirJuego(j.clave) }) {
-                ArteJuego(j, preferirArte = false, maxLado = 360, modifier = Modifier.fillMaxSize())
-            }
-        }
+        // Cada celda recibe solo su juego y si está elegida: al mover la selección se redibujan dos, no todas.
+        val sel = e.indiceSel
+        itemsIndexed(e.visibles, key = { _, j -> j.clave }) { i, j -> CeldaRejillaCV(j, i == sel) }
+    }
+}
+
+@Composable
+private fun CeldaRejillaCV(j: Juego, elegido: Boolean) {
+    val esc = LocalEscala.current
+    val col = LocalColeccion.current
+    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(redondo(14f))
+        .then(if (elegido) Modifier.border(esc.d(4), col.elegido, redondo(14f)) else Modifier)
+        .clickable { if (elegido) Diptico.jugar() else Diptico.elegirJuego(j.clave) }) {
+        ArteJuego(j, preferirArte = false, maxLado = 360, modifier = Modifier.fillMaxSize())
     }
 }
 
@@ -686,18 +701,23 @@ fun ListaCV(e: Estado, modifier: Modifier, insetInferior: Float = 0f) {
     androidx.compose.runtime.SideEffect { Teclas.columnasCuadricula = 1 }
     LazyColumn(modifier, estado, verticalArrangement = Arrangement.spacedBy(esc.d(10)),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = esc.d(insetInferior))) {
-        itemsIndexed(e.visibles, key = { _, j -> j.clave }) { i, j ->
-            val elegido = i == e.indiceSel
-            Row(Modifier.fillMaxWidth().height(esc.d(96)).clip(redondo(24f))
-                .background(if (elegido) col.elegido else col.vidrio)
-                .clickable { if (elegido) Diptico.jugar() else Diptico.elegirJuego(j.clave) }.padding(horizontal = esc.d(14)),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
-                Box(Modifier.size(esc.d(68)).clip(RoundedCornerShape(esc.d(10)))) { ArteJuego(j, preferirArte = false, maxLado = 160, modifier = Modifier.fillMaxSize()) }
-                TB(j.titulo, 28f, color = if (elegido) col.enElegido else col.texto, titulo = true, modifier = Modifier.weight(1f), traducir = false)
-                val t = e.datos[j.clave]?.tiempo ?: 0L
-                if (t > 0) TB(formatoTiempo(t), 22f, color = if (elegido) col.enElegido.copy(alpha = .7f) else col.sub, traducir = false)
-            }
-        }
+        val sel = e.indiceSel
+        val datos = e.datos
+        itemsIndexed(e.visibles, key = { _, j -> j.clave }) { i, j -> FilaListaCV(j, i == sel, datos[j.clave]?.tiempo ?: 0L) }
+    }
+}
+
+@Composable
+private fun FilaListaCV(j: Juego, elegido: Boolean, tiempo: Long) {
+    val esc = LocalEscala.current
+    val col = LocalColeccion.current
+    Row(Modifier.fillMaxWidth().height(esc.d(96)).clip(redondo(24f))
+        .background(if (elegido) col.elegido else col.vidrio)
+        .clickable { if (elegido) Diptico.jugar() else Diptico.elegirJuego(j.clave) }.padding(horizontal = esc.d(14)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(esc.d(18))) {
+        Box(Modifier.size(esc.d(68)).clip(RoundedCornerShape(esc.d(10)))) { ArteJuego(j, preferirArte = false, maxLado = 160, modifier = Modifier.fillMaxSize()) }
+        TB(j.titulo, 28f, color = if (elegido) col.enElegido else col.texto, titulo = true, modifier = Modifier.weight(1f), traducir = false)
+        if (tiempo > 0) TB(formatoTiempo(tiempo), 22f, color = if (elegido) col.enElegido.copy(alpha = .7f) else col.sub, traducir = false)
     }
 }
 
