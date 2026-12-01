@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "version-2.1-85"
-    const val NOMBRE = "2.1 · Más tuyo y más rápido"
+    const val ID = "traducciones-2.1-86"
+    const val NOMBRE = "2.1.1 · Todo en tu idioma"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -638,12 +638,15 @@ object Novedades {
             Pagina("Cada movimiento suena", "Abrir y cerrar ventanas, cambiar de consola, dar vuelta la caja, cambiar la vista y empezar a jugar ahora tienen su sonido, uses el mando, el dedo o DIPPO.", Icono.VOLUMEN, 0xFF2EC4A6, "Sonido"),
             Pagina("Al mismo tiempo", "El sonido de deslizar entre Tu espacio y tus juegos suena junto con el movimiento (antes llegaba al final), y los sonidos ya no se pisan entre sí.", Icono.MUSICA, 0xFF6B4EFF, "Select"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("version-2.1-85", "2.1 · Más tuyo y más rápido", listOf(
             Pagina("Fan games con Navia XP", "Los fan games de Pokémon y RPG Maker ahora se abren con Navia XP. Agrega cada juego una vez en Navia XP y desde ahí Díptico lo abre directo. Gahvoria ya no se usa.", Icono.EMULADOR, 0xFFE0452B, "Fan games"),
             Pagina("Sigue jugando", "Un widget nuevo con tu último juego en grande y dónde ibas: un toque y sigues. Agrégalo desde la galería de widgets.", Icono.CONTINUAR, 0xFFFFD166, "Widgets"),
             Pagina("Tu teléfono como control", "En Ajustes › Lo esencial enciende «Control desde el teléfono», escanea el código y elige qué jugar desde el teléfono.", Icono.MANDO, 0xFF2EC4A6, "Lo esencial"),
             Pagina("Comparte tu colección", "Arma una página bonita con tus consolas, juegos y horas para mandarla por WhatsApp. En Ajustes › Respaldo.", Icono.MUNDO, 0xFF6B4EFF, "Compartir"),
             Pagina("Más liviano y parejo", "Díptico pesa unos 14 MB menos: la música completa se baja si la quieres. Abre más rápido, las ventanas entran todas igual, vibra junto con los sonidos y las carpetas toman el color de cada consola.", Icono.CHISPA, 0xFFFF7A59, "Fluidez"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Todo en tu idioma", "Traduje unos 1.500 textos más al inglés, portugués, chino y japonés: ajustes, ayudas, avisos, el recorrido de DIPPO y las fichas de consolas. Cambia el idioma en Ajustes › Idioma.", Icono.MUNDO, 0xFF2EC4A6, "Idioma"),
         )),
     )
 
