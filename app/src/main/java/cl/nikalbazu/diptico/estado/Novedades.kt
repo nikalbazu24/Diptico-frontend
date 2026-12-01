@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "bordes-widgets-2.2.1-88"
-    const val NOMBRE = "2.2.1 · Bordes limpios"
+    const val ID = "actualizar-claro-2.2.2-89"
+    const val NOMBRE = "2.2.2 · Actualizar sin sorpresas"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -653,8 +653,11 @@ object Novedades {
             Pagina("Más liviana", "Díptico pesa unos 13 MB menos: el motor de la IA de DIPPO se baja solo si usas la IA en tu consola. Si ya la tenías, se baja sola.", Icono.DESCARGA, 0xFF2EC4A6, "IA local"),
             Pagina("Informe de fluidez sin medidor", "Díptico anota solo, sin gastar batería, dónde se pone lento. Úsalo un rato y envíalo desde Ajustes › Sistema › Enviar informe de fluidez.", Icono.INFO, 0xFFFFB23F, "Sistema"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("bordes-widgets-2.2.1-88", "2.2.1 · Bordes limpios", listOf(
             Pagina("Bordes limpios en tus widgets", "Al marcar un widget en Tu espacio ya no asoman esquinas negras detrás del borde: el fondo sigue la misma forma redondeada.", Icono.APPS, 0xFF7C6CF2, "Tu espacio"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Actualizar sin sorpresas", "Si una actualización no se puede instalar, Díptico ahora te dice por qué y qué hacer. En Ajustes › Acerca de ves si tu copia es la oficial (se actualiza sola) o una copia de prueba.", Icono.DESCARGA, 0xFF2EC4A6, "Acerca de"),
         )),
     )
 

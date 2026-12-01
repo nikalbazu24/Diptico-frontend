@@ -3804,6 +3804,8 @@ object Diptico {
     fun descargarActualizacion() {
         val v = estado.value.actualizacion ?: run { buscarActualizacion(); return }
         if (estado.value.descargaAct in 0f..0.999f) return
+        // Una copia de prueba tiene otra firma: Android nunca la deja actualizar encima. Se explica antes de bajar nada.
+        if (Actualizador.esCopiaDePrueba()) { avisarFirmaDistinta(); return }
         if (!Actualizador.puedeInstalar(app)) {
             Actualizador.pedirPermisoInstalar(app)
             avisar("Permite a Díptico instalar apps y vuelve a elegir Descargar")
@@ -3812,18 +3814,18 @@ object Diptico {
         actualizar { it.copy(descargaAct = 0f) }
         scope.launch {
             val apk = withContext(Dispatchers.IO) {
-                try { Actualizador.descargar(app, v) { a -> actualizar { it.copy(descargaAct = a.coerceAtMost(0.99f)) } } } catch (_: Exception) { null }
+                try { Actualizador.descargar(app, v) { a -> actualizar { it.copy(descargaAct = a.coerceAtMost(0.99f)) } } } catch (ex: Exception) { Fallas.anotar(ex); null }
             }
             if (apk == null) { actualizar { it.copy(descargaAct = -1f) }; avisar("No pude descargar la versión nueva. Revisa el internet."); return@launch }
+            // Si la nueva viene firmada distinto a la instalada, Android la rechazaría: se avisa qué hacer.
+            val firmaNueva = withContext(Dispatchers.IO) { Actualizador.huellas(app, apk) }
+            val firmaMia = Actualizador.huellas(app)
+            if (firmaNueva != null && firmaMia != null && firmaNueva.intersect(firmaMia).isEmpty()) { avisarFirmaDistinta(); return@launch }
             actualizar { it.copy(descargaAct = 1f) }
             avisar("Descargada: Android te pedirá confirmar la instalación")
-            withContext(Dispatchers.IO) { try { Actualizador.instalar(app, apk) } catch (_: Exception) { null } }
+            val error = withContext(Dispatchers.IO) { try { Actualizador.instalar(app, apk); null } catch (ex: Exception) { Fallas.anotar(ex); ex } }
+            if (error != null) explicarInstalacionFallida(android.content.pm.PackageInstaller.STATUS_FAILURE, error.message)
         }
-    }
-
-    fun instalacionFallida(motivo: String?) {
-        actualizar { it.copy(descargaAct = -1f) }
-        avisar("No se pudo instalar la actualización" + (motivo?.takeIf { it.isNotBlank() }?.let { ": $it" } ?: ""))
     }
 
     internal fun opcionesActualizar(e: Estado): List<Opcion> = buildList {

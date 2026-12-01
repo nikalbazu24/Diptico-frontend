@@ -1,3 +1,12 @@
+# Díptico 2.2.2 beta — actualizar sin sorpresas
+
+- **Corregido · Errores de actualización que no decían nada:** si la descarga o la instalación fallaban, Díptico a veces se quedaba callada o mostraba el mensaje técnico de Android. Ahora explica en simple qué pasó (cancelada, sin espacio, archivo dañado, bloqueada por Android) y lo anota en el reporte de fallas.
+- **Agregado · Aviso de firma distinta:** si la Díptico instalada está firmada distinto a la oficial (por ejemplo, una copia de prueba sacada de una rama o del borrador de capturas), Android nunca deja instalar encima. Díptico ahora lo detecta antes de bajar o de instalar y explica qué hacer: respaldo, desinstalar e instalar la oficial desde GitHub (con un botón que abre la página).
+- **Cambiado · Acerca de:** muestra la versión real y si tu copia es **oficial** (se actualiza sola) o **copia de prueba**.
+- **Qué probar en la Thor:** instala esta versión a mano desde esta página. Luego mira Ajustes › Acerca de: debe decir «oficial». Con la próxima versión, prueba Acerca de › Descargar e instalar: debe instalarse encima sin error.
+
+---
+
 # Díptico 2.2.1 beta — bordes limpios
 
 - **Corregido · Esquinas negras en los widgets:** al marcar un widget en Tu espacio (con el mando o al editar), detrás del borde blanco asomaban esquinas cuadradas negras. Ahora el fondo y el contenido del widget se recortan con la misma forma redondeada del borde.

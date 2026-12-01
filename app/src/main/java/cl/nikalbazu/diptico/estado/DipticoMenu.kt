@@ -752,8 +752,8 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
             lista += Opcion("Recorrido por Díptico", icono = Icono.TUTORIAL, ayuda = "El paseo de la primera vez por todas las opciones y botones.") { verRecorrido() }
             lista += Opcion("Repetir el tutorial", icono = Icono.TUTORIAL, ayuda = "Vuelve a configurar todo paso a paso.") { reiniciarTutorial() }
             lista += Opcion(
-                "Acerca de Díptico", "Versión $VERSION.${Actualizador.numeroActual(app)}", Icono.INFO,
-                "Hecho para consolas de dos pantallas y de una. Abre los emuladores con las reglas de ES-DE.",
+                "Acerca de Díptico", "Versión $VERSION" + if (Actualizador.esCopiaDePrueba()) " · copia de prueba" else " · oficial", Icono.INFO,
+                "Hecho para consolas de dos pantallas y de una. Abre los emuladores con las reglas de ES-DE. «Oficial» se actualiza sola; una «copia de prueba» se reemplaza a mano desde GitHub.",
             ) { avisar("Díptico $VERSION · hecho con cariño para jugar") }
         }
     }
