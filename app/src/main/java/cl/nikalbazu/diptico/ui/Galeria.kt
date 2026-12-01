@@ -330,7 +330,7 @@ private fun TarjetaTema(it: Diptico.ItemGaleria, activo: Boolean, oscuro: Boolea
                 val (c1, c2) = when (it.id) {
                     "dippoPropone" -> Color(0xFFFF9B54) to Color(0xFFFF5D8F); "teExtrana" -> Color(0xFFC08BFF) to Color(0xFF6B4EFF)
                     "tuSemana" -> Color(0xFF5FE0B1) to Color(0xFF2E8FC4); "equipo" -> Color(0xFF7AD7FF) to Color(0xFF3B6BD8)
-                    "recuerdo" -> Color(0xFF9AA8FF) to Color(0xFF5A3FA8); else -> Color(0xFFFFB48F) to Color(0xFFE0603A)
+                    "recuerdo" -> Color(0xFF9AA8FF) to Color(0xFF5A3FA8); "seguir" -> Color(0xFFFFD166) to Color(0xFFFF7A59); else -> Color(0xFFFFB48F) to Color(0xFFE0603A)
                 }
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c1, c2))), contentAlignment = Alignment.Center) {
                     IconoDiptico(cl.nikalbazu.diptico.estado.Widgets.icono(it.id), Color.White, 40f)

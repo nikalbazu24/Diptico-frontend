@@ -10,8 +10,8 @@ object Novedades {
     /** Las novedades de una versión. */
     data class Version(val id: String, val nombre: String, val paginas: List<Pagina>)
 
-    const val ID = "sonidos-animaciones-2.0-84"
-    const val NOMBRE = "2.0.4 · Cada movimiento suena"
+    const val ID = "version-2.1-85"
+    const val NOMBRE = "2.1 · Más tuyo y más rápido"
 
     /**
      * Todas las versiones con novedades, de la más vieja a la más nueva.
@@ -634,9 +634,16 @@ object Novedades {
             Pagina("Ajustes que sí hacen algo", "Ajustes parte en «Lo esencial» y quitamos más de diez opciones sin efecto. Se acabaron las combinaciones: cada botón hace una sola cosa (mira la «Guía de botones» en Ajustes › Controles).", Icono.AJUSTES, 0xFFFF7A59, "Start"),
             Pagina("Tus cuentas, cifradas", "Las claves de RetroAchievements, la IA, Discord y las fuentes de imágenes quedan cifradas con una llave de tu equipo.", Icono.MUNDO, 0xFF00C3E3, "Cuentas"),
         )),
-        Version(ID, NOMBRE, listOf(
+        Version("sonidos-animaciones-2.0-84", "2.0.4 · Cada movimiento suena", listOf(
             Pagina("Cada movimiento suena", "Abrir y cerrar ventanas, cambiar de consola, dar vuelta la caja, cambiar la vista y empezar a jugar ahora tienen su sonido, uses el mando, el dedo o DIPPO.", Icono.VOLUMEN, 0xFF2EC4A6, "Sonido"),
             Pagina("Al mismo tiempo", "El sonido de deslizar entre Tu espacio y tus juegos suena junto con el movimiento (antes llegaba al final), y los sonidos ya no se pisan entre sí.", Icono.MUSICA, 0xFF6B4EFF, "Select"),
+        )),
+        Version(ID, NOMBRE, listOf(
+            Pagina("Fan games con Navia XP", "Los fan games de Pokémon y RPG Maker ahora se abren con Navia XP. Agrega cada juego una vez en Navia XP y desde ahí Díptico lo abre directo. Gahvoria ya no se usa.", Icono.EMULADOR, 0xFFE0452B, "Fan games"),
+            Pagina("Sigue jugando", "Un widget nuevo con tu último juego en grande y dónde ibas: un toque y sigues. Agrégalo desde la galería de widgets.", Icono.CONTINUAR, 0xFFFFD166, "Widgets"),
+            Pagina("Tu teléfono como control", "En Ajustes › Lo esencial enciende «Control desde el teléfono», escanea el código y elige qué jugar desde el teléfono.", Icono.MANDO, 0xFF2EC4A6, "Lo esencial"),
+            Pagina("Comparte tu colección", "Arma una página bonita con tus consolas, juegos y horas para mandarla por WhatsApp. En Ajustes › Respaldo.", Icono.MUNDO, 0xFF6B4EFF, "Compartir"),
+            Pagina("Más liviano y parejo", "Díptico pesa unos 14 MB menos: la música completa se baja si la quieres. Abre más rápido, las ventanas entran todas igual, vibra junto con los sonidos y las carpetas toman el color de cada consola.", Icono.CHISPA, 0xFFFF7A59, "Fluidez"),
         )),
     )
 

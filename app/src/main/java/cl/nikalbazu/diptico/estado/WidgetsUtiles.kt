@@ -59,7 +59,7 @@ fun categoriaWidget(tipo: String): String = when {
     else -> "Díptico"
 }
 /** Para ti: los nuevos y los más usados. */
-val PARA_TI = listOf("marcador", "contador", "clima", "regresiva", "proximaPartida", "tuSemana", "dippoPropone", "musica")
+val PARA_TI = listOf("seguir", "marcador", "contador", "clima", "regresiva", "proximaPartida", "tuSemana", "dippoPropone", "musica")
 
 // ———————————————————————————— Ajustes de cada widget ————————————————————————————
 

@@ -89,7 +89,7 @@ fun Diptico.aplicarTema() {
     val baseVisual = conAdorno(e, prueba ?: fiesta?.tema ?: elegido)
     // El color de la consola elegida tiñe el acento, pero las decoraciones del tema se quedan siempre (antes se apagaban
     // al entrar a una consola con color propio, y por eso solo se veían en algunas carpetas).
-    val activo = if (e.experiencia.universo && e.colorUniverso != 0L) baseVisual.copy(acento = e.colorUniverso, acento2 = e.colorUniverso) else baseVisual
+    val activo = if (e.colorUniverso != 0L && (e.experiencia.universo || e.extra.colorConsola)) baseVisual.copy(acento = e.colorUniverso, acento2 = e.colorUniverso) else baseVisual
     cl.nikalbazu.diptico.ui.Estilo.tema = activo
     cl.nikalbazu.diptico.ui.Estilo.efecto = activo.acabado.ifBlank { if (e.experiencia.vidrio) "vidrio" else e.efecto }
     aplicarFluidez()

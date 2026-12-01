@@ -1,3 +1,28 @@
+# Díptico 2.1 beta — más tuyo y más rápido
+
+- **Cambiado · Fan games con Navia XP:** los fan games de Pokémon y RPG Maker XP (carpetas con `Game.ini`) ahora se abren con **Navia XP** (github.com/ziksanchez/NaviaXP-Updates). Díptico le pasa la carpeta del juego y Navia XP lo abre directo. La primera vez hay que agregar cada juego dentro de Navia XP (Agregar juego › la carpeta con `Game.ini`); si no está en su biblioteca, Navia XP avisa que no lo encuentra. Navia XP también aparece en **Emuladores al día** para instalarla y actualizarla.
+- **Quitado · Gahvoria:** ya no se usa ni se ofrece (tampoco los accesos `.gahvoria`).
+- **Agregado · Widget «Sigue jugando»:** tu último juego en grande, cuándo lo jugaste y dónde ibas; un toque (o A) y vuelves a jugar. Está primero en «Para ti» de la galería de widgets.
+- **Agregado · Control desde el teléfono:** en Ajustes › Lo esencial (y en Controles). Escaneas un código con el teléfono (misma Wi-Fi) y ves tu colección con buscador y filtros (recientes, favoritos, por consola): «Elegir» deja el juego listo en la consola y «Jugar» lo abre. Lleva un código secreto que cambia cada vez y se apaga solo tras 30 minutos sin uso.
+- **Agregado · Compartir tu colección:** en Ajustes › Respaldo arma una página bonita (un archivo .html) con tus consolas, juegos, horas y favoritos, sin rutas ni datos de tus carpetas. Queda en Descargas › Díptico y se abre el menú para mandarla.
+- **Agregado · Colores de la consola:** en las carpetas, los botones y brillos de Díptico toman el color de la consola elegida (Ajustes › Personalización; viene encendido).
+- **Agregado · Vibración que acompaña:** abrir y cerrar ventanas, cambiar de consola, girar la caja y deslizar entre pantallas traen un golpecito (si la vibración está encendida en Ajustes › Controles).
+- **Cambiado · App más liviana (~14 MB menos):** Díptico trae una parte de cada canción; la **música completa** (todas las partes y las versiones de noche) se baja si la quieres en Ajustes › Música › Música completa, y ahí mismo se borra.
+- **Mejorado · Arranque más rápido:** tu colección guardada aparece al tiro y la revisión de carpetas espera a que las dos pantallas terminen de dibujarse.
+- **Mejorado · Transiciones parejas:** al abrir o cerrar una ventana, lo nuevo entra con el mismo fundido corto en todas (antes varias aparecían de golpe), y los cambios de imagen respetan Ajustes › Animaciones (lentas, rápidas o apagadas).
+- **Mejorado · Respaldo:** «Respaldo en Google Drive» y «Música completa» están en Lo esencial; si no tienes respaldo y ya tienes juegos, DIPPO te lo recuerda una vez al mes.
+- **Mejorado · Orden interno:** los datos de Díptico salieron del archivo principal (que ya pasaba las 6.000 líneas) a uno propio, y hay pruebas nuevas para la música descargable, la página de la colección y el control desde el teléfono.
+- **Traducido:** unos 190 textos más (primera configuración, recorrido de DIPPO, Ajustes y todo lo nuevo) en inglés, portugués, chino y japonés.
+- **Qué probar en la Thor:**
+  1. Instala Navia XP desde Ajustes › Emuladores al día, agrega un fan game en Navia XP y ábrelo desde Díptico: debe entrar directo al juego.
+  2. Galería de widgets › «Sigue jugando»: agrégalo, tócalo y mira que abra tu último juego.
+  3. Ajustes › Lo esencial › «Control desde el teléfono»: escanea el código, busca un juego y prueba «Elegir» y «Jugar».
+  4. Ajustes › Música › «Música completa»: bájala (14 MB) y escucha que cambien las partes.
+  5. Abre y cierra Ajustes y la búsqueda: deben entrar con un fundido suave. Recorre las carpetas: el color cambia con cada consola.
+  6. Ajustes › Respaldo › «Compartir tu colección» y abre la página en el teléfono.
+
+---
+
 # Díptico 2.0.4 beta — cada movimiento suena
 
 - **Agregado · Sonido en todo lo que se mueve:** abrir y cerrar cualquier ventana (Ajustes, búsqueda, ficha, perfil, galería), volver de una consola a las carpetas, cambiar de consola con L1/R1 o el dedo, dar vuelta la caja (girar), cambiar la vista de la colección o de las carpetas y empezar a jugar. Antes varias de estas acciones eran mudas, sobre todo con el dedo o cuando las hacía DIPPO.

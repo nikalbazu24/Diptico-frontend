@@ -87,22 +87,40 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                     // Con algo abierto encima, lo de atrás queda quieto: así el desenfoque no se recalcula en cada cuadro.
                     val moverAtras = LocalMovimiento.current && !encima
                     CompositionLocalProvider(LocalMovimiento provides moverAtras) {
-                    when {
-                        !e.configurado -> ConfigPantalla(e, rol)
-                        tienda && (arribaFisica || rol == Rol.UNICA) -> PanelGaleria(e, conPrevia = rol == Rol.UNICA)
-                        tienda -> ControlesTiendaTemas(e)
+                    // Qué se ve en esta pantalla. Al cambiar (abrir o cerrar una ventana), lo nuevo entra con un
+                    // fundido corto y parejo para todas, que respeta Ajustes › Animaciones (antes aparecía de golpe).
+                    val vista = when {
+                        !e.configurado -> "config"
+                        tienda && (arribaFisica || rol == Rol.UNICA) -> "tienda"
+                        tienda -> "tiendaControles"
+                        rol == Rol.UNICA && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && !e.editandoWidgets -> "inicio"
+                        rol == Rol.UNICA -> "unica"
+                        rol == Rol.SUPERIOR && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && e.fichaFijada == null && !e.editandoWidgets -> "inicio"
+                        rol == Rol.SUPERIOR && e.fichaFijada != null && e.panel == Panel.NINGUNO && e.sesion == null -> "ficha"
+                        rol == Rol.SUPERIOR -> "superior"
+                        else -> "inferior"
+                    }
+                    val entra = duracionMovimiento(Transiciones.VISTA_MS)
+                    androidx.compose.animation.AnimatedContent(
+                        targetState = vista,
+                        transitionSpec = { Transiciones.vista(entra) },
+                        label = "vista",
+                    ) { v ->
+                    when (v) {
+                        "config" -> ConfigPantalla(e, rol)
+                        "tienda" -> PanelGaleria(e, conPrevia = rol == Rol.UNICA)
+                        "tiendaControles" -> ControlesTiendaTemas(e)
                         // Colección viva: la portada y los widgets son dos páginas que se deslizan con el dedo.
-                        rol == Rol.UNICA && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && !e.editandoWidgets -> InicioDeslizable(
+                        "inicio" -> if (rol == Rol.UNICA) InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
-                        )
-                        rol == Rol.UNICA -> PantallaUnica(e)
-                        rol == Rol.SUPERIOR && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && e.fichaFijada == null && !e.editandoWidgets -> InicioDeslizable(
+                        ) else InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }, widgets = { PantallaInicio(e) },
                         )
-                        rol == Rol.SUPERIOR -> if (e.fichaFijada != null && e.panel == Panel.NINGUNO && e.sesion == null) {
-                            PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))
-                        } else PantallaSuperior(e)
+                        "unica" -> PantallaUnica(e)
+                        "ficha" -> PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))
+                        "superior" -> PantallaSuperior(e)
                         else -> PantallaInferior(e, miPantalla)
+                    }
                     }
                     }
                 }

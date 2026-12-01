@@ -231,10 +231,14 @@ object Musica {
         }
     }
 
-    private fun idViva(p: Pista, parte: String, animo: String) =
-        app.resources.getIdentifier("viva_${p.id}_${parte}_$animo", "raw", app.packageName)
+    /** Una parte de la música viva: la que viene en la app (recurso) o la bajada con la música completa (archivo). */
+    private fun fuenteViva(p: Pista, parte: String, animo: String): Any? {
+        val nombre = "viva_${p.id}_${parte}_$animo"
+        MusicaCompleta.archivo(app, nombre)?.let { return it }
+        return app.resources.getIdentifier(nombre, "raw", app.packageName).takeIf { it != 0 }
+    }
 
-    private fun tieneViva(p: Pista) = idViva(p, "b", "d") != 0
+    private fun tieneViva(p: Pista) = fuenteViva(p, "b", "d") != null
 
     private fun espera() = (6 * 60_000L) + (Math.random() * 3 * 60_000L).toLong()
 
@@ -253,12 +257,13 @@ object Musica {
 
     private fun crearParteViva(p: Pista, primera: Boolean = false): MediaPlayer? {
         val (parte, animo) = siguienteParte(primera)
-        val id = idViva(p, parte, animo).takeIf { it != 0 } ?: return crearDeRecurso(p, enBucle = true)
+        val fuente = fuenteViva(p, parte, animo) ?: return crearDeRecurso(p, enBucle = true)
         var m: MediaPlayer? = null
         return try {
             m = MediaPlayer()
             m.setAudioAttributes(atributos())
-            app.resources.openRawResourceFd(id).use { afd ->
+            if (fuente is java.io.File) m.setDataSource(fuente.path)
+            else app.resources.openRawResourceFd(fuente as Int).use { afd ->
                 m.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             }
             m.isLooping = false

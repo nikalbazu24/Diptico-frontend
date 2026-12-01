@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.lerp
 
 /*
  * Íconos pixel hechos a mano (16×16) para las consolas que merecen uno propio en el estilo «Píxeles»:
- * Switch, Switch 2, Wii U, Android y Gahvoria (los fan games de RPG Maker). Cada letra es un color:
+ * Switch, Switch 2, Wii U, Android y los fan games de RPG Maker. Cada letra es un color:
  *   M principal · D oscuro · L claro (del color de la consola)   B azul · E azul oscuro · F azul claro
  *   K contorno · N pantalla · G brillo de pantalla · W blanco · Y amarillo · X gris de los mandos · C acento (color de la consola)
  *   . transparente
@@ -51,8 +51,8 @@ internal object SpritesConsola {
         "................",
         "................",
     )
-    /** Gahvoria: una gema de cristal con destellos (RPG Maker). */
-    private val GAHVORIA = listOf(
+    /** Fan games (RPG Maker, Navia XP): una gema de cristal con destellos. */
+    private val FANGAMES = listOf(
         "................",
         "...Y.......W....",
         "....LLLLLLLL....",
@@ -114,7 +114,7 @@ internal object SpritesConsola {
         "android", "androidapps", "androidgames" -> ANDROID
         "switch" -> SWITCH
         "switch2" -> SWITCH2
-        "rpgmaker", "easyrpg" -> GAHVORIA
+        "rpgmaker", "easyrpg" -> FANGAMES
         else -> null
     }
 }

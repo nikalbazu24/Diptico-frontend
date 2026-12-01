@@ -238,7 +238,8 @@ internal fun Diptico.opcionesEsenciales(e: Estado): List<Opcion> {
     }
     val elegidos = listOf(
         "Tienda de temas", "Modo", "Tamaño de letra", "Escala de la interfaz", "Modo de pantallas", "Intercambiar pantallas",
-        "Música de fondo", "Sonidos al moverte", "Volver a buscar juegos", "Guía de botones",
+        "Música de fondo", "Música completa", "Sonidos al moverte", "Volver a buscar juegos", "Guía de botones",
+        "Respaldo en Google Drive", "Control desde el teléfono",
     )
     val lista = mutableListOf(
         Opcion("Buscar un ajuste", "Y", Icono.BUSCAR, "Escribe una palabra (música, tema, teclado…) y te muestro dónde está, aunque esté en una sección avanzada.") { abrirTexto("buscar_ajuste") },
@@ -584,6 +585,7 @@ internal fun Diptico.armarOpciones(s: Seccion): List<Opcion> {
                 "Música de fondo", if (e.musica) "Sí" else "No", Icono.MUSICA,
                 "Suena mientras eliges. Se calla al abrir un juego o si otra app pone música.",
             ) { fijarMusica(!estado.value.musica) }
+            lista += opcionMusicaCompleta(e)
             lista += Opcion(
                 "Música según el tema", if (e.musicaTema) "Sí" else "No", Icono.PALETA,
                 "Cada tema trae su música: Halloween suena a fantasmas, Navidad a cascabeles, Sakura a flauta japonesa… Ahora: ${nombrePista(e.pistaTema)}.",

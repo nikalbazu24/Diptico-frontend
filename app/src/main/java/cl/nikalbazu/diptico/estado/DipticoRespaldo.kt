@@ -62,6 +62,7 @@ internal fun Diptico.opcionesRespaldo(e: Estado): List<Opcion> {
                 "Después Díptico lo actualiza solo una vez al día. Además, Android guarda una copia en tu cuenta de Google y la devuelve si reinstalas Díptico.",
         ) { if (conDrive) respaldarAhora() else elegirDondeRespaldar() },
         if (conDrive) Opcion("Respaldar ahora", "Último: $cuando", Icono.CHECK, "Guarda el respaldo en ${e.respaldoNombre} en este momento.") { respaldarAhora() } else null,
+        Opcion("Compartir tu colección", "Página bonita", Icono.MUNDO, "Arma una página con tus consolas, juegos, horas y favoritos (sin rutas ni datos de tus carpetas). Queda en Descargas › Díptico y la mandas por WhatsApp o correo; se abre en cualquier teléfono o PC.") { compartirColeccion() },
         if (conDrive) Opcion("Cambiar dónde se guarda", e.respaldoNombre.take(28), Icono.CARPETA, "Elige otro archivo u otra carpeta para el respaldo.") { elegirDondeRespaldar() } else null,
         Opcion(
             "Respaldo de partidas",
@@ -150,7 +151,16 @@ fun Diptico.respaldarAhora(silencioso: Boolean = false) {
 
 /** Una vez al día, al abrir Díptico, el respaldo se actualiza solo (si hay uno elegido). */
 internal fun Diptico.respaldoDiario() {
-    if (almacen.texto("respaldoUri").isBlank()) return
+    if (almacen.texto("respaldoUri").isBlank()) {
+        // Sin respaldo elegido: un recordatorio suave cada 30 días (solo si ya hay una colección que perder).
+        val ultimo = almacen.texto("recordarRespaldo", "0").toLongOrNull() ?: 0L
+        val ahora = System.currentTimeMillis()
+        if (estado.value.juegos.size >= 5 && ahora - ultimo > 30L * 86_400_000L) {
+            almacen.guardarTexto("recordarRespaldo", ahora.toString())
+            if (ultimo > 0L) scope.launch { delay(20_000); avisar("Consejo: guarda un respaldo en tu Drive en Ajustes › Lo esencial") }
+        }
+        return
+    }
     if (System.currentTimeMillis() - estado.value.respaldoUltimo < 20 * 3_600_000L) return
     scope.launch { delay(15_000); respaldarAhora(silencioso = true) }
 }
