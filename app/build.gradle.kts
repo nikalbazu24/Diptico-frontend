@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -32,7 +34,7 @@ if (conKitDiscord) copy { from(zipTree(kitDiscord)) { include("prefab/**") }; in
 val versionMediapipe = "0.10.27"
 val motorIA = rootProject.file("recursos/motor-ia/libllm_inference_engine_jni-$versionMediapipe.so")
 require(motorIA.isFile) { "Falta recursos/motor-ia/${motorIA.name}: el motor de la IA local debe ser de la misma versión que tasks-genai." }
-val motorIASha = java.security.MessageDigest.getInstance("SHA-256").digest(motorIA.readBytes()).joinToString("") { "%02x".format(it) }
+val motorIASha = MessageDigest.getInstance("SHA-256").digest(motorIA.readBytes()).joinToString("") { "%02x".format(it) }
 val puenteIA = file("src/main/ia-puente/libllm_inference_engine_jni.so")
 require(reportesUrl.isEmpty() || Regex("""https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]+/exec""").matches(reportesUrl)) {
     "DIPTICO_REPORTES_URL debe ser el enlace /exec de la aplicación web de Apps Script."
