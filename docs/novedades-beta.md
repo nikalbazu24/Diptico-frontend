@@ -1,3 +1,10 @@
+# Díptico 2.2.1 beta — bordes limpios
+
+- **Corregido · Esquinas negras en los widgets:** al marcar un widget en Tu espacio (con el mando o al editar), detrás del borde blanco asomaban esquinas cuadradas negras. Ahora el fondo y el contenido del widget se recortan con la misma forma redondeada del borde.
+- **Qué probar en la Thor:** en Tu espacio, muévete entre tus widgets con el mando y entra a Editar: el borde blanco debe verse limpio, sin esquinas negras por fuera.
+
+---
+
 # Díptico 2.2 beta — más fluida y más liviana
 
 - **Mejorado · Moverse es más liviano:** en la colección (cuadrícula, lista y carrusel), en la fila de consolas y en la rejilla de carpetas, al mover la selección ahora se redibujan solo las dos casillas que cambian (la que dejas y la que eliges), no todas las que se ven. Es lo que más trabajo le daba a la Thor al recorrer la colección con el mando.
