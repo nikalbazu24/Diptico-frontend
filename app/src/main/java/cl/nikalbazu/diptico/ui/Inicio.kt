@@ -360,9 +360,13 @@ private fun CeldaWidget(e: Estado, i: Int, w: Widget, m: MedidasEditorWidgets, a
             .then(if (elegido) Modifier.border(esc.d(2), color, forma) else Modifier)
             .then(if (enfocado) Modifier.anilloFoco(w.radio.toFloat(), if (p.fondo.luminance() < 0.4f) Color.White else Uva) else Modifier),
     ) {
-        if (enfocado && !w.tipo.startsWith("imagen")) Box(Modifier.fillMaxSize().background(p.fondo))
-        CompositionLocalProvider(LocalWidget provides w) {
-            WidgetAdaptable(w.copy(an = an, al = al)) { columnas, filas -> ContenidoWidget(e, w, columnas, filas) }
+        // Fondo y contenido recortados con la misma forma del borde: así no asoman esquinas cuadradas detrás del anillo
+        // (el recorte no va en el Box de afuera porque taparía el aro suave que se dibuja por fuera).
+        Box(Modifier.fillMaxSize().clip(forma)) {
+            if (enfocado && !w.tipo.startsWith("imagen")) Box(Modifier.fillMaxSize().background(p.fondo))
+            CompositionLocalProvider(LocalWidget provides w) {
+                WidgetAdaptable(w.copy(an = an, al = al)) { columnas, filas -> ContenidoWidget(e, w, columnas, filas) }
+            }
         }
         if (e.editandoWidgets) {
             Box(Modifier.fillMaxSize().background(if (elegido) Color.Transparent else p.fondo.copy(alpha = 0.09f))
