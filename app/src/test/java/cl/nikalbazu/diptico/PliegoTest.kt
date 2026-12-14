@@ -79,8 +79,10 @@ class PliegoTest {
     }
 
     @Test fun crucetaRecorreElEstanteYCambiaDeSeccion() {
+        // El estante va en el orden de la biblioteca (por título), no en el de la lista de prueba.
+        val i = e.indiceSel
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
-        assertEquals("snes/2", e.juegoSel)
+        assertEquals(e.visibles[i + 1].clave, e.juegoSel)
         tecla(KeyEvent.KEYCODE_DPAD_LEFT)
         assertEquals("snes/1", e.juegoSel)
         val antes = e.consolaSel
@@ -109,6 +111,8 @@ class PliegoTest {
     @Test fun yMarcaYDesmarcaFavorito() {
         tecla(KeyEvent.KEYCODE_BUTTON_Y)
         assertTrue(e.datos["snes/1"]?.favorito == true)
+        // Marcar vuelve a leer la biblioteca (vacía en la prueba): se repone el estado para desmarcar.
+        Diptico.fijarParaPrueba(base().copy(datos = mapOf("snes/1" to DatosJuego(favorito = true))))
         tecla(KeyEvent.KEYCODE_BUTTON_Y)
         assertFalse(e.datos["snes/1"]?.favorito == true)
     }
