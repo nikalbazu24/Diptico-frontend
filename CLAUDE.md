@@ -91,3 +91,20 @@ Léeme al empezar. Corta a propósito: el detalle de cada versión vieja está e
 - Motor de MediaPipe fuera del APK: `recursos/motor-ia/` (+ huella en BuildConfig), puente vacío
   `app/src/main/ia-puente/` que Gradle pone en su lugar tras `merge*NativeLibs`, y `estado/MotorIA.kt` lo baja y hace
   `System.load` antes de crear la IA. Si se sube `tasks-genai`, poner el motor nuevo en `recursos/motor-ia/`.
+
+## Díptico Nueva · Pliego (14 dic 2026, Opus, rama `experimental/diptico-reimagined`)
+
+- Nueva generación aprobada por Nicolás: boceto «Pliego, tercera versión», letra «Consola». Arriba ESCENARIO (arte, título,
+  avance, carátula), abajo MESA (secciones, estante, acciones, DIPPO); nada se parte entre pantallas. Una pantalla: las dos
+  partes juntas. Documento: https://claude.ai/artifact/6JrKzLCWApLYvpotnFTsTi · boceto: https://claude.ai/artifact/5CCg1iD4GMBepmkuHbUmwv
+- Es OTRA app («Díptico Nueva», `cl.nikalbazu.diptico.nueva`): `-Ppliego=true` o `DIPTICO_PLIEGO=true` → `BuildConfig.PLIEGO`.
+  Nunca se fusiona sola con main. CI `nueva.yml` (ramas `experimental/**`): pruebas con la compilación oficial, compila y
+  deja UNA prerelease `nueva-v3.0.0-alfa.N` con APK y `Fotos-Nueva-*.zip` (pública: se baja sin token). Notas: `docs/nueva/novedades.md`.
+- Código: `ui/Pliego.kt` (capa de presentación sobre el estado de siempre; `PliegoPrueba.activo` la enciende en pruebas),
+  `Teclas.pliego()` (← → estante, ↑ ↓/L1 R1 sección, X ficha, Y favorito, Select Tu espacio, B primera sección; A y Start
+  por el camino de siempre), `estado/DipticoPliego.kt`. Letras en `res/font` (unbounded_*, onest_*), licencias en
+  `assets/licencias/fuentes.txt`. Raiz elige Pliego en «inicio» y «pliegoAbajo».
+- Pendiente (fase 6): ficha, ajustes, Tu espacio, pantalla de abajo mientras juegas y ventanas con el lenguaje Pliego;
+  traducciones de los textos nuevos; vistas cuadrícula/lista del estante.
+- En esta sesión `gh` no tiene token: el estado del CI se lee sin token en api.github.com (runs, jobs y
+  `check-runs/<job>/annotations`, donde «Mostrar errores» deja los errores).

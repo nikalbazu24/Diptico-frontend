@@ -459,7 +459,7 @@ fun PliegoAbajo(e: Estado) {
                 SinJuegosPliego(Modifier.padding(esc.d(64)))
                 return@Column
             }
-            EstantePliego(e, acento, ancho = 250f, alto = 333f, margen = 64f, modifier = Modifier.padding(top = esc.d(30)))
+            EstantePliego(e, acento, ancho = 270f, alto = 360f, margen = 64f, modifier = Modifier.padding(top = esc.d(30)))
             PT(j.titulo, PliegoLetra.MEDIA, peso = FontWeight.Medium, traducir = false, modifier = Modifier.padding(start = esc.d(64), top = esc.d(14)))
             Spacer(Modifier.weight(1f))
             Column(Modifier.padding(horizontal = esc.d(64)), verticalArrangement = Arrangement.spacedBy(esc.d(24))) {

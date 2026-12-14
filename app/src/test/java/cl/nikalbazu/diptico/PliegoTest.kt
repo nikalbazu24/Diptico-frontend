@@ -134,6 +134,7 @@ class PliegoTest {
     private fun foto(nombre: String, rol: Rol, estado: Estado = base()) {
         Diptico.fijarParaPrueba(estado)
         Estilo.tema = Temas.incluidos[0]
+        Idioma.fijar(ApplicationProvider.getApplicationContext(), "es")
         regla.mainClock.autoAdvance = false
         regla.setContent { Lienzo(estado.oscuro, Modifier.fillMaxSize(), estado.tamTexto) { Raiz(estado, rol, 0) } }
         regla.mainClock.advanceTimeBy(1600)
