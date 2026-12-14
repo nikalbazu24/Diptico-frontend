@@ -74,6 +74,46 @@ object Teclas {
             e.relojGrande || e.extra.carga != null ||
             e.extra.emusDescarga != null
 
+    /** El mando de Pliego (ui/Pliego.kt). true si la tecla ya se usó. */
+    private fun pliego(e: Estado, ev: KeyEvent, code: Int, abajo: Boolean, arriba: Boolean): Boolean {
+        if (!cl.nikalbazu.diptico.ui.pliegoActivo(e) || modalVisible(e) || e.editandoWidgets ||
+            e.extra.perfilEn >= 0 || e.extra.anioEn >= 0 || e.extra.amigosEn >= 0 || e.novedades >= 0 || e.recorrido) return false
+        // Pliego no usa la vista de carpetas: si quedó guardada, se sale sin cambiar la consola.
+        if (e.enSistemas) Diptico.salirDeCarpetasPliego()
+        val j = e.seleccionado
+        when (code) {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (abajo) Diptico.moverJuego(if (code == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1 -> {
+                val atras = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_BUTTON_L1
+                if (abajo && ev.repeatCount == 0) Diptico.cambiarConsola(if (atras) -1 else 1)
+                return true
+            }
+            KeyEvent.KEYCODE_BUTTON_X -> { if (arriba && j != null) Diptico.abrirFicha(); return true }
+            KeyEvent.KEYCODE_BUTTON_THUMBR -> return true
+            KeyEvent.KEYCODE_BUTTON_SELECT -> {
+                // Mantener Select sigue intercambiando las pantallas: ese camino (arriba en manejar) consume la tecla antes.
+                if (arriba) Diptico.alternarInicio()
+                return true
+            }
+        }
+        if (esY(code)) { if (arriba && j != null) Diptico.alternarFavorito(j.clave); return true }
+        if (esB(code) && code != KeyEvent.KEYCODE_BACK) {
+            if (abajo) {
+                if (ev.repeatCount == 0) bLargo = false
+                else if (!bLargo && ev.eventTime - ev.downTime > 550) { bLargo = true; Diptico.alPrincipio() }
+            }
+            if (arriba) {
+                if (bLargo) bLargo = false
+                else e.pestanas.firstOrNull()?.let { if (it != e.consolaSel) Diptico.elegirConsola(it) }
+            }
+            return true
+        }
+        return false
+    }
+
     fun manejar(ev: KeyEvent): Boolean {
         val code = ev.keyCode
         // El volumen siempre lo maneja Android (así baja también la música de Díptico).
@@ -149,6 +189,10 @@ object Teclas {
             }
             return true
         }
+        // Pliego (Díptico Nueva, rama experimental): ← → recorren el estante, ↑ ↓ o L1 R1 cambian de sección, X abre la ficha,
+        // Y marca favorito, Select va a Tu espacio (y vuelve) y B vuelve a la primera sección (mantener B: al primer juego).
+        // A, Start y los gatillos siguen por el camino de siempre (A juega; mantener A elige la pantalla).
+        if (pliego(e, ev, code, abajo, arriba)) return true
         // Colección viva: R3 gira la caja (y abajo el carrete), Select cambia la vista; en las carpetas X opciones, Y seguir o ícono.
         if (cl.nikalbazu.diptico.ui.coleccionVivaActiva(e) && !modalVisible(e) &&
             e.extra.perfilEn < 0 && e.extra.anioEn < 0 && e.extra.amigosEn < 0 && e.novedades < 0 && e.inicio != "widgets") {

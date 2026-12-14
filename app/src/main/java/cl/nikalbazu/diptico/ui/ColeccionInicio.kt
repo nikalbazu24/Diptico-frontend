@@ -124,7 +124,7 @@ private fun imagenesCarrete(e: Estado, j: Juego): List<Pair<String, Uri>> = buil
     j.logo?.let { add("Logo" to it) }
 }.distinctBy { it.second }
 
-private fun fraseDippo(e: Estado, j: Juego?): String {
+internal fun fraseDippo(e: Estado, j: Juego?): String {
     if (j == null) return "Elige un juego y te cuento lo que sé."
     val d = e.datos[j.clave]
     val dur = e.extra.duraciones[j.clave]

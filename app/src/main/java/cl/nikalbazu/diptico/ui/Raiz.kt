@@ -98,6 +98,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         rol == Rol.SUPERIOR && coleccionVivaActiva(e) && e.panel == Panel.NINGUNO && e.fichaFijada == null && !e.editandoWidgets -> "inicio"
                         rol == Rol.SUPERIOR && e.fichaFijada != null && e.panel == Panel.NINGUNO && e.sesion == null -> "ficha"
                         rol == Rol.SUPERIOR -> "superior"
+                        // Pliego (Díptico Nueva): la mesa abajo mientras no haya nada abierto encima.
+                        rol == Rol.INFERIOR && pliegoActivo(e) && e.panel == Panel.NINGUNO && !e.editandoWidgets -> "pliegoAbajo"
                         else -> "inferior"
                     }
                     val entra = duracionMovimiento(Transiciones.VISTA_MS)
@@ -111,7 +113,8 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         "tienda" -> PanelGaleria(e, conPrevia = rol == Rol.UNICA)
                         "tiendaControles" -> ControlesTiendaTemas(e)
                         // Colección viva: la portada y los widgets son dos páginas que se deslizan con el dedo.
-                        "inicio" -> if (rol == Rol.UNICA) InicioDeslizable(
+                        "inicio" -> if (pliegoActivo(e)) { if (rol == Rol.UNICA) PliegoUnica(e) else PliegoArriba(e) }
+                        else if (rol == Rol.UNICA) InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasUnicaCV(e) else ColeccionUnica(e) }, widgets = { PantallaInicio(e) },
                         ) else InicioDeslizable(
                             e, portada = { if (e.enSistemas) CarpetasArribaCV(e) else ColeccionArriba(e) }, widgets = { PantallaInicio(e) },
@@ -119,6 +122,7 @@ fun Raiz(e: Estado, rol: Rol, miPantalla: Int, rolIntro: Rol = rol) {
                         "unica" -> PantallaUnica(e)
                         "ficha" -> PantallaSuperior(e.copy(juegoSel = e.fichaFijada, consolaSel = "todo"))
                         "superior" -> PantallaSuperior(e)
+                        "pliegoAbajo" -> PliegoAbajo(e)
                         else -> PantallaInferior(e, miPantalla)
                     }
                     }
